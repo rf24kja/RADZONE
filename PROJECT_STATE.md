@@ -518,3 +518,18 @@ relative to the anchor and pushed the label outside the button. Now uses
 - Docs updated: `docs/FALLOUT2_FIDELITY_MATRIX.md`, `docs/NEXT_ACTIONS.md`, `docs/DEVELOPMENT_HISTORY.md`, `docs/RELEASE_1.0_INTEGRATION_REPORT.md`, `PROJECT_STATE.md`. QA logs: `C:\Users\rf24k\AppData\Local\Temp\opencode\M01692_TASK_A_QA.txt` and `M01692_TASK_B_QA.txt`.
 - Unresolved blockers: exact age modifiers (licensed age module absent), Sex Appeal mechanical effect, full Fallout 2 critical/called-shot tables. Android APK was NOT rebuilt for m01692; the existing signed APK still reflects m01691 only.
 - PR #39 stays OPEN and is not merged. Untracked user files `commit_msg.txt`, `fix_combat.py`, `fix_combat2.py` preserved.
+
+## m01693 — Vanilla fidelity closure + Android rebuild (2026-12-10)
+
+Продолжение ветки `release/1.0-integration` после m01692 (HEAD инспекции `d27a21b`).
+
+- **Age 16–35**: `MIN_AGE=16`, `MAX_AGE=35` (`character_creation.gd`), строгая валидация создания; clamp старых сейвов при загрузке в GameManager и CharacterSystem. Age→SPECIAL модификаторов нет в источниках — не изобретены (BLOCKED).
+- **Finesse**: +10 crit chance (было) + `dr += 30` только для атакующего-игрока и только в не-bypass ветке (`combat_system.gd` `_attacker_has_finesse`, DAM_BYPASS → DT/DR 20% без Finesse; combat.cc:4530-4542, ammo DR после Finesse :4579).
+- **Jinxed**: player-scoped (`_player_has_jinxed`, combat.cc:3856-3862): промах ЛЮБОГО атакующего с 50% апгрейдится в CRITICAL_FAILURE, если выбрал игрок; собственный jinxed NPC не срабатывает.
+- **Critical tables**: `data/critical_hits.json` регенерирован из combat.cc — 19 kill types × 9 локаций × 6 эффектов, player table, `critical_failure_table` 7×5 (`_apply_critical_failure`). Called shots: ванильные acc_mod (HEAD −40 … EYES −60), dmg_mult 1.0; legacy non-crit body-part эффекты помечены в коде как НЕ ванильные.
+- **Chems**: реальная система в Inventory (`use_chem`/`advance_chem_time`): Chem Resistant длительность ×0.5, шанс зависимости Reliant ×2 / Resistant ÷2 (int), withdrawal 10080 → Reliant 5040; withdrawal стартует по истечении эффекта; save/load `active_chems`/`chem_addictions`. Новый `test_chems.gd` 10/10.
+- **Sex Appeal**: числовых модификаторов нет ни в C++ (только enum trait_defs.h:24), ни в 1443 локальных .int — статус BLOCKED, коэффициент не изобретён.
+- **Bloody Mess**: только флаг `bloody_mess_visual`; альтернативной death-анимации в проекте нет — PARTIAL, не выдаётся за готовое.
+- **UI QA**: тест усилен до инстанцирования сцен: `CHECKS=1085 PASS=1068 FAIL=0 SKIP=17` (SKIP: 15 вложенных %Name + 2 safe-area headless). Найденные и исправленные дефекты: CoverSystem Node→Node2D в combat.tscn; called_shot_panel Button→BaseButton; combat_hud Label→RichTextLabel; quest_log пути MainContainer/ScrollContainer2, Button.alignment, RichTextLabel для bbcode.
+- **Регрессия**: 17 Godot-скриптов EXIT=0 без assertion failures (special 81, creation 17, trade 19, chems 10, critical 29, ap 36, dtdr 42, playthrough 19/19, save/load 21, campaign 53, UI 1085); Python: item DB + combat damage ALL TESTS PASSED, pytest 9 passed. Остаточные engine-notices (resources still in use) — не падения.
+- **APK**: `builds/android/Fallout2_Reborn_Mobile_Release_m01693.apk`, 185,727,363 B, SHA256 `14CB07AF9D2D9F88EC82C30E977A341E33E92E438E560FD3ED1A7046078E9403`, apksigner v2+v3, cert SHA-256 `ddf58ce43722e01fce71483867761b4d7975870831a4de9f7052159b914aaabf`, package `com.example.wastelandrpgprototype` 1.0.0/1, ABI arm64-v8a/armeabi-v7a/x86/x86_64. Устройство: см. Android QA в отчёте m01693 (install/launch/logcat; визуальная проверка честно фиксируется отдельно).

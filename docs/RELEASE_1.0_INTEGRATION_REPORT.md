@@ -112,3 +112,13 @@ https://github.com/rf24kja/Fallout-mobile/pull/39 — `release/1.0-integration` 
 - Barter chain verified through `interpreter_extra.cc:4697-4701`, `game_dialog.cc:3156-3170`, `inventory.cc:4673-4703,5031-5124`, `reaction.cc:13-25`, `party_member.cc:1182`. Tests: special fidelity 81/81, character creation 13/13, trade 19/19, full playthrough 19/19, save/load 21/21.
 - Full regression green, zero assertion failures; only 6 pre-existing non-fatal engine notices. Python tests: 2 x ALL TESTS PASSED, pytest 9 passed / 8 Pillow deprecation warnings.
 - PR #39 remains OPEN and unmerged; no force push, no master changes, no merge of PR #36/#38/Wave13.
+
+## m01693 Fidelity Closure + Android Rebuild (2026-12-10)
+
+Закрыты расхождения, найденные после m01692: возраст 16–35 с clamp старых сейвов; Finesse DR+30 (не-bypass, только игрок); Jinxed по черте игрока для любого атакующего; полные critical hit/failure таблицы из combat.cc (19 kill types × 9 × 6, player, CF 7×5); called-shot penalties/AP по ванили; реальная хим-система с зависимостью и withdrawal (Chem Reliant/Resistant потребляются кодом); UI QA усилен до 1085 проверок с инстанцированием сцен и исправлением найденных дефектов (CoverSystem, called shots UI, combat_hud, quest_log).
+
+Честные статусы: Sex Appeal — BLOCKED (числового источника нет); Bloody Mess — PARTIAL (флаг без death-анимации); legacy non-crit body-part эффекты — не ванильные, помечены в коде.
+
+Регрессия: 17 Godot-скриптов EXIT=0 (creation 17, chems 10, trade 19, critical 29, ap 36, dtdr 42, special 81, playthrough 19/19, save/load 21, campaign 53, UI 1085 PASS=1068 FAIL=0 SKIP=17); Python ALL TESTS PASSED ×2 + pytest 9 passed.
+
+APK: `Fallout2_Reborn_Mobile_Release_m01693.apk`, 185,727,363 B, SHA256 `14CB07AF9D2D9F88EC82C30E977A341E33E92E438E560FD3ED1A7046078E9403`, v2+v3, cert `ddf58ce43722e01fce71483867761b4d7975870831a4de9f7052159b914aaabf`. Android device QA — см. финальный отчёт m01693 (visual не заявляется без доказательства).

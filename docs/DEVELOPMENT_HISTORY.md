@@ -263,3 +263,13 @@ preview scene `scenes/art_preview/inventory_radzone_review.tscn`.
 - **Verification**: 16 Godot scripts EXIT=0, zero assertion failures; special fidelity 81/81, creation 13/13, trade 19/19, playthrough 19/19, save/load 21 checks, campaign 53 checks, UI 67/82 checks; Python ALL TESTS PASSED x2, pytest 9 passed (8 Pillow warnings). Only the pre-existing 6 non-fatal engine notices remain (RID leak, absolute get_node, resources in use).
 - **Unresolved**: exact age modifiers (licensed source missing), Sex Appeal effect, full critical/called-shot tables. APK not rebuilt for m01692; existing signed APK remains the m01691 build.
 - **Git**: explicit file commits on `release/1.0-integration`, ordinary push, PR #39 description updated, PR remains OPEN. Untracked user files preserved.
+
+## m01693 (2026-12-10) — Fallout 2 vanilla fidelity closure
+
+- Age ограничен 16–35 (character_editor.cc), старые сейвы клампятся при загрузке; age-модификаторов SPECIAL в источниках нет.
+- Finesse: добавлен ванильный штраф `DR += 30` (combat.cc:4540-4542) в не-bypass ветке урона; Jinxed переведён на player-selected семантику (combat.cc:3856-3862).
+- `data/critical_hits.json` полностью регенерирован из combat.cc: 19 kill-типов, player-таблица, critical-failure 7×5. Called shots используют ванильные hit-location penalties и AP; legacy-эффекты некритических попаданий помечены как не-ванильные.
+- Реализована минимальная хим-система (Inventory): использование, длительность, зависимость, withdrawal, save/load; коэффициенты Chem Reliant/Resistant теперь потребляются реальным кодом (item.cc:2623/2822/3056).
+- Sex Appeal: числовой эффект не подтверждён (BLOCKED). Bloody Mess: visual-only флаг (PARTIAL).
+- UI-тест усилен инстанцированием: 1085 проверок, PASS=1068 FAIL=0 SKIP=17; исправлены CoverSystem type, called-shot кнопки, combat_hud типы лейблов, пути quest_log.
+- Регрессия: 17 Godot-тестов EXIT=0, Python ALL TESTS PASSED + pytest 9 passed. Собран и подписан новый APK m01693 (SHA256 в PROJECT_STATE.md).

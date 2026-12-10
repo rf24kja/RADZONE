@@ -227,3 +227,13 @@ Source: fallout2-ce full tree in `C:\Users\rf24k\AppData\Local\Temp\f2ce\full\fa
 ### Save/load compatibility (VERIFIED)
 - TradeSystem save data is a wrapper `{"merchants": ..., "barter_mod": ..., "reaction_modifier": ...}`; `load_save_data()` accepts both wrapper and legacy bare merchant map. GameManager continues to store it under `save_data["merchants"]`.
 - CharacterSystem persists `derived` and `effective_special`; load does not recompute them, preserving saved HP/AP. Save/load regression: no duplicated items or caps, no stock restoration.
+## m01693 Corrections (2026-12-10)
+
+- Age: диапазон редактора 16..35 (`character_editor.cc characterEditorEditAge()`); `MIN_AGE=16`, `MAX_AGE=35`; загрузка старых сейвов клампит возраст. Age→SPECIAL: источника нет (BLOCKED).
+- Finesse: crit chance +10 (trait.cc:257) И `damageResistance += 30` для атакующего-игрока в не-bypass ветке (combat.cc:4540-4542); DAM_BYPASS масштабирует DT/DR в 20% (4530-4532) без Finesse; ammo DR применяется после (4579).
+- Jinxed: `traitIsSelected(TRAIT_JINXED)` = черта ИГРОКА (combat.cc:3856-3862); любой промах с 50% становится CRITICAL_FAILURE. Собственная черта NPC не срабатывает.
+- Critical tables регенерированы из `combat.cc` (`gCriticalHitTables`, `gPlayerCriticalHitTable`, `_cf_table`): 19 kill types × 9 hit locations × 6 уровней; поля damageMultiplier/flags/massiveCriticalStat(+mod)/massiveCriticalFlags/messageIds. Massive Critical: проверка statRoll (combat.cc:4134-4137). Called-shot penalties: `hit_location_penalty_default` (combat.cc:172-182).
+- Chems: длительность Chem Resistant ÷2 (item.cc:2623-2628); шанс зависимости Reliant ×2 / Resistant ÷2 int (2822-2838); withdrawal base 10080, Reliant ÷2 (3056-3067). Проект: withdrawal стартует после истечении эффекта (VANILLA-отличие задокументировано); Flower Child в проекте отсутствует.
+- Sex Appeal: в C++ только enum (`trait_defs.h:24`); поиск по 1443 локальным .int — 0 совпадений. Статус BLOCKED.
+- Bloody Mess: `actions.cc:208-235` — выбор death-анимации `ANIM_BIG_HOLE` (visual only). В проекте только флаг — PARTIAL.
+- Trait statuses after m01693: Fast Metabolism VERIFIED, Bruiser VERIFIED, Small Frame VERIFIED, One Hander VERIFIED, Finesse VERIFIED, Kamikaze VERIFIED, Heavy Handed VERIFIED, Fast Shot VERIFIED, Bloody Mess PARTIAL (visual flag), Jinxed VERIFIED, Good Natured VERIFIED, Chem Reliant VERIFIED, Chem Resistant VERIFIED, Sex Appeal BLOCKED, Skilled VERIFIED, Gifted VERIFIED.

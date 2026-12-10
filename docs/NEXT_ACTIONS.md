@@ -201,3 +201,18 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | M2-5 | Numeric source-backed tests | DONE - special fidelity 81/81, creation 13/13, trade 19/19, full regression green |
 | M2-6 | Docs / PR #39 | DONE - matrix + project docs updated, commits pushed, PR description updated; PR remains OPEN |
 | M2-7 | Rebuild signed APK after m01692 | PENDING - not requested by m01692; current APK reflects m01691 only |
+
+## m01693 — Next actions after vanilla fidelity closure (2026-12-10)
+
+| ID | Задача | Статус |
+|---|---|---|
+| M3-1 | Age 16–35 + clamp старых сейвов | DONE (creation 17/17) |
+| M3-2 | Finesse DR+30 не-bypass, player only | DONE (dtdr 42/42) |
+| M3-3 | Jinxed player-scoped для любого атакующего | DONE (critical 29/29) |
+| M3-4 | Critical tables 19 типов + player + CF 7×5, called-shot penalties/AP | DONE (critical 29/29, ap 36/36) |
+| M3-5 | Chems: addiction/duration/withdrawal + save-load | DONE (chems 10/10) |
+| M3-6 | UI QA усилен (1085 проверок), дефекты сцен/hud/quest_log исправлены | DONE (PASS=1068 FAIL=0 SKIP=17) |
+| M3-7 | Sex Appeal numeric effect | BLOCKED — нет источника (C++ только enum; 1443 .int пусто). Нужен мануал/скриптовый источник с числом |
+| M3-8 | Bloody Mess death animation | PARTIAL — нужен death-anim ассет/состояние в combat UI |
+| M3-9 | Android visually-verified QA | см. отчёт m01693; install/launch ≠ visual PASS |
+| M3-10 | Следующий этап: полная кампания Fallout 2 | план — section I финального отчёта m01693 |
