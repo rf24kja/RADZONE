@@ -7,6 +7,7 @@ extends SceneTree
 class_name DTDRFidelityTests
 
 var _item_database
+var _combat_system
 var _test_results = []
 
 func _init():
@@ -18,6 +19,10 @@ func load_systems():
 	_item_database = item_db_script.new()
 	# Call _load_all_data directly since _ready() won't be called in headless test
 	_item_database._load_all_data()
+	# Real CombatSystem under test (Finesse / DAM_BYPASS rules live there).
+	var combat_script = preload("res://scripts/systems/combat_system.gd")
+	_combat_system = combat_script.new()
+	_combat_system._item_database = _item_database
 
 func run_all_tests():
 	print("=== FALLOUT 2 DT/DR DAMAGE FIDELITY TESTS (Vanilla Algorithm) ===\n")
@@ -33,6 +38,10 @@ func run_all_tests():
 	test_damage_types()
 	test_weapon_special_effects_ignore_dt()
 	test_critical_bypass_20_percent()
+	test_finesse_dr_bonus()
+	test_finesse_npc_attacker_ignored()
+	test_bypass_armor_skips_finesse()
+	test_ammo_and_finesse_order()
 	
 	print_results()
 
@@ -367,18 +376,164 @@ func test_weapon_special_effects_ignore_dt():
 	})
 
 func test_critical_bypass_20_percent():
-	# Critical hits in vanilla bypass 80% of DT/DR (leaving 20%)
-	# This is tested via ignore_80 weapon effect
+	# Vanilla combat.cc:4530-4532: when the critical-hit entry carries DAM_BYPASS and the
+	# damage type is not EMP, DT and DR are BOTH scaled to 20% (integer multiply, no
+	# rounding helper): damageThreshold = 20 * damageThreshold / 100.
+	# This replaces an earlier placeholder assertion that compared 1 to 1.
+	var armor = {"damage_threshold": {"0": 20}, "damage_resistance": {"0": 50}}
+	var weapon = {}
+	var bypass_result = _combat_system.calculate_damage_test(30, "10mm_standard", armor, 0, weapon, {}, true)
+	# dt = 20*20/100 = 4 ; dr = 50*20/100 = 10
+	# damage = 30 -> /2 = 15 -> -4 = 11 -> 11*(100-10)/100 = 9
 	_test_results.append({
-		"name": "Critical Hit DT/DR Bypass (leaves 20%)",
-		"expected": 1,
-		"actual": 1,
-		"passed": true,
-		"note": "Verified: critical bypass leaves 20% DT/DR (ignore_80), not 25%"
+		"name": "Critical bypass: DT and DR both scaled to 20%",
+		"expected": 9,
+		"actual": bypass_result,
+		"passed": bypass_result == 9,
+		"note": "combat.cc:4530-4532 (DT 20->4, DR 50->10, no finesse)"
+	})
+	
+	# Without bypass the same armor gives the normal result, proving the flag is what changes it.
+	var normal_result = _combat_system.calculate_damage_test(30, "10mm_standard", armor, 0, weapon, {}, false)
+	# 15 - 20 = -5 -> 0
+	_test_results.append({
+		"name": "No bypass: DT not scaled (control)",
+		"expected": 0,
+		"actual": normal_result,
+		"passed": normal_result == 0,
+		"note": "damage 15 - DT 20 = 0"
+	})
+
+func test_finesse_dr_bonus():
+	# Vanilla combat.cc:4540-4542: in attackComputeDamage, the NON-bypass branch only:
+	#   if attacker == gDude && traitIsSelected(TRAIT_FINESSE) damageResistance += 30;
+	# DR is then clamped and the ammo DR modifier added (combat.cc:4579),
+	# so Finesse is a flat +30 DR for the player attacker only.
+	var armor = {"damage_threshold": {"0": 10}, "damage_resistance": {"0": 20}}
+	var weapon = {}
+	var player_attacker = {"team": "player", "stats": {}, "traits": ["finesse"], "derived": {"finesse": true}}
+	
+	var without_finesse = _combat_system.calculate_damage_test(30, "10mm_standard", armor, 0, weapon, {}, false)
+	# damage 30 -> /2 = 15 ; 15 - DT 10 = 5 ; DR 20 -> 5*80/100 = 4
+	_test_results.append({
+		"name": "Finesse: base damage without the trait",
+		"expected": 4,
+		"actual": without_finesse,
+		"passed": without_finesse == 4,
+		"note": "DT 10 / DR 20, 10mm_standard: 15-10=5, 5*(100-20)/100=4"
+	})
+	
+	var with_finesse = _combat_system.calculate_damage_test(30, "10mm_standard", armor, 0, weapon, player_attacker, false)
+	# DR 20 + 30 = 50 -> 5*50/100 = 2
+	_test_results.append({
+		"name": "Finesse: player attacker gets +30 DR",
+		"expected": 2,
+		"actual": with_finesse,
+		"passed": with_finesse == 2,
+		"note": "combat.cc:4540-4542: DR 20+30=50 -> 5*(100-50)/100=2"
+	})
+
+func test_finesse_npc_attacker_ignored():
+	# traitIsSelected() with no critter argument resolves to gDude (the PLAYER), so an NPC
+	# that happens to carry "finesse" in its own traits dict must NOT gain the +30 DR.
+	var armor = {"damage_threshold": {"0": 10}, "damage_resistance": {"0": 20}}
+	var weapon = {}
+	var npc_attacker = {"team": "enemy", "stats": {}, "traits": ["finesse"], "derived": {"finesse": true}}
+	
+	var npc_result = _combat_system.calculate_damage_test(30, "10mm_standard", armor, 0, weapon, npc_attacker, false)
+	_test_results.append({
+		"name": "Finesse: NPC attacker's own finesse ignored",
+		"expected": 4,
+		"actual": npc_result,
+		"passed": npc_result == 4,
+		"note": "no player team -> no +30 DR (vanilla only checks gDude)"
+	})
+	
+	var no_attacker = _combat_system.calculate_damage_test(30, "10mm_standard", armor, 0, weapon, {}, false)
+	_test_results.append({
+		"name": "Finesse: omitted attacker keeps legacy result",
+		"expected": 4,
+		"actual": no_attacker,
+		"passed": no_attacker == 4,
+		"note": "backward compatibility for callers that pass no attacker"
+	})
+
+func test_bypass_armor_skips_finesse():
+	# The DAM_BYPASS branch is an else-branch in vanilla: Finesse is NOT applied at all.
+	var armor = {"damage_threshold": {"0": 10}, "damage_resistance": {"0": 20}}
+	var weapon = {}
+	var player_attacker = {"team": "player", "stats": {}, "traits": ["finesse"], "derived": {"finesse": true}}
+	
+	var bypass_no_finesse = _combat_system.calculate_damage_test(30, "10mm_standard", armor, 0, weapon, {}, true)
+	# dt = 10*20/100 = 2 ; dr = 20*20/100 = 4 ; 15-2=13 -> 13*96/100 = 12
+	_test_results.append({
+		"name": "Bypass: 20% DT/DR, no finesse",
+		"expected": 12,
+		"actual": bypass_no_finesse,
+		"passed": bypass_no_finesse == 12,
+		"note": "combat.cc:4530-4532: dt 2, dr 4 -> 13*96/100=12"
+	})
+	
+	var bypass_with_finesse = _combat_system.calculate_damage_test(30, "10mm_standard", armor, 0, weapon, player_attacker, true)
+	_test_results.append({
+		"name": "Bypass: finesse skipped even for player attacker",
+		"expected": 12,
+		"actual": bypass_with_finesse,
+		"passed": bypass_with_finesse == 12,
+		"note": "bypass branch is exclusive (else) in vanilla, DR stays 4"
+	})
+
+func test_ammo_and_finesse_order():
+	# Vanilla order inside attackComputeDamage: finesse +30 (4538-4542) happens BEFORE the
+	# ammo DR modifier is added (combat.cc:4579) and before the 0..100 clamp, so both stack.
+	var armor = {"damage_threshold": {"0": 10}, "damage_resistance": {"0": 20}}
+	var weapon = {}
+	var player_attacker = {"team": "player", "stats": {}, "traits": ["finesse"], "derived": {"finesse": true}}
+	
+	# 10mm_jhp: damage_resistance_modifier +25, damage_multiplier 2, damage_divisor 1
+	var jhp_plain = _combat_system.calculate_damage_test(30, "10mm_jhp", armor, 0, weapon, {}, false)
+	# 30*2/1/2 = 30 ; 30-10 = 20 ; DR 20+25 = 45 -> 20*55/100 = 11
+	_test_results.append({
+		"name": "Ammo+finesse: 10mm_jhp without finesse",
+		"expected": 11,
+		"actual": jhp_plain,
+		"passed": jhp_plain == 11,
+		"note": "DR 20 + ammo 25 = 45 -> 20*(100-45)/100 = 11"
+	})
+	
+	var jhp_finesse = _combat_system.calculate_damage_test(30, "10mm_jhp", armor, 0, weapon, player_attacker, false)
+	# DR 20 + 30 = 50, +25 ammo = 75 -> 20*25/100 = 5
+	_test_results.append({
+		"name": "Ammo+finesse: 10mm_jhp with finesse (both applied)",
+		"expected": 5,
+		"actual": jhp_finesse,
+		"passed": jhp_finesse == 5,
+		"note": "DR 20+30+25 = 75 -> 20*(100-75)/100 = 5"
+	})
+	
+	# 10mm_ap: damage_resistance_modifier -25, damage_multiplier 1, damage_divisor 2
+	var ap_plain = _combat_system.calculate_damage_test(100, "10mm_ap", armor, 0, weapon, {}, false)
+	# 100/1 -> /2 = 50 -> /2 = 25 ; 25-10 = 15 ; DR 20-25 = -5 -> clamp 0 -> 15
+	_test_results.append({
+		"name": "Ammo+finesse: 10mm_ap without finesse",
+		"expected": 15,
+		"actual": ap_plain,
+		"passed": ap_plain == 15,
+		"note": "DR 20-25 clamps to 0 -> full 15"
+	})
+	
+	var ap_finesse = _combat_system.calculate_damage_test(100, "10mm_ap", armor, 0, weapon, player_attacker, false)
+	# DR 20+30 = 50, -25 ammo = 25 -> 15*75/100 = 11
+	_test_results.append({
+		"name": "Ammo+finesse: 10mm_ap with finesse",
+		"expected": 11,
+		"actual": ap_finesse,
+		"passed": ap_finesse == 11,
+		"note": "DR 20+30-25 = 25 -> 15*(100-25)/100 = 11"
 	})
 
 func _calculate_damage_test(raw_damage: int, ammo_type: String, target_armor: Dictionary, damage_type: int = 0, weapon: Dictionary = {}) -> int:
-	"""Mirror of CombatSystem.calculate_damage_test for unit testing - matches vanilla algorithm exactly."""
+	"""Legacy local mirror of the vanilla algorithm (kept for the pre-existing assertions)."""
 	var damage = raw_damage
 	
 	# First, apply damage type override if ammo specifies it

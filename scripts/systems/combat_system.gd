@@ -43,36 +43,55 @@ enum BodyPart {
 	GROIN = 7,
 }
 
-# Body part modifiers: {ap_cost_multiplier, accuracy_modifier, damage_multiplier, effects}
+# Vanilla called-shot data. acc_mod = hit_location_penalty_default (combat.cc:172-182),
+# mapped onto the PROJECT BodyPart enum order (project enum differs from HitLocation enum).
+# Vanilla has no per-location damage multiplier and no AP multiplier:
+#   - AP: aimed shot costs base AP + 1 (item.cc:1706-1708)
+#   - damage: only the critical table multiplies damage (combat.cc:4089-4159)
+# "effects" are LEGACY project behaviour for non-critical called shots (_apply_body_part_effect);
+# they are NOT present in vanilla and are kept only for backwards compatibility.
 const BODY_PART_DATA: Dictionary = {
-	BodyPart.HEAD: {"ap_mult": 1.4, "acc_mod": -20, "dmg_mult": 2.0, "effects": ["stun", "concussion"]},
-	BodyPart.TORSO: {"ap_mult": 1.0, "acc_mod": 0, "dmg_mult": 1.0, "effects": []},
-	BodyPart.LEFT_ARM: {"ap_mult": 1.2, "acc_mod": -10, "dmg_mult": 0.8, "effects": ["disarm", "cripple_arm"]},
-	BodyPart.RIGHT_ARM: {"ap_mult": 1.2, "acc_mod": -10, "dmg_mult": 0.8, "effects": ["disarm", "cripple_arm"]},
-	BodyPart.LEFT_LEG: {"ap_mult": 1.2, "acc_mod": -10, "dmg_mult": 0.8, "effects": ["knockdown", "cripple_leg"]},
-	BodyPart.RIGHT_LEG: {"ap_mult": 1.2, "acc_mod": -10, "dmg_mult": 0.8, "effects": ["knockdown", "cripple_leg"]},
-	BodyPart.EYES: {"ap_mult": 1.6, "acc_mod": -40, "dmg_mult": 2.5, "effects": ["blind", "cripple_eyes"]},
-	BodyPart.GROIN: {"ap_mult": 1.2, "acc_mod": -15, "dmg_mult": 1.5, "effects": ["stun", "cripple_groin"]},
+	BodyPart.HEAD: {"acc_mod": -40, "dmg_mult": 1.0, "effects": ["stun", "concussion"]},
+	BodyPart.TORSO: {"acc_mod": 0, "dmg_mult": 1.0, "effects": []},
+	BodyPart.LEFT_ARM: {"acc_mod": -30, "dmg_mult": 1.0, "effects": ["disarm", "cripple_arm"]},
+	BodyPart.RIGHT_ARM: {"acc_mod": -30, "dmg_mult": 1.0, "effects": ["disarm", "cripple_arm"]},
+	BodyPart.LEFT_LEG: {"acc_mod": -20, "dmg_mult": 1.0, "effects": ["knockdown", "cripple_leg"]},
+	BodyPart.RIGHT_LEG: {"acc_mod": -20, "dmg_mult": 1.0, "effects": ["knockdown", "cripple_leg"]},
+	BodyPart.EYES: {"acc_mod": -60, "dmg_mult": 1.0, "effects": ["blind", "cripple_eyes"]},
+	BodyPart.GROIN: {"acc_mod": -30, "dmg_mult": 1.0, "effects": ["stun", "cripple_groin"]},
 }
 
-# Critical hit effect flags (matching vanilla)
+# Critical hit effect flags (vanilla obj_types.h:126-154 values, informational only)
 const CRIT_EFFECT_FLAGS: Dictionary = {
-	"DAM_BYPASS": 1,
-	"DAM_KNOCKED_DOWN": 2,
-	"DAM_KNOCKED_OUT": 4,
-	"DAM_CRIP_ARM_LEFT": 8,
-	"DAM_CRIP_ARM_RIGHT": 16,
-	"DAM_CRIP_LEG_LEFT": 32,
-	"DAM_CRIP_LEG_RIGHT": 64,
-	"DAM_BLIND": 128,
-	"DAM_LOSE_TURN": 256,
-	"DAM_DEAD": 512,
-	"DAM_CRIP_RANDOM": 1024,
+	"DAM_KNOCKED_OUT": 0x01,
+	"DAM_KNOCKED_DOWN": 0x02,
+	"DAM_CRIP_LEG_LEFT": 0x04,
+	"DAM_CRIP_LEG_RIGHT": 0x08,
+	"DAM_CRIP_ARM_LEFT": 0x10,
+	"DAM_CRIP_ARM_RIGHT": 0x20,
+	"DAM_BLIND": 0x40,
+	"DAM_DEAD": 0x80,
+	"DAM_HIT": 0x100,
+	"DAM_CRITICAL": 0x200,
+	"DAM_ON_FIRE": 0x400,
+	"DAM_BYPASS": 0x800,
+	"DAM_EXPLODE": 0x1000,
+	"DAM_DESTROY": 0x2000,
+	"DAM_DROP": 0x4000,
+	"DAM_LOSE_TURN": 0x8000,
+	"DAM_HIT_SELF": 0x10000,
+	"DAM_LOSE_AMMO": 0x20000,
+	"DAM_DUD": 0x40000,
+	"DAM_HURT_SELF": 0x80000,
+	"DAM_RANDOM_HIT": 0x100000,
+	"DAM_CRIP_RANDOM": 0x200000,
 }
 
 # Critical hit table data loaded from JSON
 var _crit_tables: Dictionary = {}
 var _player_crit_table: Dictionary = {}
+var _critical_failure_table: Array = []
+var _kill_type_mapping: Dictionary = {}
 
 @export var base_ap: int = 5
 
@@ -107,6 +126,12 @@ func _load_critical_tables() -> void:
 	
 	if data.has("player_critical_table"):
 		_player_crit_table = data.player_critical_table
+	
+	if data.has("critical_failure_table"):
+		_critical_failure_table = data.critical_failure_table
+	
+	if data.has("kill_type_mapping"):
+		_kill_type_mapping = data.kill_type_mapping
 	
 	print("CombatSystem: Loaded critical hit tables for kill types: " + str(_crit_tables.keys()))
 
@@ -201,8 +226,9 @@ func _start_turn(actor_id: String) -> void:
 		call_deferred("_ai_take_turn", actor_id)
 
 func _ai_take_turn(actor_id: String) -> void:
-	await get_tree().process_frame
-	await get_tree().process_frame
+	if is_inside_tree():
+		await get_tree().process_frame
+		await get_tree().process_frame
 	
 	var actor = _get_participant(actor_id)
 	if not actor or not actor.is_alive:
@@ -373,14 +399,18 @@ func _calculate_hit_chance(attacker: Dictionary, target: Dictionary, weapon: Dic
 	# Awareness bonus
 	base_chance += attacker.stats.get("awareness", 5) * 2
 	
-	# Crippled arm penalty
-	if BodyPart.LEFT_ARM in target.crippled_parts or BodyPart.RIGHT_ARM in target.crippled_parts:
-		base_chance -= 20
-	
-	# Blind penalty
-	for effect in target.status_effects:
-		if effect.type == "blind" or effect.type == "crippled_eyes":
-			base_chance += effect.accuracy_penalty
+	# Blind attacker: -25 (combat.cc:4470-4472). The old target-crippled-arm -20 was
+	# invented and applied to the defender, which is inverted; vanilla has no
+	# crippled-arm to-hit penalty at all.
+	for effect in attacker.get("status_effects", []):
+		if str(effect.get("type", "")) == "blind":
+			base_chance -= 25
+	# A knocked out / knocked down defender is easier to hit: +40 (combat.cc:4474-4476).
+	for effect in target.get("status_effects", []):
+		var effect_type := str(effect.get("type", ""))
+		if effect_type == "knocked_out" or effect_type == "knockdown":
+			base_chance += 40
+			break
 	
 	# Clamp
 	return clamp(base_chance, 5, 95)
@@ -402,7 +432,96 @@ func _calculate_damage(attacker: Dictionary, target: Dictionary, weapon: Diction
 	
 	return base_damage
 
-func _apply_damage(target: Dictionary, damage: int, damage_type: int, ammo_type: String, weapon: Dictionary = {}) -> int:
+## Resolves the PLAYER's selected traits.
+## Vanilla traitIsSelected() without a critter argument always answers for the player (gDude),
+## see combat.cc:4541 and combat.cc:3857.
+func _player_traits() -> Array:
+	for p in _participants:
+		if str(p.get("team", "")) == "player":
+			var t = p.get("traits", [])
+			if typeof(t) == TYPE_ARRAY:
+				return t
+			if typeof(t) == TYPE_DICTIONARY:
+				var list: Array = []
+				for k in t.keys():
+					if bool(t[k]):
+						list.append(str(k))
+				return list
+	var gm = null
+	if is_inside_tree():
+		gm = get_node_or_null("/root/GameManager")
+	if gm != null and gm.get("player_data") != null:
+		var t2 = gm.player_data.get("traits", [])
+		if typeof(t2) == TYPE_ARRAY:
+			return t2
+		if typeof(t2) == TYPE_DICTIONARY:
+			var list2: Array = []
+			for k in t2.keys():
+				if bool(t2[k]):
+					list2.append(str(k))
+			return list2
+	return []
+
+func _player_has_trait(trait_name: String) -> bool:
+	var key = trait_name.to_lower()
+	for t in _player_traits():
+		if str(t).to_lower() == key:
+			return true
+	return false
+
+## Vanilla jinxed is a PLAYER trait/perk and can upgrade ANY missing attacker's roll
+## (combat.cc:3856-3862: traitIsSelected(TRAIT_JINXED) || perkHasRank(gDude, PERK_JINXED)).
+## A non-player participant carrying "jinxed" in its own traits must NOT trigger it.
+func _player_has_jinxed() -> bool:
+	if _player_has_trait("jinxed"):
+		return true
+	for p in _participants:
+		if str(p.get("team", "")) == "player":
+			if bool(_combat_derived(p).get("jinxed", false)):
+				return true
+	var gm = null
+	if is_inside_tree():
+		gm = get_node_or_null("/root/GameManager")
+	if gm != null and gm.get("player_data") != null:
+		var derived = gm.player_data.get("derived", {})
+		if typeof(derived) == TYPE_DICTIONARY and bool(derived.get("jinxed", false)):
+			return true
+	return false
+
+func _is_player_attacker(attacker: Dictionary) -> bool:
+	if attacker == null or attacker.is_empty():
+		return false
+	return str(attacker.get("team", "")) == "player"
+
+## Vanilla combat.cc:4541: (attack->attacker == gDude && traitIsSelected(TRAIT_FINESSE)).
+## The attacker must be the player AND the player must have selected Finesse; a NPC that
+## carries the flag in its own trait dict never qualifies.
+func _attacker_has_finesse(attacker: Dictionary) -> bool:
+	if not _is_player_attacker(attacker):
+		return false
+	var t = attacker.get("traits", [])
+	if typeof(t) == TYPE_ARRAY:
+		for x in t:
+			if str(x).to_lower() == "finesse":
+				return true
+	elif typeof(t) == TYPE_DICTIONARY and bool(t.get("finesse", false)):
+		return true
+	var derived = attacker.get("derived", {})
+	if typeof(derived) == TYPE_DICTIONARY and bool(derived.get("finesse", false)):
+		return true
+	return _player_has_trait("finesse")
+
+func _is_ranged_weapon(weapon: Dictionary) -> bool:
+	## Vanilla: ATTACK_TYPE_RANGED / ATTACK_TYPE_THROWING count as ranged.
+	var skill = str(weapon.get("skill_required", weapon.get("skill", ""))).to_lower()
+	if skill == "melee" or skill == "unarmed" or skill == "throwing_melee":
+		return false
+	var wclass = str(weapon.get("weapon_class", "")).to_lower()
+	if wclass == "melee" or wclass == "unarmed":
+		return false
+	return true
+
+func _apply_damage(target: Dictionary, damage: int, damage_type: int, ammo_type: String, weapon: Dictionary = {}, attacker: Dictionary = {}, bypass_armor: bool = false) -> int:
 	var armor = target.get("armor", {})
 	
 	# First, apply damage type override if ammo specifies it
@@ -413,54 +532,50 @@ func _apply_damage(target: Dictionary, damage: int, damage_type: int, ammo_type:
 			final_damage_type = ammo_def.damage_type_override
 	
 	# Get base DT/DR for the final damage type
-	var dr = armor.get("damage_resistance", {}).get(str(final_damage_type), 0)
-	var dt = armor.get("damage_threshold", {}).get(str(final_damage_type), 0)
+	var dr: int = armor.get("damage_resistance", {}).get(str(final_damage_type), 0)
+	var dt: int = armor.get("damage_threshold", {}).get(str(final_damage_type), 0)
 	
-	# Apply ammo modifiers if present (vanilla algorithm)
+	# --- Vanilla attackComputeDamage() branch selection (combat.cc:4530-4543) ---
+	if bypass_armor:
+		# DAM_BYPASS: DT and DR are both scaled to 20%; finesse is NOT applied.
+		# Vanilla excludes DAMAGE_TYPE_EMP from the bypass (the project has no EMP type).
+		dt = int(dt * 20 / 100)
+		dr = int(dr * 20 / 100)
+	else:
+		# Weapon "ignore_N" effect is the project's mapping of PERK_WEAPON_PENETRATE
+		# (combat.cc:4535-4538): scales DT only, never DR.
+		var special_effects = weapon.get("special_effects", [])
+		for effect in special_effects:
+			if effect.begins_with("ignore_"):
+				var percent_str = effect.get_slice("_", 1)
+				if percent_str.is_valid_int():
+					var ignore_percent = percent_str.to_int()
+					dt = int(dt * (100 - ignore_percent) / 100)
+		# Finesse: PLAYER only, +30 DR (combat.cc:4540-4542)
+		if _attacker_has_finesse(attacker):
+			dr += 30
+	
+	# Ammo DR modifier is added AFTER the finesse bonus (combat.cc:4579), then clamped.
 	if ammo_type != "" and _item_database:
-		var ammo_def = _item_database.get_item(ammo_type)
-		if ammo_def:
-			# Vanilla: damageResistance += ammo.damageResistanceModifier (ADDS to target DR)
-			dr += ammo_def.damage_resistance_modifier
-			# Clamp DR to 0-100
-			dr = clamp(dr, 0, 100)
-			
-			# Vanilla: damage *= damageMultiplier, then if damageDivisor != 0: damage /= damageDivisor
-			damage = int(damage * ammo_def.damage_multiplier)
-			if ammo_def.damage_divisor != 0:
-				damage = int(damage / ammo_def.damage_divisor)
-			
-			# Vanilla mystery halving
+		var ammo_def2 = _item_database.get_item(ammo_type)
+		if ammo_def2:
+			dr += ammo_def2.damage_resistance_modifier
+	dr = clamp(dr, 0, 100)
+	
+	# Ammo damage multiplier / divisor and the vanilla "mystery halving".
+	if ammo_type != "" and _item_database:
+		var ammo_def3 = _item_database.get_item(ammo_type)
+		if ammo_def3:
+			damage = int(damage * ammo_def3.damage_multiplier)
+			if ammo_def3.damage_divisor != 0:
+				damage = int(damage / ammo_def3.damage_divisor)
 			damage = int(damage / 2)
 	
-	# Apply weapon special effects for DT reduction (critical armor bypass: leaves 20% DT/DR)
-	var special_effects = weapon.get("special_effects", [])
-	for effect in special_effects:
-		if effect.begins_with("ignore_"):
-			var percent_str = effect.get_slice("_", 1)
-			if percent_str.is_valid_int():
-				var ignore_percent = percent_str.to_int()
-				# Critical bypass leaves 20% of DT (ignores 80%)
-				dt = int(dt * (100 - ignore_percent) / 100)
-	
-	# Fallout 2 Vanilla Formula: Apply DT first, then DR
-	# damage = weaponDamage + damageBonus
-	# damage *= damageMultiplier
-	# if damageDivisor != 0: damage /= damageDivisor
-	# damage /= 2
-	# damage *= combatDifficultyDamageModifier / 100
-	# damage -= damageThreshold
-	# if damage > 0: damage -= damage * damageResistance / 100
-	# NO minimum 1 damage clamp in vanilla
-	
+	# Fallout 2 vanilla order: DT first, then DR, never negative (combat.cc:4560-4590)
 	var after_dt = damage - dt
-	var final_damage = 0
 	if after_dt > 0:
-		final_damage = int(after_dt * (100 - dr) / 100)
-	else:
-		final_damage = 0
-	
-	return final_damage
+		return int(after_dt * (100 - dr) / 100)
+	return 0
 
 func _perform_reload(actor_id: String) -> bool:
 	var actor = _get_participant(actor_id)
@@ -627,103 +742,103 @@ func force_end_combat() -> void:
 	set_process(false)
 
 # Test helper: calculate_damage with all parameters for unit testing
-func calculate_damage_test(raw_damage: int, ammo_type: String, target_armor: Dictionary, damage_type: int = DamageType.NORMAL, weapon: Dictionary = {}) -> int:
-	"""Test helper for DT/DR calculation with ammo modifiers - vanilla algorithm."""
-	var damage = raw_damage
-	
-	# First, apply damage type override if ammo specifies it
-	var final_damage_type = damage_type
-	if ammo_type != "" and _item_database:
-		var ammo_def = _item_database.get_item(ammo_type)
-		if ammo_def and ammo_def.damage_type_override >= 0:
-			final_damage_type = ammo_def.damage_type_override
-	
-	# Get base DT/DR for the final damage type
-	var dr = target_armor.get("damage_resistance", {}).get(str(final_damage_type), 0)
-	var dt = target_armor.get("damage_threshold", {}).get(str(final_damage_type), 0)
-	
-	if ammo_type != "" and _item_database:
-		var ammo_def = _item_database.get_item(ammo_type)
-		if ammo_def:
-			# Vanilla: damageResistance += ammo.damageResistanceModifier (ADDS to target DR)
-			dr += ammo_def.damage_resistance_modifier
-			dr = clamp(dr, 0, 100)
-			
-			# Vanilla: damage *= damageMultiplier, then if damageDivisor != 0: damage /= damageDivisor
-			damage = int(damage * ammo_def.damage_multiplier)
-			if ammo_def.damage_divisor != 0:
-				damage = int(damage / ammo_def.damage_divisor)
-			
-			# Vanilla mystery halving
-			damage = int(damage / 2)
-	
-	# Apply weapon special effects for DT reduction (critical armor bypass: leaves 20% DT/DR)
-	var special_effects = weapon.get("special_effects", [])
-	for effect in special_effects:
-		if effect.begins_with("ignore_"):
-			var percent_str = effect.get_slice("_", 1)
-			if percent_str.is_valid_int():
-				var ignore_percent = percent_str.to_int()
-				dt = int(dt * (100 - ignore_percent) / 100)
-	
-	# Vanilla formula: Apply DT first, then DR
-	# NO minimum 1 damage clamp in vanilla
-	var after_dt = damage - dt
-	var final_damage = 0
-	if after_dt > 0:
-		final_damage = int(after_dt * (100 - dr) / 100)
-	else:
-		final_damage = 0
-	
-	return final_damage
+func calculate_damage_test(raw_damage: int, ammo_type: String, target_armor: Dictionary, damage_type: int = DamageType.NORMAL, weapon: Dictionary = {}, attacker: Dictionary = {}, bypass_armor: bool = false) -> int:
+	"""Test helper for DT/DR calculation with ammo modifiers - vanilla algorithm.
+
+	Delegates to _apply_damage() so tests exercise the production code path.
+	attacker: optional, used for the vanilla Finesse (+30 DR) rule.
+	bypass_armor: optional DAM_BYPASS critical flag (DT/DR -> 20%, no finesse).
+	"""
+	return _apply_damage({"armor": target_armor}, raw_damage, damage_type, ammo_type, weapon, attacker, bypass_armor)
 
 ## Critical Hit System (vanilla Fallout 2)
 
 func _get_kill_type(target: Dictionary) -> String:
-	"""Determine kill type from target's race/type for critical table lookup."""
-	var race = target.get("race", "human")
-	var kill_type_mapping = {
-		"human": "MAN",
-		"super_mutant": "MAN",
-		"ghoul": "MAN",
-		"robot": "ROBOT",
-		"brain_bot": "BRAIN_BOT",
-		"dog": "DOG",
-		"mantis": "MANTIS",
-		"rat": "RAT",
-		"radscorpion": "RADSCORPION",
-		"plant": "PLANT",
-		"deathclaw": "BIG_BAD_BOSS",
-		"wanamingo": "BIG_BAD_BOSS"
-	}
-	return kill_type_mapping.get(race, "MAN")
+	"""Determine kill type from target's race/type for critical table lookup.
+
+	Mapping comes from data/critical_hits.json -> kill_type_mapping (regenerated from the
+	vanilla KillType enum, proto_types.h:106-132). Vanilla has no BRAIN_BOT kill type,
+	so brain_bot falls back to ROBOT here.
+	"""
+	var race = str(target.get("race", "human")).to_lower()
+	var kill_type_mapping = _kill_type_mapping
+	if kill_type_mapping.is_empty():
+		kill_type_mapping = {
+			"human": "MAN",
+			"super_mutant": "SUPER_MUTANT",
+			"ghoul": "GHOUL",
+			"robot": "ROBOT",
+			"brain_bot": "ROBOT",
+			"dog": "DOG",
+			"mantis": "MANTIS",
+			"rat": "RAT",
+			"radscorpion": "RADSCORPION",
+			"plant": "PLANT",
+			"deathclaw": "DEATH_CLAW",
+			"wanamingo": "BIG_BAD_BOSS"
+		}
+	var kill_type = str(kill_type_mapping.get(race, "MAN"))
+	# Only accept kill types actually present in the loaded table (else fall back to MAN).
+	if not _crit_tables.is_empty() and not _crit_tables.has(kill_type):
+		kill_type = "MAN"
+	return kill_type
 
 func _get_hit_location_name(body_part: int) -> String:
-	"""Convert BodyPart enum to hit location name."""
-	var names = ["HEAD", "LEFT_ARM", "RIGHT_ARM", "TORSO", "RIGHT_LEG", "LEFT_LEG", "EYES", "GROIN", "UNCALLED"]
-	if body_part < names.size():
-		return names[body_part]
+	"""Convert PROJECT BodyPart enum to the vanilla HitLocation table key.
+
+	Project enum (lines 35-44) is: HEAD 0, TORSO 1, LEFT_ARM 2, RIGHT_ARM 3,
+	LEFT_LEG 4, RIGHT_LEG 5, EYES 6, GROIN 7.
+	Vanilla HitLocation order (combat_defs.h) is: HEAD 0, LEFT_ARM 1, RIGHT_ARM 2,
+	TORSO 3, RIGHT_LEG 4, LEFT_LEG 5, EYES 6, GROIN 7, UNCALLED 8.
+	"""
+	match body_part:
+		BodyPart.HEAD:
+			return "HEAD"
+		BodyPart.TORSO:
+			return "TORSO"
+		BodyPart.LEFT_ARM:
+			return "LEFT_ARM"
+		BodyPart.RIGHT_ARM:
+			return "RIGHT_ARM"
+		BodyPart.LEFT_LEG:
+			return "LEFT_LEG"
+		BodyPart.RIGHT_LEG:
+			return "RIGHT_LEG"
+		BodyPart.EYES:
+			return "EYES"
+		BodyPart.GROIN:
+			return "GROIN"
 	return "UNCALLED"
 
 func _get_critical_table_entry(kill_type: String, hit_location: String, roll: int, is_player: bool) -> Dictionary:
-	"""Get critical hit table entry based on roll (0-5 for 6 effects per location)."""
-	var table = _crit_tables
+	"""Get critical hit table entry based on roll (0-5 for 6 effects per location).
+
+	Vanilla combat.cc:4121-4126: the player is resolved against
+	gPlayerCriticalHitTable[hitLocation][effect] (a 9 x 6 table, NOT keyed by
+	kill type), every other critter against
+	gCriticalHitTables[killType][hitLocation][effect].
+	"""
 	if is_player and _player_crit_table.size() > 0:
-		table = _player_crit_table
+		var player_entries: Array = _player_crit_table.get(hit_location, [])
+		if player_entries.size() > 0:
+			return player_entries[clamp(roll, 0, player_entries.size() - 1)]
 	
+	var table: Dictionary = _crit_tables
 	if not table.has(kill_type):
 		kill_type = "MAN"  # fallback
 	
-	if not table.has(kill_type) or not table[kill_type].has(hit_location):
-		# Fallback to TORSO uncalled
-		if table.has("MAN") and table["MAN"].has("UNCALLED"):
-			return table["MAN"]["UNCALLED"][0]
+	var entries: Array = []
+	if table.has(kill_type):
+		entries = table[kill_type].get(hit_location, [])
+	if entries.size() == 0 and table.has("MAN"):
+		# Fallback to the uncalled torso row (vanilla has no such fallback but the
+		# project may query a kill type that the data file does not carry).
+		entries = table["MAN"].get("UNCALLED", [])
+	if entries.size() == 0:
 		return {}
 	
-	var entries = table[kill_type][hit_location]
 	# Roll is 0-5 for 6 effects
-	var index = clamp(roll, 0, entries.size() - 1)
-	return entries[index]
+	return entries[clamp(roll, 0, entries.size() - 1)]
 
 func _check_stat(target: Dictionary, stat_name: Variant, stat_mod: int) -> bool:
 	"""Check if target passes a stat check (vanilla: stat + mod >= roll)."""
@@ -879,7 +994,9 @@ func _apply_single_effect(target: Dictionary, attacker: Dictionary, flag: String
 			applied_effect["description"] = "Instant death"
 		
 		"DAM_CRIP_RANDOM":
-			var parts = [BodyPart.LEFT_ARM, BodyPart.RIGHT_ARM, BodyPart.LEFT_LEG, BodyPart.RIGHT_LEG, BodyPart.EYES]
+			# Vanilla _do_random_cripple (combat.cc:4274-4292): randomBetween(0,3) picks
+			# one of the four limbs only - eyes are NOT in the vanilla table.
+			var parts = [BodyPart.LEFT_LEG, BodyPart.RIGHT_LEG, BodyPart.LEFT_ARM, BodyPart.RIGHT_ARM]
 			var part = parts[randi() % parts.size()]
 			if part not in target.crippled_parts:
 				target.crippled_parts.append(part)
@@ -890,17 +1007,36 @@ func _apply_single_effect(target: Dictionary, attacker: Dictionary, flag: String
 	return applied_effect
 
 func _resolve_critical_hit(attacker: Dictionary, target: Dictionary, weapon: Dictionary, hit_location: int, damage: int) -> Dictionary:
-	"""Resolve critical hit using vanilla tables. Returns {damage, effects, message_id}."""
+	"""Resolve critical hit using vanilla tables.
+
+	Returns {damage, effects, message_id, bypass_armor, effect_index}.
+	"""
 	var is_player_target = target.team == "player"
 	var kill_type = _get_kill_type(target)
 	var hit_location_name = _get_hit_location_name(hit_location)
 	
-	# Roll 0-5 for critical effect
-	var crit_roll = randi() % 6
+	# Vanilla critical effect index (combat.cc:4102-4118):
+	#   chance = randomBetween(1,100) + critterGetStat(attacker, STAT_BETTER_CRITICALS)
+	#   <=20 -> 0, <=45 -> 1, <=70 -> 2, <=90 -> 3, <=100 -> 4, else 5
+	# The project has no STAT_BETTER_CRITICALS; an explicit "better_criticals" derived
+	# value is honoured when present, otherwise the bonus is 0.
+	var better_criticals := int(_combat_derived(attacker).get("better_criticals", 0))
+	var chance = randi() % 100 + 1 + better_criticals
+	var crit_roll = 5
+	if chance <= 20:
+		crit_roll = 0
+	elif chance <= 45:
+		crit_roll = 1
+	elif chance <= 70:
+		crit_roll = 2
+	elif chance <= 90:
+		crit_roll = 3
+	elif chance <= 100:
+		crit_roll = 4
 	
 	var entry = _get_critical_table_entry(kill_type, hit_location_name, crit_roll, is_player_target)
 	if entry.size() == 0:
-		return {"damage": damage, "effects": [], "message_id": 0}
+		return {"damage": damage, "effects": [], "message_id": 0, "bypass_armor": false, "effect_index": crit_roll}
 	
 	# Apply damage multiplier from table
 	var dmg_mult = entry.get("damage_multiplier", 1)
@@ -910,8 +1046,212 @@ func _resolve_critical_hit(attacker: Dictionary, target: Dictionary, weapon: Dic
 	var effects = _apply_critical_effect(target, attacker, entry, final_damage)
 	
 	var message_id = entry.get("message_id", 0)
+	# DAM_BYPASS (combat.cc:4530-4532): DT and DR both dropped to 20%, finesse skipped.
+	var bypass_armor := _entry_has_flag(entry, "DAM_BYPASS")
 	
-	return {"damage": final_damage, "effects": effects, "message_id": message_id}
+	return {
+		"damage": final_damage,
+		"effects": effects,
+		"message_id": message_id,
+		"bypass_armor": bypass_armor,
+		"effect_index": crit_roll
+	}
+
+## True when a table entry's effect_flags / failure_effect contain the given DAM_* flag.
+func _entry_has_flag(entry: Dictionary, flag: String) -> bool:
+	for key in ["effect_flags", "failure_effect"]:
+		var raw = entry.get(key, 0)
+		if typeof(raw) == TYPE_STRING:
+			for part in str(raw).split("|", false):
+				if part.strip_edges() == flag:
+					return true
+	return false
+
+## Vanilla critical-failure roll and effects (combat.cc:4178-4271).
+## Returns an Array of effect dicts; each entry also carries the flag that caused it.
+## PARTIAL: DAM_DROP / DAM_DESTROY / DAM_DUD / DAM_ON_FIRE / DAM_HURT_SELF are not
+## resolved inside vanilla attackComputeCriticalFailure either (they are consumed later by
+## the action code), so the project records them as flags + status entries only.
+func _apply_critical_failure(attacker: Dictionary, weapon: Dictionary) -> Array:
+	var effects: Array = []
+	if _critical_failure_table.is_empty():
+		return effects
+	if attacker.is_empty():
+		return effects
+	
+	# weaponGetCriticalFailureType() (item.cc:1731-1741); -1 is clamped to 0 (combat.cc:4198-4201).
+	# data/weapons.json carries no critical_failure_type yet, so the default table is row 0.
+	var cf_type := int(weapon.get("critical_failure_type", -1))
+	if cf_type < 0 or cf_type >= _critical_failure_table.size():
+		cf_type = 0
+	
+	# chance = randomBetween(1,100) - 5 * (LUCK - 5)  (combat.cc:4203)
+	var stats = attacker.get("stats", {})
+	var luck := int(stats.get("fortune", 5))
+	var chance := (randi() % 100 + 1) - 5 * (luck - 5)
+	var effect_index := 4
+	if chance <= 20:
+		effect_index = 0
+	elif chance <= 50:
+		effect_index = 1
+	elif chance <= 75:
+		effect_index = 2
+	elif chance <= 95:
+		effect_index = 3
+	
+	var row = _critical_failure_table[cf_type]
+	if typeof(row) != TYPE_ARRAY or effect_index >= row.size():
+		return effects
+	var raw_flags = row[effect_index]
+	# flags == 0 means "nothing happens" (combat.cc:4217-4219)
+	if typeof(raw_flags) == TYPE_INT and int(raw_flags) == 0:
+		return effects
+	
+	var flag_names: Array = []
+	if typeof(raw_flags) == TYPE_STRING:
+		for part in str(raw_flags).split("|", false):
+			flag_names.append(part.strip_edges())
+	for flag in flag_names:
+		match flag:
+			"DAM_LOSE_TURN":
+				attacker["ap"] = 0
+				effects.append({"flag": flag, "description": "Loses next turn"})
+			
+			"DAM_KNOCKED_DOWN", "DAM_KNOCKED_OUT", "DAM_BLIND", "DAM_CRIP_LEG_LEFT", "DAM_CRIP_LEG_RIGHT", "DAM_CRIP_ARM_LEFT", "DAM_CRIP_ARM_RIGHT", "DAM_CRIP_RANDOM":
+				effects.append(_apply_single_effect(attacker, attacker, flag, 0))
+			
+			"DAM_HIT_SELF", "DAM_HURT_SELF":
+				# Vanilla: attackComputeDamage(attack, ammoQuantity, 2) - weapon damage on self.
+				var self_damage := _critical_failure_self_damage(attacker, weapon)
+				attacker["hp"] = max(0, int(attacker.get("hp", 0)) - self_damage)
+				if int(attacker["hp"]) <= 0:
+					attacker["is_alive"] = false
+				effects.append({"flag": flag, "description": "Weapon hits self", "damage": self_damage})
+			
+			"DAM_EXPLODE":
+				# Vanilla: attackComputeDamage(attack, 1, 2) - one round of damage on self.
+				var explode_damage := _critical_failure_self_damage(attacker, weapon)
+				attacker["hp"] = max(0, int(attacker.get("hp", 0)) - explode_damage)
+				if int(attacker["hp"]) <= 0:
+					attacker["is_alive"] = false
+				effects.append({"flag": flag, "description": "Weapon explodes", "damage": explode_damage})
+			
+			"DAM_LOSE_AMMO":
+				if _is_ranged_weapon(weapon):
+					# Vanilla: ammoQuantity = ammoGetQuantity(weapon) - the whole magazine is lost.
+					var before := int(weapon.get("ammo_count", weapon.get("current_ammo", 0)))
+					weapon["ammo_count"] = 0
+					weapon["current_ammo"] = 0
+					effects.append({"flag": flag, "description": "All loaded ammo lost", "ammo_lost": before})
+				else:
+					# Melee weapons have no ammo; vanilla clears the flag.
+					effects.append({"flag": flag, "description": "Ignored (melee weapon)", "applied": false})
+			
+			"DAM_DROP":
+				_add_status_flag(attacker, {"type": "weapon_dropped"})
+				attacker["weapon"] = {}
+				effects.append({"flag": flag, "description": "Weapon dropped"})
+			
+			"DAM_DESTROY":
+				_add_status_flag(attacker, {"type": "weapon_destroyed"})
+				attacker["weapon"] = {}
+				effects.append({"flag": flag, "description": "Weapon destroyed"})
+			
+			"DAM_DUD":
+				_add_status_flag(attacker, {"type": "weapon_dud"})
+				effects.append({"flag": flag, "description": "Weapon dud"})
+			
+			"DAM_ON_FIRE":
+				_add_status_flag(attacker, {"type": "on_fire", "duration": 2})
+				effects.append({"flag": flag, "description": "Catch fire"})
+			
+			_:
+				effects.append({"flag": flag, "description": "Unhandled vanilla flag", "applied": false})
+	
+	return effects
+
+## Self-inflicted critical-failure damage.
+## Vanilla calls attackComputeDamage(attack, ammoQuantity, 2) (combat.cc:4228-4233); the
+## project has no ammo-quantity plumbing in the CF path, so the damage is a single weapon
+## roll scaled by the same 2x multiplier the vanilla call passes in.
+func _critical_failure_self_damage(attacker: Dictionary, weapon: Dictionary) -> int:
+	var dmg_min := int(weapon.get("damage_min", 1))
+	var dmg_max := int(weapon.get("damage_max", dmg_min))
+	if dmg_max < dmg_min:
+		dmg_max = dmg_min
+	var roll := randi() % (dmg_max - dmg_min + 1) + dmg_min
+	# Vanilla: damage /= 2 inside attackComputeDamage, so a 2x multiplier cancels out.
+	return max(1, roll * 2 / 2)
+
+func _add_status_flag(target: Dictionary, status: Dictionary) -> void:
+	var status_effects = target.get("status_effects", [])
+	for e in status_effects:
+		if typeof(e) == TYPE_DICTIONARY and str(e.get("type", "")) == str(status.get("type", "")):
+			return
+	status_effects.append(status)
+	target["status_effects"] = status_effects
+
+## Vanilla aimed-shot AP cost: base AP + 1 flat (item.cc:1706-1708), minimum 1
+## (item.cc:1710-1712). Fast Shot / perk reductions happen before the +1 in vanilla.
+func _attack_ap_cost(attacker: Dictionary, weapon: Dictionary, aim_mode: String) -> int:
+	var ap_cost := int(weapon.get("ap_cost", 5))
+	var derived := _combat_derived(attacker)
+	if aim_mode == "burst":
+		ap_cost = int(ap_cost * 2)
+	# Fast Shot: ranged attacks costing more than 2 AP cost 1 AP less (trait.cc:216-220).
+	if _is_ranged_weapon(weapon):
+		var ranged_ap_delta := int(derived.get("ranged_ap_modifier", 0))
+		if ranged_ap_delta != 0 and ap_cost > int(derived.get("ranged_ap_threshold", 2)):
+			ap_cost += ranged_ap_delta
+	if aim_mode == "aimed":
+		ap_cost += 1
+	return max(1, ap_cost)
+
+## Vanilla called shot AP cost: same cost as a normal shot, +1 for aiming (item.cc:1706-1708).
+func _called_shot_ap_cost(attacker: Dictionary, weapon: Dictionary) -> int:
+	return _attack_ap_cost(attacker, weapon, "aimed")
+
+## Test helper: expose the called-shot AP rule.
+func calculate_called_shot_ap_cost_test(attacker: Dictionary, weapon: Dictionary) -> int:
+	return _called_shot_ap_cost(attacker, weapon)
+
+## Test helper: expose the normal/aimed/burst AP rule.
+func calculate_attack_ap_cost_test(attacker: Dictionary, weapon: Dictionary, aim_mode: String) -> int:
+	return _attack_ap_cost(attacker, weapon, aim_mode)
+
+## Test helper: expose the vanilla hit-location penalty for a body part.
+func get_body_part_accuracy_modifier(body_part: int) -> int:
+	if BODY_PART_DATA.has(body_part):
+		return int(BODY_PART_DATA[body_part].acc_mod)
+	return 0
+
+## Vanilla miss outcome.
+## random.cc:101-131 (randomTranslateRoll): on failure (delta < 0) there is a
+## randomBetween(1,100) <= -delta / 10 chance of a CRITICAL_FAILURE.
+## combat.cc:3856-3862 then upgrades a plain failure to CRITICAL_FAILURE when the
+## PLAYER selected the Jinxed trait/perk and randomBetween(0,1) == 1.
+## The project already rolled `roll` against `hit_chance`, so delta maps to
+## (hit_chance - roll) for the miss case.
+func _resolve_miss_outcome(hit_chance: int, roll: int) -> Dictionary:
+	var failure_margin := hit_chance - roll
+	if failure_margin > 0:
+		failure_margin = 0
+	# Base margin rule: -delta / 10 percent (integer division), only on a real miss.
+	var crit_percent := int(-failure_margin / 10)
+	if crit_percent > 0 and (randi() % 100 + 1) <= crit_percent:
+		return {"result": CombatResult.CRITICAL_FAILURE, "source": "margin"}
+	# Jinxed upgrade: player-scoped, 50% of remaining misses.
+	if _player_has_jinxed() and randi() % 2 == 1:
+		return {"result": CombatResult.CRITICAL_FAILURE, "source": "jinxed"}
+	return {"result": CombatResult.MISS, "source": ""}
+
+## Test helper: expose the vanilla miss / critical-failure rule.
+func resolve_miss_outcome_test(hit_chance: int, roll: int) -> int:
+	return int(_resolve_miss_outcome(hit_chance, roll).get("result", CombatResult.MISS))
+
+## Test helper: same rule, but keeps the source label ("margin" / "jinxed" / "").
+func resolve_miss_outcome_full_test(hit_chance: int, roll: int) -> Dictionary:
+	return _resolve_miss_outcome(hit_chance, roll)
 
 func _perform_attack(attacker_id: String, target_id: String, aim_mode: String) -> bool:
 	var attacker = _get_participant(attacker_id)
@@ -930,18 +1270,7 @@ func _perform_attack(attacker_id: String, target_id: String, aim_mode: String) -
 		print("Aimed shots unavailable (Fast Shot)")
 		return false
 	
-	var ap_cost = weapon.get("ap_cost", 5)
-	if aim_mode == "aimed":
-		ap_cost = int(ap_cost * 1.5)
-	elif aim_mode == "burst":
-		ap_cost = int(ap_cost * 2)
-	
-	# Fast Shot: ranged attacks costing more than 2 AP cost 1 AP less (trait.cc:216-220).
-	var weapon_skill := str(weapon.get("skill", ""))
-	if weapon_skill != "melee" and weapon_skill != "unarmed":
-		var ranged_ap_delta := int(derived.get("ranged_ap_modifier", 0))
-		if ranged_ap_delta != 0 and ap_cost > int(derived.get("ranged_ap_threshold", 2)):
-			ap_cost += ranged_ap_delta
+	var ap_cost := _attack_ap_cost(attacker, weapon, aim_mode)
 	
 	if attacker.ap < ap_cost:
 		print("Not enough AP")
@@ -952,17 +1281,21 @@ func _perform_attack(attacker_id: String, target_id: String, aim_mode: String) -
 	# Calculate hit chance
 	var hit_chance = _calculate_hit_chance(attacker, target, weapon, aim_mode)
 	var roll = randi() % 100
-	var jinxed := bool(_combat_derived(attacker).get("jinxed", false))
+	# Vanilla jinxed is a PLAYER trait/perk that upgrades ANY attacker's failure,
+	# so it must be resolved from the player, never from the acting critter
+	# (combat.cc:3856-3862) - handled inside _resolve_miss_outcome().
 	var is_critical = false
 	var damage = 0
 	var actual_damage = 0
 	var result_type = CombatResult.MISS
 	var critical_data = {}
+	var cf_effects: Array = []
 	
 	if roll < hit_chance:
 		# Hit!
 		result_type = CombatResult.HIT
 		damage = _calculate_damage(attacker, target, weapon, aim_mode)
+		var bypass_armor := false
 		
 		# Critical check
 		var crit_chance = weapon.get("crit_chance", 5) + int(_combat_derived(attacker).get("critical_chance", attacker.stats.get("fortune", 5)))
@@ -974,20 +1307,28 @@ func _perform_attack(attacker_id: String, target_id: String, aim_mode: String) -
 			var hit_location = BodyPart.TORSO  # Default torso for non-called shots
 			critical_data = _resolve_critical_hit(attacker, target, weapon, hit_location, damage)
 			damage = critical_data.damage
+			bypass_armor = bool(critical_data.get("bypass_armor", false))
 		
 		# Apply damage with ammo modifiers
 		var ammo_type = weapon.get("ammo_type", "")
-		actual_damage = _apply_damage(target, damage, weapon.get("damage_type", DamageType.NORMAL), ammo_type, weapon)
+		actual_damage = _apply_damage(target, damage, weapon.get("damage_type", DamageType.NORMAL), ammo_type, weapon, attacker, bypass_armor)
 		target.hp = max(0, target.hp - actual_damage)
 		
 		if target.hp <= 0:
 			target.is_alive = false
 			_on_combatant_death(target_id, attacker_id)
 	
-	elif jinxed and randf() < 0.5:
-		# Jinxed: 50% of misses become critical failures (combat.cc:3856-3862).
-		result_type = CombatResult.CRITICAL_FAILURE
-		critical_data = {"jinxed": true}
+	else:
+		# Vanilla miss handling: base critical-failure margin rule (random.cc:101-131)
+		# followed by the player-scoped jinxed upgrade (combat.cc:3856-3862).
+		var miss_outcome = _resolve_miss_outcome(hit_chance, roll)
+		result_type = miss_outcome.result
+		if result_type == CombatResult.CRITICAL_FAILURE:
+			critical_data = {
+				"critical_failure": true,
+				"source": miss_outcome.source
+			}
+			cf_effects = _apply_critical_failure(attacker, weapon)
 	
 	var result = {
 		"attacker": attacker_id,
@@ -1005,6 +1346,11 @@ func _perform_attack(attacker_id: String, target_id: String, aim_mode: String) -
 	if is_critical:
 		result["critical_effects"] = critical_data.get("effects", [])
 		result["critical_message_id"] = critical_data.get("message_id", 0)
+		result["bypass_armor"] = bool(critical_data.get("bypass_armor", false))
+	
+	if result_type == CombatResult.CRITICAL_FAILURE:
+		result["critical_failure_effects"] = cf_effects
+		result["critical_failure_source"] = str(critical_data.get("source", ""))
 	
 	action_performed.emit(attacker_id, "attack", target_id, result)
 	
@@ -1032,32 +1378,40 @@ func _perform_called_shot(attacker_id: String, target_id: String, body_part: int
 		return false
 	
 	var part_data = BODY_PART_DATA[body_part]
-	var ap_cost = int(weapon.get("ap_cost", 5) * part_data.ap_mult)
+	# Vanilla aimed shot = base AP + 1 flat (item.cc:1706-1708), not a multiplier.
+	var ap_cost := _called_shot_ap_cost(attacker, weapon)
 	
 	if attacker.ap < ap_cost:
 		return false
 	
 	attacker.ap -= ap_cost
 	
-	# Calculate hit chance with body part accuracy modifier
-	var hit_chance = _calculate_hit_chance(attacker, target, weapon, "aimed")
-	hit_chance += part_data.acc_mod
+	# Vanilla called-shot to-hit (combat.cc:4437-4441): the look-up is a normal attack
+	# plus the hit-location penalty, halved (integer division) for melee/unarmed.
+	var location_penalty := int(part_data.acc_mod)
+	if not _is_ranged_weapon(weapon):
+		location_penalty = int(location_penalty / 2)
+	var hit_chance = _calculate_hit_chance(attacker, target, weapon, "normal")
+	hit_chance += location_penalty
 	hit_chance = clamp(hit_chance, 5, 95)
 	
 	var roll = randi() % 100
-	var jinxed := bool(_combat_derived(attacker).get("jinxed", false))
+	# Jinxed is a PLAYER trait/perk affecting any attacker (combat.cc:3856-3862).
 	var is_critical = false
 	var damage = 0
 	var actual_damage = 0
 	var result_type = CombatResult.MISS
 	var applied_effects = []
 	var critical_data = {}
+	var cf_effects: Array = []
 	
 	if roll < hit_chance:
 		# Hit!
 		result_type = CombatResult.HIT
 		damage = _calculate_damage(attacker, target, weapon, "aimed")
+		# Vanilla called shots have no location damage multiplier; dmg_mult stays 1.0.
 		damage = int(damage * part_data.dmg_mult)
+		var bypass_armor := false
 		
 		# Critical check
 		var crit_chance = weapon.get("crit_chance", 5) + int(_combat_derived(attacker).get("critical_chance", attacker.stats.get("fortune", 5)))
@@ -1067,10 +1421,11 @@ func _perform_called_shot(attacker_id: String, target_id: String, body_part: int
 			# Use vanilla critical hit tables for called shots
 			critical_data = _resolve_critical_hit(attacker, target, weapon, body_part, damage)
 			damage = critical_data.damage
+			bypass_armor = bool(critical_data.get("bypass_armor", false))
 		
 		# Apply damage with ammo modifiers
 		var ammo_type = weapon.get("ammo_type", "")
-		actual_damage = _apply_damage(target, damage, weapon.get("damage_type", DamageType.NORMAL), ammo_type, weapon)
+		actual_damage = _apply_damage(target, damage, weapon.get("damage_type", DamageType.NORMAL), ammo_type, weapon, attacker, bypass_armor)
 		target.hp = max(0, target.hp - actual_damage)
 		
 		# Apply body part effects (legacy - for non-critical or additional effects)
@@ -1083,13 +1438,18 @@ func _perform_called_shot(attacker_id: String, target_id: String, body_part: int
 			target.is_alive = false
 			_on_combatant_death(target_id, attacker_id)
 	
-	elif jinxed and randf() < 0.5:
-		# Jinxed: 50% of misses become critical failures (combat.cc:3856-3862).
-		result_type = CombatResult.CRITICAL_FAILURE
-		critical_data = {"jinxed": true}
+	else:
+		# Vanilla miss handling: margin-based base rule then the jinxed upgrade.
+		var miss_outcome = _resolve_miss_outcome(hit_chance, roll)
+		result_type = miss_outcome.result
+		if result_type == CombatResult.CRITICAL_FAILURE:
+			critical_data = {
+				"critical_failure": true,
+				"source": miss_outcome.source
+			}
+			cf_effects = _apply_critical_failure(attacker, weapon)
 	
-	var part_names = ["HEAD", "TORSO", "LEFT_ARM", "RIGHT_ARM", "LEFT_LEG", "RIGHT_LEG", "EYES", "GROIN"]
-	var part_name = part_names[body_part] if body_part < part_names.size() else "UNKNOWN"
+	var part_name := _get_hit_location_name(body_part)
 	
 	var result = {
 		"attacker": attacker_id,
@@ -1109,6 +1469,11 @@ func _perform_called_shot(attacker_id: String, target_id: String, body_part: int
 	if is_critical:
 		result["critical_effects"] = critical_data.get("effects", [])
 		result["critical_message_id"] = critical_data.get("message_id", 0)
+		result["bypass_armor"] = bool(critical_data.get("bypass_armor", false))
+	
+	if result_type == CombatResult.CRITICAL_FAILURE:
+		result["critical_failure_effects"] = cf_effects
+		result["critical_failure_source"] = str(critical_data.get("source", ""))
 	
 	action_performed.emit(attacker_id, "called_shot", target_id, result)
 	

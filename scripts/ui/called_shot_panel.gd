@@ -123,7 +123,7 @@ func _setup_part_data() -> void:
 func _connect_buttons() -> void:
 	for part_name in _part_data.keys():
 		var data = _part_data[part_name]
-		var btn: Button = data.button
+		var btn: BaseButton = data.button
 		btn.pressed.connect(_on_part_pressed.bind(part_name))
 		btn.mouse_entered.connect(_on_part_hover.bind(part_name))
 		btn.mouse_exited.connect(_on_part_unhover)

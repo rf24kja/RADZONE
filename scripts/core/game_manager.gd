@@ -115,6 +115,15 @@ func _load_default_state() -> void:
 ## Apply a validated PHASE 1 character-creation config and enter the campaign.
 ## Returns false (leaving the current state untouched) when the config is invalid.
 func apply_character_config(config: Dictionary) -> bool:
+	# Legacy saves and imported configs may carry an age outside the vanilla
+	# 16..35 range (character_editor.cc characterEditorEditAge()). Clamp it here
+	# so an old save still loads; CharacterCreationRules.validate() stays strict
+	# for the creation UI, which owns the real player input.
+	var config_copy: Dictionary = config.duplicate(true)
+	config_copy["age"] = clampi(int(config_copy.get("age", 25)),
+		CharacterCreationRules.MIN_AGE, CharacterCreationRules.MAX_AGE)
+	config = config_copy
+
 	var validation: Dictionary = CharacterCreationRules.validate(config)
 	if not bool(validation.get("ok", false)):
 		print("GameManager: character config rejected: ", validation.get("errors", []))
@@ -180,6 +189,8 @@ func apply_character_config(config: Dictionary) -> bool:
 				equipment_slots[slot] = null
 		if inventory.has_method("clear"):
 			inventory.call("clear")
+		if inventory.has_method("clear_chems"):
+			inventory.call("clear_chems")
 		inventory.caps = caps
 	current_map = "campaign_root"
 	change_state(1)
@@ -239,8 +250,23 @@ func _recalculate_derived_stats() -> void:
 	var base_special: Dictionary = player_data.get("special", {})
 	var effective: Dictionary = player_data.get("effective_special", base_special)
 	var traits: Array = player_data.get("traits", [])
+	# Active chem bonuses (and withdrawal penalties) are layered on top of the
+	# stored SPECIAL instead of mutating it, so a drug wearing off restores the
+	# original values.
+	var chem_mods: Dictionary = {}
+	var inventory = get_node_or_null("/root/Inventory")
+	if inventory and inventory.has_method("get_chem_stat_modifiers"):
+		chem_mods = inventory.call("get_chem_stat_modifiers")
+	var effective_with_chems: Dictionary = effective.duplicate(true)
+	for stat in CharacterCreationRules.SPECIAL_KEYS:
+		var chem_delta := int(chem_mods.get(stat, 0))
+		if chem_delta != 0:
+			effective_with_chems[stat] = int(effective_with_chems.get(stat, 5)) + chem_delta
 	var derived: Dictionary = CharacterCreationRules.derive_stats(
-		effective, traits, int(player_data.get("level", 1)), base_special)
+		effective_with_chems, traits, int(player_data.get("level", 1)), base_special)
+	var chem_ap := int(chem_mods.get("action_points", 0))
+	if chem_ap != 0:
+		derived["max_action_points"] = int(derived.get("max_action_points", 0)) + chem_ap
 	player_data["derived"] = derived.duplicate(true)
 	player_data.max_hp = int(derived.get("max_hp", player_data.max_hp))
 	player_data.hp = min(int(player_data.hp), player_data.max_hp)
@@ -348,6 +374,11 @@ func load_save_data(data: Dictionary) -> void:
 	var migrated_data = _migrate_save_data(data)
 	
 	player_data = migrated_data.get("player", player_data)
+	# Legacy saves may store an age outside the vanilla 16..35 range; clamp on
+	# load instead of failing so old characters stay playable.
+	if typeof(player_data) == TYPE_DICTIONARY and player_data.has("age"):
+		player_data["age"] = clampi(int(player_data["age"]),
+			CharacterCreationRules.MIN_AGE, CharacterCreationRules.MAX_AGE)
 	world_state = migrated_data.get("world", {})
 	quest_flags = migrated_data.get("quests", {})
 	game_time = migrated_data.get("time", 0.0)

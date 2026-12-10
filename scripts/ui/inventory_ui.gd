@@ -218,6 +218,14 @@ func _on_use_pressed() -> void:
 	if not def or not def.is_usable:
 		return
 	
+	# Chems go through the Inventory chem system: it consumes the item, applies
+	# the spell/timer and rolls for addiction, so no remove_item() here.
+	if _inventory and _inventory.has_method("use_chem") \
+			and bool(_inventory.call("is_chem", _selected_item.item_id)):
+		_inventory.call("use_chem", _selected_item.item_id)
+		details_panel.visible = false
+		return
+	
 	# Apply use effect
 	_apply_use_effect(def.use_effect)
 	

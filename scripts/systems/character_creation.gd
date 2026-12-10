@@ -38,8 +38,12 @@ const REQUIRED_TAG_SKILLS := 3
 const TOTAL_STAT_BUDGET := 40  # BASE_STAT * 7 + ALLOC_POINTS
 
 const MAX_NAME_LENGTH := 24
-const MIN_AGE := 1
-const MAX_AGE := 999
+## character_editor.cc characterEditorEditAge(): the vanilla age range is 16..35
+## and no age -> SPECIAL modifiers exist in the source (pc.cc is absent from the
+## fallout2-ce tree), so age is descriptive only.
+## GameManager clamps legacy save ages into this range instead of rejecting them.
+const MIN_AGE := 16
+const MAX_AGE := 35
 
 ## skill.cc:78-97. stat2 == "" means the skill depends on a single stat.
 ## baseValueMult is 1 for every Fallout 2 skill (invested points count 1x,

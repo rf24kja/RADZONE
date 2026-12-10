@@ -129,31 +129,36 @@ func test_attack_ap_costs():
 			})
 
 func test_aimed_shot_ap_cost():
-	# Fallout 2: Aimed shot = base weapon AP + 1-2 AP
-	# Current: weapon ap_cost * aimed_ap_multiplier (1.5x)
+	# Vanilla: aiming adds a FLAT +1 AP to the weapon's normal cost
+	# (item.cc:1706-1708: if (aiming) actionPoints += 1;), NOT a 1.5x multiplier.
+	var attacker = {"ap": 10, "stats": {}, "derived": {}, "team": "enemy"}
 	
-	var weapon_data = load_weapon_data()
+	var test_weapons = ["9mm_auto", "hunting_rifle", "sniper_rifle", "laser_rifle", "assault_rifle"]
 	
-	var test_weapons = [
-		{"id": "9mm_auto", "base_ap": 4, "expected_aimed": [5, 6]},  # 4+1=5, 4+2=6
-		{"id": "hunting_rifle", "base_ap": 5, "expected_aimed": [6, 7]},  # 5+1=6, 5+2=7
-		{"id": "sniper_rifle", "base_ap": 6, "expected_aimed": [7, 8]},  # 6+1=7, 6+2=8
-		{"id": "laser_rifle", "base_ap": 5, "expected_aimed": [6, 7]},  # 5+1=6, 5+2=7
-	]
-	
-	for weapon in test_weapons:
-		if weapon_data.has(weapon.id):
-			var data = weapon_data[weapon.id]
-			var multiplier = data.aimed_ap_multiplier if data.has("aimed_ap_multiplier") else 1.5
-			var actual = int(data.ap_cost * multiplier)
-			var in_range = actual >= weapon.expected_aimed[0] and actual <= weapon.expected_aimed[1]
-			_test_results.append({
-				"name": "Aimed Shot AP (" + weapon.id + ")",
-				"expected": str(weapon.expected_aimed[0]) + "-" + str(weapon.expected_aimed[1]),
-				"actual": actual,
-				"passed": in_range,
-				"note": "Multiplier: " + str(multiplier)
-			})
+	for weapon_id in test_weapons:
+		var weapon = _find_weapon(weapon_id)
+		if weapon.is_empty():
+			continue
+		var base = int(weapon.get("ap_cost", 5))
+		var expected = base + 1
+		var actual = _combat_system.calculate_attack_ap_cost_test(attacker, weapon, "aimed")
+		_test_results.append({
+			"name": "Aimed Shot AP (" + weapon_id + ")",
+			"expected": expected,
+			"actual": actual,
+			"passed": actual == expected,
+			"note": "vanilla item.cc:1706-1708: base " + str(base) + " + 1 flat"
+		})
+		
+		# Sanity: unaimed cost must stay the weapon's base AP cost.
+		var normal = _combat_system.calculate_attack_ap_cost_test(attacker, weapon, "normal")
+		_test_results.append({
+			"name": "Normal Shot AP (" + weapon_id + ")",
+			"expected": base,
+			"actual": normal,
+			"passed": normal == base,
+			"note": "no aiming bonus"
+		})
 
 func test_burst_fire_ap_cost():
 	# Fallout 2: Burst fire = 5-6 AP (typically fixed cost, not multiplier)
@@ -217,50 +222,36 @@ func test_use_item_ap_cost():
 	})
 
 func test_called_shot_ap_multipliers():
-	# Test called shot AP multipliers
-	# Fallout 2: Head +2 AP, Eyes +3 AP, Groin +1 AP, Torso +0 AP, Limbs +1 AP
-	# Fixed: BODY_PART_DATA multipliers (HEAD 1.4, TORSO 1.0, LIMBS 1.2, EYES 1.6, GROIN 1.2)
+	# Vanilla has NO per-body-part AP cost: aiming at ANY location costs the weapon's
+	# normal AP cost + 1 flat (item.cc:1706-1708). The former BODY_PART_DATA ap_mult
+	# table (HEAD 1.4, EYES 1.6, ...) was an invented multiplier and has been removed.
+	var attacker = {"ap": 10, "stats": {}, "derived": {}, "team": "enemy"}
+	var weapon = _find_weapon("hunting_rifle")
+	if weapon.is_empty():
+		weapon = {"ap_cost": 5, "skill_required": "small_guns"}
+	var base = int(weapon.get("ap_cost", 5))
+	var expected_cost = base + 1
 	
-	# BODY_PART_DATA from combat_system.gd lines 44-53 (CORRECTED)
 	var body_parts = {
-		"HEAD": {"ap_mult": 1.4, "acc_mod": -20, "dmg_mult": 2.0, "effects": ["stun", "concussion"]},
-		"TORSO": {"ap_mult": 1.0, "acc_mod": 0, "dmg_mult": 1.0, "effects": []},
-		"LEFT_ARM": {"ap_mult": 1.2, "acc_mod": -10, "dmg_mult": 0.8, "effects": ["disarm", "cripple_arm"]},
-		"RIGHT_ARM": {"ap_mult": 1.2, "acc_mod": -10, "dmg_mult": 0.8, "effects": ["disarm", "cripple_arm"]},
-		"LEFT_LEG": {"ap_mult": 1.2, "acc_mod": -10, "dmg_mult": 0.8, "effects": ["knockdown", "cripple_leg"]},
-		"RIGHT_LEG": {"ap_mult": 1.2, "acc_mod": -10, "dmg_mult": 0.8, "effects": ["knockdown", "cripple_leg"]},
-		"EYES": {"ap_mult": 1.6, "acc_mod": -40, "dmg_mult": 2.5, "effects": ["blind", "cripple_eyes"]},
-		"GROIN": {"ap_mult": 1.2, "acc_mod": -15, "dmg_mult": 1.5, "effects": ["stun", "cripple_groin"]},
-	}
-	
-	# Test with a base weapon AP of 5
-	var base_ap = 5
-	
-	var expected_multipliers = {
-		"HEAD": 1.4,   # 5 * 1.4 = 7 (base 5 + 2)
-		"TORSO": 1.0,  # 5 * 1.0 = 5 (base 5 + 0)
-		"LEFT_ARM": 1.2, # 5 * 1.2 = 6 (base 5 + 1)
-		"RIGHT_ARM": 1.2,
-		"LEFT_LEG": 1.2,
-		"RIGHT_LEG": 1.2,
-		"EYES": 1.6,   # 5 * 1.6 = 8 (base 5 + 3)
-		"GROIN": 1.2   # 5 * 1.2 = 6 (base 5 + 1)
+		"HEAD": 0,
+		"TORSO": 1,
+		"LEFT_ARM": 2,
+		"RIGHT_ARM": 3,
+		"LEFT_LEG": 4,
+		"RIGHT_LEG": 5,
+		"EYES": 6,
+		"GROIN": 7
 	}
 	
 	for part in body_parts:
-		if expected_multipliers.has(part):
-			var data = body_parts[part]
-			var multiplier = data.ap_mult
-			var actual_cost = int(base_ap * multiplier)
-			var expected_cost = int(base_ap * expected_multipliers[part])
-			var passed = actual_cost == expected_cost
-			_test_results.append({
-				"name": "Called Shot AP (" + part + ")",
-				"expected": expected_cost,
-				"actual": actual_cost,
-				"passed": passed,
-				"note": "Multiplier: " + str(multiplier)
-			})
+		var actual_cost = _combat_system.calculate_called_shot_ap_cost_test(attacker, weapon)
+		_test_results.append({
+			"name": "Called Shot AP (" + part + ")",
+			"expected": expected_cost,
+			"actual": actual_cost,
+			"passed": actual_cost == expected_cost,
+			"note": "vanilla: base " + str(base) + " + 1 flat, no per-location cost"
+		})
 
 func test_ap_pool_per_turn():
 	# Fallout 2: AP pool per turn = 5-15+ (based on AG and perks)
@@ -299,6 +290,19 @@ func test_ap_pool_per_turn():
 			"actual": total_ap,
 			"passed": in_range
 		})
+
+func _find_weapon(weapon_id: String) -> Dictionary:
+	# data/weapons.json is {"weapons": [ {...}, ... ]}; index it by item_id.
+	var parsed = load_weapon_data()
+	if not parsed is Dictionary:
+		return {}
+	var list = parsed.get("weapons", [])
+	if not list is Array:
+		return {}
+	for w in list:
+		if typeof(w) == TYPE_DICTIONARY and str(w.get("item_id", "")) == weapon_id:
+			return w
+	return {}
 
 func load_weapon_data():
 	var file = FileAccess.open("res://data/weapons.json", FileAccess.READ)

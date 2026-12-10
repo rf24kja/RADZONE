@@ -304,6 +304,69 @@ func _run_tests() -> void:
 			and all_derived and int(derived_check.get("armor_class", -1)) == 5,
 		"traits=%d derived=%s" % [trait_ids.size(), str(derived_check.keys())])
 
+	# --------------------------------------------------- 14 age range 16..35
+	_expect("age_range_constants",
+		int(CharacterCreationRules.MIN_AGE) == 16 and int(CharacterCreationRules.MAX_AGE) == 35,
+		"MIN_AGE=%d MAX_AGE=%d" % [int(CharacterCreationRules.MIN_AGE), int(CharacterCreationRules.MAX_AGE)])
+
+	var age_results: Dictionary = {}
+	for probe_age in [15, 16, 35, 36]:
+		var age_config: Dictionary = _valid_test_config()
+		age_config["age"] = probe_age
+		var verdict: Dictionary = CharacterCreationRules.validate(age_config)
+		age_results[probe_age] = bool(verdict.get("ok", false))
+	_expect("age_validation_bounds",
+		not bool(age_results.get(15, true)) and bool(age_results.get(16, false))
+			and bool(age_results.get(35, false)) and not bool(age_results.get(36, true)),
+		"age15=%s age16=%s age35=%s age36=%s" % [
+			str(age_results.get(15)), str(age_results.get(16)),
+			str(age_results.get(35)), str(age_results.get(36))])
+
+	# ------------------------- 15 legacy save ages are clamped, not rejected
+	var gm_player_backup: Dictionary = (_gm.get("player_data") as Dictionary).duplicate(true)
+	var cs_character_backup: Dictionary = (_cs.get("character_data") as Dictionary).duplicate(true)
+	var inv_state_backup: Dictionary = _inv.call("get_save_data") if _inv else {}
+
+	var old_config: Dictionary = _valid_test_config()
+	old_config["age"] = 40
+	var applied_40: bool = bool(_gm.call("apply_character_config", old_config))
+	var age_after_40: int = int((_gm.get("player_data") as Dictionary).get("age", -1))
+	old_config["age"] = 10
+	var applied_10: bool = bool(_gm.call("apply_character_config", old_config))
+	var age_after_10: int = int((_gm.get("player_data") as Dictionary).get("age", -1))
+	_expect("legacy_age_clamped_in_apply",
+		applied_40 and applied_10 and age_after_40 == 35 and age_after_10 == 16,
+		"applied40=%s age=%d applied10=%s age=%d" % [
+			str(applied_40), age_after_40, str(applied_10), age_after_10])
+
+	# Loading an old save that stores age 10 must clamp to 16, not fail.
+	var legacy_save: Dictionary = (_gm.call("get_save_data") as Dictionary).duplicate(true)
+	var legacy_player: Dictionary = (legacy_save.get("player", {}) as Dictionary)
+	legacy_player["age"] = 10
+	legacy_save["player"] = legacy_player
+	_gm.call("load_save_data", legacy_save)
+	var age_after_load: int = int((_gm.get("player_data") as Dictionary).get("age", -1))
+	_expect("legacy_age_clamped_on_load", age_after_load == 16, "age=%d" % age_after_load)
+
+	# Restore the state captured before the clamp probes.
+	_gm.set("player_data", gm_player_backup)
+	_cs.set("character_data", cs_character_backup)
+	if _inv:
+		_inv.call("load_save_data", inv_state_backup)
+	await _wait_frames(1)
+
+## A fully valid config: 5 allocation points spent, 3 tags, no traits.
+func _valid_test_config() -> Dictionary:
+	var config: Dictionary = CharacterCreationRules.create_default_config("Test Wanderer")
+	var special: Dictionary = config.get("special", {})
+	special["might"] = int(special.get("might", 5)) + 2
+	special["vigor"] = int(special.get("vigor", 5)) + 1
+	special["dexterity"] = int(special.get("dexterity", 5)) + 1
+	special["fortune"] = int(special.get("fortune", 5)) + 1
+	config["special"] = special
+	config["tag_skills"] = ["small_guns", "lockpick", "speech"]
+	return config
+
 func _finish() -> void:
 	if _save:
 		_save.call("delete_save", SAVE_SLOT)

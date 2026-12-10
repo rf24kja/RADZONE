@@ -3,10 +3,10 @@ class_name QuestLog
 
 ## Quest Log UI - displays active/completed quests and objectives
 
-@onready var quest_list: VBoxContainer = $ScrollContainer/QuestList
-@onready var quest_details: RichTextLabel = $DetailsPanel/QuestDetails
-@onready var objective_list: VBoxContainer = $DetailsPanel/ScrollContainer/ObjectiveList
-@onready var choice_panel: VBoxContainer = $DetailsPanel/ChoicePanel
+@onready var quest_list: VBoxContainer = $MainContainer/LeftPanel/ScrollContainer/QuestList
+@onready var quest_details: RichTextLabel = $MainContainer/DetailsPanel/QuestDetails
+@onready var objective_list: VBoxContainer = $MainContainer/DetailsPanel/ScrollContainer2/ObjectiveList
+@onready var choice_panel: VBoxContainer = $MainContainer/DetailsPanel/ChoicePanel
 @onready var close_btn: Button = $CloseButton
 
 var _selected_quest_id: String = ""
@@ -72,7 +72,7 @@ func _refresh_quest_list() -> void:
         btn.text = quest["title"]
         btn.tooltip_text = quest["description"]
         btn.custom_minimum_size = Vector2(0, 40)
-        btn.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+        btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
         
         # Color by state - use integer values to avoid static enum access issues
         match quest["state"]:
@@ -151,7 +151,7 @@ func _show_objectives(quest_id: String) -> void:
         checkbox.button_pressed = obj.get("progress", 0) >= obj["count"]
         hbox.add_child(checkbox)
         
-        var label = Label.new()
+        var label = RichTextLabel.new()
         var progress_text = ""
         if obj["count"] > 1:
             progress_text = " ([color=yellow]" + str(obj.get("progress", 0)) + "/" + str(obj["count"]) + "[/color])"
@@ -173,7 +173,7 @@ func _show_choices(quest_id: String) -> void:
     if choices.is_empty():
         return
     
-    var label = Label.new()
+    var label = RichTextLabel.new()
     label.bbcode_text = "[b]Выберите действие:[/b]"
     choice_panel.add_child(label)
     
@@ -181,7 +181,7 @@ func _show_choices(quest_id: String) -> void:
         var btn = Button.new()
         btn.text = choice["text"]
         btn.custom_minimum_size = Vector2(0, 35)
-        btn.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+        btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
         
         if not choice["available"]:
             btn.disabled = true

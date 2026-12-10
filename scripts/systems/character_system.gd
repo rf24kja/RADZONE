@@ -460,7 +460,7 @@ func apply_created_character(config: Dictionary, calculated: Dictionary) -> void
 
 	character_data["name"] = str(config.get("name", "Vault Dweller")).strip_edges()
 	character_data["gender"] = str(config.get("gender", "male"))
-	character_data["age"] = int(config.get("age", 25))
+	character_data["age"] = clampi(int(config.get("age", 25)), 16, 35) # vanilla editor range 16..35 (character_editor.cc); clamps legacy saves
 	character_data["special"] = base_special
 	character_data["effective_special"] = effective.duplicate(true)
 	character_data["traits"] = (config.get("traits", []) as Array).duplicate()

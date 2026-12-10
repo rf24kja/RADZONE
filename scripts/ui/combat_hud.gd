@@ -9,9 +9,9 @@ signal action_selected(action_name: String, target_id: String)
 
 # @onready node references - using get_node_or_null to avoid errors in headless/test scenes
 var ap_bar: ProgressBar
-var ap_label: Label
+var ap_label: RichTextLabel
 var hp_bar: ProgressBar
-var hp_label: Label
+var hp_label: RichTextLabel
 var hit_chance_label: Label
 var hit_chance_bar: ProgressBar
 var end_turn_btn: Button
