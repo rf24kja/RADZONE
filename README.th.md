@@ -97,7 +97,7 @@ RADZONE เป็นโครงการเกม RPG มือถืออิ�
 </p>
 <p align="center"><sub>กราฟิกอยู่ระหว่างพัฒนา / ยังไม่ผ่านการทดสอบในเกม</sub></p>
 
-<p align="center"><a href="https://github.com/rf24kja/Fallout-mobile/pull/28"><strong>⚙ ดู Pull Request งานกราฟิก</strong></a></p>
+<p align="center"><a href="https://github.com/rf24kja/RADZONE/pull/28"><strong>⚙ ดู Pull Request งานกราฟิก</strong></a></p>
 
 <a id="development"></a>
 ## สถานะการพัฒนาจริง
@@ -116,7 +116,7 @@ RADZONE เป็นโครงการเกม RPG มือถืออิ�
 
 ดูสถานะโครงการ แนวทางภาพ เอกสารทางเทคนิค และประวัติการพัฒนาได้ที่นี่
 
-**[เปิดคลังโค้ด](https://github.com/rf24kja/Fallout-mobile)** &nbsp;·&nbsp; [สถานะโครงการ](./PROJECT_STATE.md) &nbsp;·&nbsp; [ข้อกำหนดระบบอุปกรณ์](./docs/art/CHARACTER_EQUIPMENT_VISUAL_SPEC.md) &nbsp;·&nbsp; [ตารางเปรียบเทียบระบบ RPG](./docs/FALLOUT2_FIDELITY_MATRIX.md)
+**[เปิดคลังโค้ด](https://github.com/rf24kja/RADZONE)** &nbsp;·&nbsp; [สถานะโครงการ](./PROJECT_STATE.md) &nbsp;·&nbsp; [ข้อกำหนดระบบอุปกรณ์](./docs/art/CHARACTER_EQUIPMENT_VISUAL_SPEC.md) &nbsp;·&nbsp; [ตารางเปรียบเทียบระบบ RPG](./docs/FALLOUT2_FIDELITY_MATRIX.md)
 
 <details>
 <summary>📂 เอกสารทางเทคนิค</summary>
@@ -139,7 +139,7 @@ RADZONE เป็นโครงการเกม RPG มือถืออิ�
 
 กด Star และ Watch เพื่อรับข่าวสาร โดยยังไม่มีการให้คำมั่นเรื่องวันวางจำหน่าย
 
-<strong>RADZONE</strong> &nbsp;·&nbsp; <a href="https://github.com/rf24kja/Fallout-mobile">github.com/rf24kja/Fallout-mobile</a>
+<strong>RADZONE</strong> &nbsp;·&nbsp; <a href="https://github.com/rf24kja/RADZONE">github.com/rf24kja/RADZONE</a>
 
 <sub>โครงการอิสระที่ได้รับแรงบันดาลใจจาก RPG คลาสสิก ไม่มีความเกี่ยวข้องกับ Bethesda, Interplay หรือผู้ถือสิทธิ์ Fallout และไม่เผยแพร่ไฟล์เชิงพาณิชย์จากเกมต้นฉบับ</sub>
 

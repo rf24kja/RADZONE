@@ -93,7 +93,7 @@ Boot test: `godot --headless --path . --quit-after 90` → exit 0, 0 errors.
 
 ## Pull Request
 
-https://github.com/rf24kja/Fallout-mobile/pull/39 — `release/1.0-integration` → `master`, OPEN, MERGEABLE (owner decision required before merge).
+https://github.com/rf24kja/RADZONE/pull/39 — `release/1.0-integration` → `master`, OPEN, MERGEABLE (owner decision required before merge).
 
 ## Character Creation Update (2026-11-25)
 

@@ -97,7 +97,7 @@ RADZONE 是受 Fallout 2 启发、独立开发的手机 RPG。我们希望保留
 </p>
 <p align="center"><sub>开发中的资源 / 尚未通过游戏内验证</sub></p>
 
-<p align="center"><a href="https://github.com/rf24kja/Fallout-mobile/pull/28"><strong>⚙ 查看美术制作 PR</strong></a></p>
+<p align="center"><a href="https://github.com/rf24kja/RADZONE/pull/28"><strong>⚙ 查看美术制作 PR</strong></a></p>
 
 <a id="development"></a>
 ## 真实的项目状态
@@ -116,7 +116,7 @@ RADZONE 是受 Fallout 2 启发、独立开发的手机 RPG。我们希望保留
 
 欢迎查看项目状态、视觉规范、技术文档与开发记录。
 
-**[浏览代码仓库](https://github.com/rf24kja/Fallout-mobile)** &nbsp;·&nbsp; [项目状态](./PROJECT_STATE.md) &nbsp;·&nbsp; [装备系统规范](./docs/art/CHARACTER_EQUIPMENT_VISUAL_SPEC.md) &nbsp;·&nbsp; [RPG 机制对照表](./docs/FALLOUT2_FIDELITY_MATRIX.md)
+**[浏览代码仓库](https://github.com/rf24kja/RADZONE)** &nbsp;·&nbsp; [项目状态](./PROJECT_STATE.md) &nbsp;·&nbsp; [装备系统规范](./docs/art/CHARACTER_EQUIPMENT_VISUAL_SPEC.md) &nbsp;·&nbsp; [RPG 机制对照表](./docs/FALLOUT2_FIDELITY_MATRIX.md)
 
 <details>
 <summary>📂 技术文档</summary>
@@ -139,7 +139,7 @@ RADZONE 是受 Fallout 2 启发、独立开发的手机 RPG。我们希望保留
 
 欢迎为仓库点 Star 并开启 Watch，及时了解进展。我们尚未承诺发布日期。
 
-<strong>RADZONE</strong> &nbsp;·&nbsp; <a href="https://github.com/rf24kja/Fallout-mobile">github.com/rf24kja/Fallout-mobile</a>
+<strong>RADZONE</strong> &nbsp;·&nbsp; <a href="https://github.com/rf24kja/RADZONE">github.com/rf24kja/RADZONE</a>
 
 <sub>本项目为独立开发、受经典 RPG 启发的作品，与 Bethesda、Interplay 或 Fallout 权利人无关联；不分发原版商业游戏资源。</sub>
 

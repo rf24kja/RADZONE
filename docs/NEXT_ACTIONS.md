@@ -100,7 +100,7 @@
 git status && git log -3 --oneline
 
 # Recovery validation
-cd /tmp && git clone https://github.com/rf24kja/Fallout-mobile.git test_recovery && cd test_recovery && godot --path . --check-only
+cd /tmp && git clone https://github.com/rf24kja/RADZONE.git test_recovery && cd test_recovery && godot --path . --check-only
 
 # Build debug APK
 godot --headless --export-debug "Android" builds/android/Fallout2_Reborn_Mobile_Debug.apk
@@ -147,8 +147,8 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 
 | ID | Task | Notes |
 |----|------|-------|
-| A-1 | **PR + merge `feature/inventory-radzone-icons`** | ✅ PR #36 open: https://github.com/rf24kja/Fallout-mobile/pull/36 (head `a569163`, base `master`). Merge pending owner review |
-| A-2 | **Materialise `anchor_*` in the remaining 8 scenes** | ✅ DONE (branch `fix/ui-anchor-presets`, PR #38). 47 nodes across 8 scenes: `ui/called_shot_panel.tscn` (16), `ui/combat_hud.tscn` (10), `ui/combat_ui.tscn` (8), `ui/dialogue_ui.tscn` (4), `ui/quest_log.tscn` (3), `world/test_map.tscn` (4), `entities/npc.tscn` (1), `entities/world_item.tscn` (1). `main_menu.tscn` was verified clean (no inert anchors). Also fixed 26 parent paths in combat_hud/quest_log and added `unique_name_in_owner=true` to 15 nodes in called_shot_panel.tscn. Test `scripts/tests/test_ui_layout_integrity.gd`: CHECKS=72, FAILURES=0, RESULT: ALL PASS. Merge pending owner review: https://github.com/rf24kja/Fallout-mobile/pull/38 |
+| A-1 | **PR + merge `feature/inventory-radzone-icons`** | ✅ PR #36 open: https://github.com/rf24kja/RADZONE/pull/36 (head `a569163`, base `master`). Merge pending owner review |
+| A-2 | **Materialise `anchor_*` in the remaining 8 scenes** | ✅ DONE (branch `fix/ui-anchor-presets`, PR #38). 47 nodes across 8 scenes: `ui/called_shot_panel.tscn` (16), `ui/combat_hud.tscn` (10), `ui/combat_ui.tscn` (8), `ui/dialogue_ui.tscn` (4), `ui/quest_log.tscn` (3), `world/test_map.tscn` (4), `entities/npc.tscn` (1), `entities/world_item.tscn` (1). `main_menu.tscn` was verified clean (no inert anchors). Also fixed 26 parent paths in combat_hud/quest_log and added `unique_name_in_owner=true` to 15 nodes in called_shot_panel.tscn. Test `scripts/tests/test_ui_layout_integrity.gd`: CHECKS=72, FAILURES=0, RESULT: ALL PASS. Merge pending owner review: https://github.com/rf24kja/RADZONE/pull/38 |
 | A-3 | **Audit `anchors_preset` values against intent** | The preset numbers in the `.tscn` files do not match the offsets' intent; treat them as unreliable and derive anchors from offsets only. |
 | A-4 | **Assign the unambiguous remaining RADZONE crops** | `medkit`, `stim_injector`, `pistol`, `pistol_ammo`, `shotgun_shells`, `wrench`, `heavy_revolver`, `compact_submachine_gun`, `scavenged_medicine_bottles`, `patched_leather_coat`, `helmet_with_goggles` — needs an owner decision per crop; do not guess. |
 | A-5 | **Resolve the duplicate object** | `wave09_unique/objects/salvaged_surgical_tools.png` and `wave12/objects/surgical_tool_roll_256.png` look identical — one object, two IDs, violating the "one object = one ID" rule. |

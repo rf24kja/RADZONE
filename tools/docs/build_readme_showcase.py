@@ -133,7 +133,7 @@ for lang,label,file in langs:
 
 {d['lab_text']}
 
-<p align="center"><a href="https://github.com/rf24kja/Fallout-mobile/pull/28"><strong>⚙ {d['lab_cta']}</strong></a></p>
+<p align="center"><a href="https://github.com/rf24kja/RADZONE/pull/28"><strong>⚙ {d['lab_cta']}</strong></a></p>
 
 <a id="development"></a>
 ## {d['status_heading']}
@@ -148,7 +148,7 @@ for lang,label,file in langs:
 
 {d['dev_text']}
 
-**[{d['repo_cta']}](https://github.com/rf24kja/Fallout-mobile)** &nbsp;·&nbsp; [{d['docs_cta']}](./PROJECT_STATE.md) &nbsp;·&nbsp; [{d['equipment_cta']}](./docs/art/CHARACTER_EQUIPMENT_VISUAL_SPEC.md) &nbsp;·&nbsp; [{d['fidelity_cta']}](./docs/FALLOUT2_FIDELITY_MATRIX.md)
+**[{d['repo_cta']}](https://github.com/rf24kja/RADZONE)** &nbsp;·&nbsp; [{d['docs_cta']}](./PROJECT_STATE.md) &nbsp;·&nbsp; [{d['equipment_cta']}](./docs/art/CHARACTER_EQUIPMENT_VISUAL_SPEC.md) &nbsp;·&nbsp; [{d['fidelity_cta']}](./docs/FALLOUT2_FIDELITY_MATRIX.md)
 
 <details>
 <summary>📂 Technical documentation / Документация / Documents</summary>
@@ -171,7 +171,7 @@ for lang,label,file in langs:
 
 {d['follow_sub']}
 
-<strong>RADZONE</strong> &nbsp;·&nbsp; <a href="https://github.com/rf24kja/Fallout-mobile">github.com/rf24kja/Fallout-mobile</a>
+<strong>RADZONE</strong> &nbsp;·&nbsp; <a href="https://github.com/rf24kja/RADZONE">github.com/rf24kja/RADZONE</a>
 
 <sub>{d['license_note']}</sub>
 
@@ -184,7 +184,7 @@ for lang,label,file in langs:
         '</p>\n'
         '<p align="center"><sub>WORK IN PROGRESS / STAGED ART ASSETS / NOT VERIFIED IN-GAME</sub></p>\n'
     )
-    marker='<p align="center"><a href="https://github.com/rf24kja/Fallout-mobile/pull/28">'
+    marker='<p align="center"><a href="https://github.com/rf24kja/RADZONE/pull/28">'
     assert marker in content
     content=content.replace(marker,showcase+'\n'+marker,1)
     local_captions = {'ru': ('НЕПРОВЕРЕННЫЕ В ИГРЕ РАБОЧИЕ АССЕТЫ', '📂 Техническая документация'), 'es': ('RECURSOS EN DESARROLLO / SIN VERIFICAR EN EL JUEGO', '📂 Documentación técnica'), 'de': ('ASSETS IN ARBEIT / NOCH NICHT IM SPIEL GEPRÜFT', '📂 Technische Dokumentation'), 'fr': ('ASSETS EN DÉVELOPPEMENT / NON TESTÉS DANS LE JEU', '📂 Documentation technique'), 'zh': ('开发中的资源 / 尚未通过游戏内验证', '📂 技术文档'), 'uk': ('РОБОЧІ АСЕТИ / НЕ ПЕРЕВІРЕНІ У ГРІ', '📂 Технічна документація'), 'th': ('กราฟิกอยู่ระหว่างพัฒนา / ยังไม่ผ่านการทดสอบในเกม', '📂 เอกสารทางเทคนิค')}

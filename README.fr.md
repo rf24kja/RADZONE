@@ -97,7 +97,7 @@ PNG transparents, poses directionnelles, atlas, scènes de test Godot et effets 
 </p>
 <p align="center"><sub>ASSETS EN DÉVELOPPEMENT / NON TESTÉS DANS LE JEU</sub></p>
 
-<p align="center"><a href="https://github.com/rf24kja/Fallout-mobile/pull/28"><strong>⚙ Voir la PR de production graphique</strong></a></p>
+<p align="center"><a href="https://github.com/rf24kja/RADZONE/pull/28"><strong>⚙ Voir la PR de production graphique</strong></a></p>
 
 <a id="development"></a>
 ## ÉTAT DU PROJET — SANS FAUSSES PROMESSES
@@ -116,7 +116,7 @@ Un prototype Godot/Android actif existe. La galerie présente l’objectif visue
 
 Retrouvez l’état du projet, les exigences visuelles, la documentation technique et l’historique des avancées.
 
-**[Explorer le dépôt](https://github.com/rf24kja/Fallout-mobile)** &nbsp;·&nbsp; [État du projet](./PROJECT_STATE.md) &nbsp;·&nbsp; [Spécification de l’équipement](./docs/art/CHARACTER_EQUIPMENT_VISUAL_SPEC.md) &nbsp;·&nbsp; [Matrice de fidélité RPG](./docs/FALLOUT2_FIDELITY_MATRIX.md)
+**[Explorer le dépôt](https://github.com/rf24kja/RADZONE)** &nbsp;·&nbsp; [État du projet](./PROJECT_STATE.md) &nbsp;·&nbsp; [Spécification de l’équipement](./docs/art/CHARACTER_EQUIPMENT_VISUAL_SPEC.md) &nbsp;·&nbsp; [Matrice de fidélité RPG](./docs/FALLOUT2_FIDELITY_MATRIX.md)
 
 <details>
 <summary>📂 Documentation technique</summary>
@@ -139,7 +139,7 @@ Retrouvez l’état du projet, les exigences visuelles, la documentation techniq
 
 Ajoutez une étoile au dépôt et activez Watch pour suivre l’avancement, sans promesse de date de sortie.
 
-<strong>RADZONE</strong> &nbsp;·&nbsp; <a href="https://github.com/rf24kja/Fallout-mobile">github.com/rf24kja/Fallout-mobile</a>
+<strong>RADZONE</strong> &nbsp;·&nbsp; <a href="https://github.com/rf24kja/RADZONE">github.com/rf24kja/RADZONE</a>
 
 <sub>Projet indépendant inspiré des RPG classiques. Aucun lien avec Bethesda, Interplay ou les détenteurs des droits Fallout. Les fichiers commerciaux originaux ne sont pas distribués.</sub>
 

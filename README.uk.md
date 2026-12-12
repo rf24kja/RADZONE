@@ -97,7 +97,7 @@ RADZONE — незалежна мобільна RPG, натхненна Fallout 
 </p>
 <p align="center"><sub>РОБОЧІ АСЕТИ / НЕ ПЕРЕВІРЕНІ У ГРІ</sub></p>
 
-<p align="center"><a href="https://github.com/rf24kja/Fallout-mobile/pull/28"><strong>⚙ Переглянути PR з графікою</strong></a></p>
+<p align="center"><a href="https://github.com/rf24kja/RADZONE/pull/28"><strong>⚙ Переглянути PR з графікою</strong></a></p>
 
 <a id="development"></a>
 ## СТАН ПРОЄКТУ — БЕЗ ПРИКРАС
@@ -116,7 +116,7 @@ RADZONE — незалежна мобільна RPG, натхненна Fallout 
 
 Дивіться стан проєкту, візуальні вимоги, технічні документи та історію розробки.
 
-**[Перейти до репозиторію](https://github.com/rf24kja/Fallout-mobile)** &nbsp;·&nbsp; [Стан проєкту](./PROJECT_STATE.md) &nbsp;·&nbsp; [Специфікація спорядження](./docs/art/CHARACTER_EQUIPMENT_VISUAL_SPEC.md) &nbsp;·&nbsp; [Матриця відповідності RPG](./docs/FALLOUT2_FIDELITY_MATRIX.md)
+**[Перейти до репозиторію](https://github.com/rf24kja/RADZONE)** &nbsp;·&nbsp; [Стан проєкту](./PROJECT_STATE.md) &nbsp;·&nbsp; [Специфікація спорядження](./docs/art/CHARACTER_EQUIPMENT_VISUAL_SPEC.md) &nbsp;·&nbsp; [Матриця відповідності RPG](./docs/FALLOUT2_FIDELITY_MATRIX.md)
 
 <details>
 <summary>📂 Технічна документація</summary>
@@ -139,7 +139,7 @@ RADZONE — незалежна мобільна RPG, натхненна Fallout 
 
 Додайте репозиторій до Star і ввімкніть Watch, щоб отримувати оновлення. Дату виходу поки не обіцяємо.
 
-<strong>RADZONE</strong> &nbsp;·&nbsp; <a href="https://github.com/rf24kja/Fallout-mobile">github.com/rf24kja/Fallout-mobile</a>
+<strong>RADZONE</strong> &nbsp;·&nbsp; <a href="https://github.com/rf24kja/RADZONE">github.com/rf24kja/RADZONE</a>
 
 <sub>Незалежний проєкт, натхненний класичними RPG. Не пов’язаний із Bethesda, Interplay або власниками прав на Fallout. Комерційні файли оригінальної гри не поширюються.</sub>
 

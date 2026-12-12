@@ -36,7 +36,7 @@
 
 ## 3. Проверка существующей библиотеки — ПЕРЕД генерацией
 
-Текущий источник правды: `https://github.com/rf24kja/Fallout-mobile`.
+Текущий источник правды: `https://github.com/rf24kja/RADZONE`.
 
 1. Актуализировать состояние `master` и относящихся к арту staging-веток, не полагаться только на старый отчёт.
 2. Прочитать `art/production/catalog/asset_registry.json`, `art/production/catalog/AUDIT_2026-11-10.md`, `docs/art/APPROVED_VISUAL_CATALOG.md`.

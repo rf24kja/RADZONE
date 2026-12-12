@@ -8,7 +8,7 @@ Complete instructions to recover this project from GitHub if the local workspace
 ## 1. Repository Clone
 
 ```bash
-git clone https://github.com/rf24kja/Fallout-mobile.git Fallout2_Reborn_Mobile
+git clone https://github.com/rf24kja/RADZONE.git Fallout2_Reborn_Mobile
 cd Fallout2_Reborn_Mobile
 ```
 
@@ -241,7 +241,7 @@ Inspect → Implement → Test → Commit → Push → Verify Remote
 
 ## 12. Support Contacts
 
-- **GitHub Issues**: https://github.com/rf24kja/Fallout-mobile/issues
+- **GitHub Issues**: https://github.com/rf24kja/RADZONE/issues
 - **Repository Owner**: rf24kja
 
 ---

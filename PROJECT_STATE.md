@@ -72,7 +72,7 @@ See root `C:\Code\REA_FALLOUT\PROJECT_STATE.md` for complete project state inclu
 ## Completed This Session (2026-11-09)
 
 ### GitHub Integration & Project Recovery ✅
-- Repository connected: https://github.com/rf24kja/Fallout-mobile
+- Repository connected: https://github.com/rf24kja/RADZONE
 - Initial publication: commit 16a893b (baseline)
 - Documentation suite: 6 files committed (4207592)
 - Git LFS migration: *.apk, *.so tracked (force push ea7cb64)
@@ -384,7 +384,7 @@ relative to the anchor and pushed the label outside the button. Now uses
 **Status:** draft art only. All RADZONE PNGs remain `staged_unapproved` /
 `published_draft_asset`; nothing is `production_approved`. Not Android-validated.
 
-**PR:** https://github.com/rf24kja/Fallout-mobile/pull/36 — `feature/inventory-radzone-icons` (head `a569163aa3a0fd9d596607ddb53aa2e1b3653ab1`, base `master`), 20 files, state OPEN.
+**PR:** https://github.com/rf24kja/RADZONE/pull/36 — `feature/inventory-radzone-icons` (head `a569163aa3a0fd9d596607ddb53aa2e1b3653ab1`, base `master`), 20 files, state OPEN.
 
 ---
 
@@ -403,7 +403,7 @@ relative to the anchor and pushed the label outside the button. Now uses
 - `scripts/tests/test_scene_parse_integrity.gd` — SCENES_CHECKED=19 MISMATCH=0, exit 0
 - Pre-existing unrelated defects (not in scope A-2): `quest_log.gd:36` calls `_select_quest()` which is not defined; `quest_log_entry.tscn` is missing; `combat_hud.gd:42` type mismatch RichTextLabel→Label.
 
-**PR:** https://github.com/rf24kja/Fallout-mobile/pull/38 — `fix/ui-anchor-presets` (head `c6afd2fd04c8ba43a108cb4b859b741871ac0cbd`, base `master`), 9 files, state OPEN.
+**PR:** https://github.com/rf24kja/RADZONE/pull/38 — `fix/ui-anchor-presets` (head `c6afd2fd04c8ba43a108cb4b859b741871ac0cbd`, base `master`), 9 files, state OPEN.
 
 *Last Updated: 2026-11-21 — RADZONE UI anchor materialization (branch `fix/ui-anchor-presets`, PR #38)*
 

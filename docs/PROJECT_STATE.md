@@ -3,14 +3,14 @@
 **Last Updated**: 2026-11-10
 **Git Commit**: `42dc81a` (fix(special): align SPECIAL derived stats with Fallout 2 reference)
 **Git Branch**: `master` (local) / `master` (remote)
-**GitHub Remote**: ✅ Connected — https://github.com/rf24kja/Fallout-mobile
+**GitHub Remote**: ✅ Connected — https://github.com/rf24kja/RADZONE
 
 ---
 
 ## Verified Baseline Status
 
 ### ✅ GitHub Synchronization
-- [x] Repository connected: `origin` → https://github.com/rf24kja/Fallout-mobile.git
+- [x] Repository connected: `origin` → https://github.com/rf24kja/RADZONE.git
 - [x] Initial baseline pushed (commit `dc7c14f`)
 - [x] Documentation committed (commit `3110e6c`)
 - [x] Main menu parse errors fixed (commits `a80cac9`, `6c65187`, `d94d897`, `9b8c9d1`)

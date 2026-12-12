@@ -47,6 +47,6 @@ No permanent production approval is implied by the status `GITHUB_COMMITTED`.
 - [Wave 01 committed binary manifest](../../../art/production/painterly_v4/wave01/manifest.json) — exact 18 paths/hashes.
 - [Wave 08 single candidate manifest](../../../art/production/painterly_v4/wave08/manifest.json) — true RGBA draft, no claim of Android approval.
 - [Wave 04 committed binary manifest](../../../art/production/painterly_v4/wave04/manifest.json) — exact 12 paths/hashes.
-- [Visible equipment OpenCode issue](https://github.com/rf24kja/Fallout-mobile/issues/7) — real sprites and Godot/Android integration are separate tasks.
+- [Visible equipment OpenCode issue](https://github.com/rf24kja/RADZONE/issues/7) — real sprites and Godot/Android integration are separate tasks.
 
 **Do not publish the draft painterly images to README as screenshots.** The ten approved cinematic concepts remain the only homepage visuals until actual gameplay visuals are tested.

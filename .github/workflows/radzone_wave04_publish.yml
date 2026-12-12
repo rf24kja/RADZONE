@@ -9,7 +9,7 @@ permissions:
   contents: write
 jobs:
   publish:
-    if: github.repository == 'rf24kja/Fallout-mobile'
+    if: github.repository == 'rf24kja/RADZONE'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:

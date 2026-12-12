@@ -44,7 +44,7 @@
 - **Device Tests**: 32/32 PASS on Android emulator, touch interactions verified
 
 ### 2026-11-09: GitHub Integration & Project Recovery
-- **Repository**: https://github.com/rf24kja/Fallout-mobile connected as origin
+- **Repository**: https://github.com/rf24kja/RADZONE connected as origin
 - **Initial Publication**: Commit 16a893b — baseline project with .gitignore, docs, source code
 - **Documentation Suite**: README.md, AGENTS.md, PROJECT_MANDATE.md, RECOVERY_GUIDE.md, PROJECT_STATE.md, NEXT_ACTIONS.md
 - **Git LFS Migration**: Large binaries (.so, .apk) moved to LFS — force push ea7cb64
@@ -114,7 +114,7 @@
 
 | Metric | Value |
 |--------|-------|
-| Remote | https://github.com/rf24kja/Fallout-mobile |
+| Remote | https://github.com/rf24kja/RADZONE |
 | Default Branch | master |
 | Latest Commit | 4be19cf (docs: update project documentation) |
 | LFS Tracked | *.apk, *.so |
@@ -202,7 +202,7 @@ preview scene `scenes/art_preview/inventory_radzone_review.tscn`.
 
 **Pre-existing unrelated defects** (not in scope A-2): `quest_log.gd:36` calls `_select_quest()` which is not defined; `quest_log_entry.tscn` is missing; `combat_hud.gd:42` type mismatch RichTextLabel→Label.
 
-**PR**: https://github.com/rf24kja/Fallout-mobile/pull/38 — `fix/ui-anchor-presets` (head `c6afd2fd04c8ba43a108cb4b859b741871ac0cbd`, base `master`), 9 files, state OPEN. Merge pending owner review.
+**PR**: https://github.com/rf24kja/RADZONE/pull/38 — `fix/ui-anchor-presets` (head `c6afd2fd04c8ba43a108cb4b859b741871ac0cbd`, base `master`), 9 files, state OPEN. Merge pending owner review.
 
 **Status**: draft art only — all RADZONE PNGs remain `staged_unapproved` / `published_draft_asset`; nothing is `production_approved`. Not Android-validated.
 

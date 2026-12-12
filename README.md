@@ -97,7 +97,7 @@ Production is moving beyond concepts: transparent item PNGs, directional charact
 </p>
 <p align="center"><sub>WORK IN PROGRESS / STAGED ART ASSETS / NOT VERIFIED IN-GAME</sub></p>
 
-<p align="center"><a href="https://github.com/rf24kja/Fallout-mobile/pull/28"><strong>⚙ Explore the art production pull request</strong></a></p>
+<p align="center"><a href="https://github.com/rf24kja/RADZONE/pull/28"><strong>⚙ Explore the art production pull request</strong></a></p>
 
 <a id="development"></a>
 ## BUILD STATUS / NO SMOKE AND MIRRORS
@@ -116,7 +116,7 @@ An active Godot/Android prototype exists. The approved visual gallery is the qua
 
 Want to follow progress or inspect the implementation? Explore the project state, visual requirements, technical documents and development history.
 
-**[Browse the repository](https://github.com/rf24kja/Fallout-mobile)** &nbsp;·&nbsp; [Project status](./PROJECT_STATE.md) &nbsp;·&nbsp; [Equipment system specification](./docs/art/CHARACTER_EQUIPMENT_VISUAL_SPEC.md) &nbsp;·&nbsp; [RPG fidelity matrix](./docs/FALLOUT2_FIDELITY_MATRIX.md)
+**[Browse the repository](https://github.com/rf24kja/RADZONE)** &nbsp;·&nbsp; [Project status](./PROJECT_STATE.md) &nbsp;·&nbsp; [Equipment system specification](./docs/art/CHARACTER_EQUIPMENT_VISUAL_SPEC.md) &nbsp;·&nbsp; [RPG fidelity matrix](./docs/FALLOUT2_FIDELITY_MATRIX.md)
 
 <details>
 <summary>📂 Technical documentation / Документация / Documents</summary>
@@ -139,7 +139,7 @@ Want to follow progress or inspect the implementation? Explore the project state
 
 Star the repository to keep RADZONE on your radar. Watch for updates — no release date is being promised.
 
-<strong>RADZONE</strong> &nbsp;·&nbsp; <a href="https://github.com/rf24kja/Fallout-mobile">github.com/rf24kja/Fallout-mobile</a>
+<strong>RADZONE</strong> &nbsp;·&nbsp; <a href="https://github.com/rf24kja/RADZONE">github.com/rf24kja/RADZONE</a>
 
 <sub>Independent fan-inspired project. Not affiliated with or endorsed by Bethesda, Interplay or the Fallout rights holders. Original commercial game files are not distributed.</sub>
 

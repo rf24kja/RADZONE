@@ -49,7 +49,7 @@
 |------|-------------|
 | `C:\Code\REA_FALLOUT\Fallout2_Reborn_Mobile` | Godot project (Git repo root) |
 | `C:\Code\REA_FALLOUT\Fallout2` | Original Fallout 2 installation (READ-ONLY) |
-| `https://github.com/rf24kja/Fallout-mobile.git` | GitHub remote |
+| `https://github.com/rf24kja/RADZONE.git` | GitHub remote |
 
 ## Correct Development Objective
 
