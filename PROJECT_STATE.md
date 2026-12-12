@@ -648,3 +648,10 @@ relative to the anchor and pushed the label outside the button. Now uses
 - `GameManager.start_combat()` теперь всегда включает игрока: если в списке нет combatant с team "player", добавляется `build_player_combatant()` (id "player", hp/ap из `player_data`, stats из `effective_special`, skills, traits, экипированное оружие/броня из Inventory).
 - `CombatSystem._sync_player_target_hp(target)`: урон по игроку в `_perform_attack`/`_perform_called_shot` пишется в `GameManager.player_data.hp` и вызывает `check_player_death()` (death flow).
 - `tests/test_player_combat.gd`: 11/11 PASS; регрессия 13 Godot-скриптов ALL PASS.
+
+
+## Weapon data mapping for combatants (2026-12-12)
+
+- `GameManager.build_combat_weapon(item)`: item-database поля → поля, которые читает `CombatSystem` (`skill_required` → `skill`, `crit_chance_bonus` → `crit_chance`, `damage_type` строка → `DamageType` enum `COMBAT_DAMAGE_TYPES` NORMAL 0/LASER 1/FIRE 2/PLASMA 3/ELECTRICAL 4/EXPLOSIVE 5/MELEE 6, патроны из `default_ammo`/`magazine_capacity`).
+- `build_player_combatant()` использует маппинг для экипированного оружия; armor по-прежнему передаётся как `damage_resistance`/`damage_threshold` (D-4 PARTIAL для брони).
+- `tests/test_player_combat.gd`: 18/18 PASS; playthrough 19/19, death 18/18.

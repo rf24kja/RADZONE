@@ -156,3 +156,5 @@ Android QA: install/launch/logcat подтверждены; визуальная
 - Смерть: `DeathScreen` и обработка смерти от HP/радиации в `GameManager`; тест `test_player_death.gd` 18/18.
 
 - Бой: игрок как combatant (`build_player_combatant`) и синхронизация урона с HP/death flow; тест `test_player_combat.gd` 11/11.
+
+- Бой: оружие экипировки маппится в боевые поля combatant (`build_combat_weapon`), включая DamageType enum и патроны.

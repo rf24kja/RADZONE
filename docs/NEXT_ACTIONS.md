@@ -307,3 +307,11 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 |---|---|---|
 | D-3 | Источники урона игроку в мире (бой) | DONE (player combatant + HP write-back; D-3 из таблицы выше закрыт этой секцией) |
 | D-4 | Маппинг экипировки в боевые поля combatant | PARTIAL — оружие/броня передаются как есть из Inventory |
+
+
+## Weapon mapping (2026-12-12)
+
+| ID | Задача | Статус |
+|---|---|---|
+| D-4a | Маппинг оружия в боевые поля combatant | DONE (`build_combat_weapon`) |
+| D-4b | Маппинг брони (DT/DR по типам урона) | PARTIAL — передаются `damage_resistance`/`damage_threshold` как есть |

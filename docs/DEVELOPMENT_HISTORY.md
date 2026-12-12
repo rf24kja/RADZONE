@@ -308,3 +308,5 @@ preview scene `scenes/art_preview/inventory_radzone_review.tscn`.
 - 2026-12-12: Реализован death flow: `GameManager.check_player_death`/`apply_player_damage`, `DeathScreen`, `radiation_changed`; тест `test_player_death.gd` 18/18; в репозиторий зафиксирован global class cache с `RadiationSystem`.
 
 - 2026-12-12: Игрок регистрируется как combatant в `GameManager.start_combat`; `CombatSystem` пишет урон по игроку в `player_data.hp` и запускает death flow; тест `test_player_combat.gd` 11/11.
+
+- 2026-12-12: `GameManager.build_combat_weapon()` маппит данные оружия в поля `CombatSystem` (skill, crit_chance, DamageType enum, патроны); тест `test_player_combat.gd` 18/18.

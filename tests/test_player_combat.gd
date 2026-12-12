@@ -55,5 +55,17 @@ func _initialize() -> void:
 	gm._clear_death_state()
 	cs.force_end_combat()
 
+	# Weapon data mapping (D-4): item database fields -> combat fields.
+	var weapons_file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/weapons.json"))
+	_check("weapons.json loads", weapons_file != null and weapons_file.has("weapons"))
+	var knife: Dictionary = weapons_file["weapons"][0]
+	var mapped: Dictionary = gm.build_combat_weapon(knife)
+	_check("mapped damage_min", int(mapped.get("damage_min", -1)) == int(knife.get("damage_min", 0)))
+	_check("mapped damage_max", int(mapped.get("damage_max", -1)) == int(knife.get("damage_max", 0)))
+	_check("mapped damage_type enum (MELEE=6)", int(mapped.get("damage_type", -1)) == 6)
+	_check("mapped skill from skill_required", str(mapped.get("skill", "")) == str(knife.get("skill_required", "")))
+	_check("mapped ap_cost", int(mapped.get("ap_cost", -1)) == int(knife.get("ap_cost", 0)))
+	_check("empty weapon maps to empty", gm.build_combat_weapon({}).is_empty())
+
 	print("RESULT: ", "ALL PASS" if _failed == 0 else "FAIL", " (", _passed, " passed, ", _failed, " failed)")
 	quit(0 if _failed == 0 else 1)

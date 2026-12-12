@@ -652,7 +652,7 @@ func build_player_combatant() -> Dictionary:
 	var equipped := get_equipped_items()
 	var weapon = equipped.get("weapon")
 	if typeof(weapon) == TYPE_DICTIONARY and not (weapon as Dictionary).is_empty():
-		combatant["weapon"] = (weapon as Dictionary).duplicate(true)
+		combatant["weapon"] = build_combat_weapon(weapon as Dictionary)
 	var armor = equipped.get("armor")
 	if typeof(armor) == TYPE_DICTIONARY and not (armor as Dictionary).is_empty():
 		combatant["armor"] = {
@@ -660,6 +660,43 @@ func build_player_combatant() -> Dictionary:
 			"damage_threshold": (armor as Dictionary).get("damage_threshold", {})
 		}
 	return combatant
+
+# DamageType enum values of CombatSystem (combat_system.gd:17-25), keyed by
+# the string used in data/weapons.json.
+const COMBAT_DAMAGE_TYPES := {
+	"NORMAL": 0, "LASER": 1, "FIRE": 2, "PLASMA": 3,
+	"ELECTRICAL": 4, "EXPLOSIVE": 5, "MELEE": 6
+}
+
+## Maps item-database weapon data onto the fields CombatSystem reads from a
+## participant's weapon dictionary (skill_required -> skill, etc.).
+func build_combat_weapon(item: Dictionary) -> Dictionary:
+	if item.is_empty():
+		return {}
+	var skill := str(item.get("skill_required", "small_guns"))
+	var magazine := int(item.get("magazine_capacity", 0))
+	return {
+		"damage_min": int(item.get("damage_min", 0)),
+		"damage_max": int(item.get("damage_max", 0)),
+		"damage_type": COMBAT_DAMAGE_TYPES.get(str(item.get("damage_type", "NORMAL")).to_upper(), 0),
+		"ap_cost": int(item.get("ap_cost", 1)),
+		"range": float(item.get("range", 1.0)),
+		"skill": skill,
+		"skill_required": skill,
+		"crit_chance": int(item.get("crit_chance_bonus", 0)),
+		"crit_multiplier": float(item.get("crit_multiplier", 1.0)),
+		"ammo_type": str(item.get("default_ammo", "")),
+		"caliber": "",
+		"ammo_count": magazine,
+		"current_ammo": magazine,
+		"magazine_capacity": magazine,
+		"reload_ap_cost": int(item.get("reload_ap_cost", 0)),
+		"burst_shots": int(item.get("burst_shots", 1)),
+		"burst_accuracy_penalty": int(item.get("burst_accuracy_penalty", 0)),
+		"weapon_class": str(item.get("weapon_class", "")),
+		"equipment_slot": str(item.get("equipment_slot", "weapon")),
+		"special_effects": item.get("special_effects", [])
+	}
 
 func get_character_sheet() -> Dictionary:
 	var cs = _get_character_system()
