@@ -588,3 +588,12 @@ relative to the anchor and pushed the label outside the button. Now uses
 - GitHub-репозиторий переименован в `rf24kja/RADZONE`.
 - Лицензионные данные Fallout 2 исключены из Android-сборки: `exclude_filter` содержит `licensed_data/**`; APK RADZONE не содержит чужих данных. Игра читает их только из `user://fallout2_data/` (импорт пользователем из своей копии игры).
 - Оригинальные звуки/данные Fallout 2 не входят в распространяемую сборку; ACM-декодер — инструмент для локального использования владельцем копии.
+
+
+## m01695c — RADZONE: ребрендинг, чистая сборка и оригинальные звуки (2026-12-12)
+
+- Игра и репозиторий переименованы в RADZONE: `config/name="RADZONE"`, `application/identifier="asia.go24.radzone"`, пресеты `package/unique_name="asia.go24.radzone"`, `package/name="RADZONE"`; GitHub `rf24kja/RADZONE`, PR #39 сохранён.
+- Лицензионные данные Fallout 2 не входят в сборку: `licensed_data/**` в `exclude_filter` всех трёх пресетов, локальный `licensed_data/.gdignore`, `include_filter=""`. Проверено: в RADZONE APK 0 записей licensed_data.
+- RADZONE APK: `builds/android/RADZONE_Release_1.0.apk`, 186 012 679 B, SHA256 `0F84C02DEF23FE2C1022B14709B21AFCACBA6D7E94406588ED9D7FC3A37E954E`, package `asia.go24.radzone`, label RADZONE, v2+v3, 4 ABI.
+- Оригинальные звуки Fallout 2 подключаются локально: `scripts/tools/acm_to_wav.py` конвертирует `.ACM` → WAV (1361/1361), `AudioManager` ищет ICSXXXX1/IACCUXX1/PISTOL/IPICKUP1 в `licensed_data/generated/sound/SFX/` или `user://fallout2_data/sound/SFX/` с фолбэком на сгенерированные SFX.
+- Регрессия: playthrough 19/19, creation 17, trade 19, UI layout 1242, save/load 21, campaign PASS, audio 16/16, special fidelity 81/81.

@@ -258,3 +258,13 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | M5b-1 | SFX-ассеты и AudioManager | DONE (4 сгенерированных WAV, автоклик, выстрел) |
 | M5b-2 | Иконки приложения (icon/foreground/background) | DONE (процедурные PNG) |
 | M5b-3 | Оригинальные звуки Fallout 2 (.ACM) | PENDING — нужен декодер ACM (sound_decoder.cc) |
+
+
+## m01695c (2026-12-12)
+
+| ID | Задача | Статус |
+|---|---|---|
+| M5c-1 | Ребрендинг RADZONE (проект, пресеты, GitHub) | DONE |
+| M5c-2 | Чистая сборка без лицензионных данных | DONE (0 записей licensed_data в APK) |
+| M5c-3 | Оригинальные SFX Fallout 2 (ACM → WAV) | DONE локально (в сборку не входят) |
+| M5c-4 | Визуальный QA на Android | BLOCKED (Vulkan present error 5 на эмуляторе) |
