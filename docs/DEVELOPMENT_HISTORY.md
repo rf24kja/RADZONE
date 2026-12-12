@@ -282,3 +282,10 @@ preview scene `scenes/art_preview/inventory_radzone_review.tscn`.
 - GameManager инстанцирует настоящую CombatUI-сцену в бою и скрывает её вне боя (исправлен bool-or runtime error).
 - Новый `test_pause_options.gd` (71), UI layout 1167 проверок (PASS 1150, FAIL 0, SKIP 17), mobile controls 54, playthrough 19/19; Python зелёный.
 - APK m01694 пересобран и подписан. Android: install/launch/logcat ОК; визуальный QA не подтверждён (Vulkan present error 5 на llvmpipe; GLES shader link failed).
+
+
+## m01695 (2026-12-12)
+
+- 2026-12-12: `TRAIT_ORDER` расширен с 10 до 16 Traits (`scripts/ui/character_creation_ui.gd`).
+- 2026-12-12: Локальные лицензионные JSON упакованы в APK через gitignored `licensed_data/generated/` + `include_filter`; загрузчик получил `PACKAGED_GENERATED_PATH`. Данные не коммитятся.
+- 2026-12-12: Собран `Fallout2_Reborn_Mobile_Release_m01695.apk` (185 823 860 B, SHA256 `2A48F45B...C81`), установлен и запущен на эмуляторе; визуальный QA по-прежнему не подтверждён.

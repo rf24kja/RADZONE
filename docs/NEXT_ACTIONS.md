@@ -230,3 +230,14 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | M4-6 | Лицензионные данные .local в APK / импорт через user://fallout2_data | PENDING — без данных кампания на устройстве пустая |
 | M4-7 | Аудио (сейчас есть только громкость в настройках) | PENDING |
 | M4-8 | Sex Appeal / Bloody Mess / age-модификаторы | BLOCKED/PARTIAL (см. m01693) |
+
+
+## m01695 (2026-12-12)
+
+| ID | Задача | Статус |
+|---|---|---|
+| M5-1 | 16 Traits отображаются в создании персонажа (было 10) | DONE (TRAIT_ORDER) |
+| M5-2 | Данные кампании упакованы в локальный APK | DONE (`licensed_data/generated`, gitignored) |
+| M5-3 | APK m01695 собран и подписан | DONE (SHA256 в PROJECT_STATE.md) |
+| M5-4 | Visual/interactive QA на Android | PENDING — эмулятор на llvmpipe замирает; нужен реальный девайс |
+| M5-5 | Аудио, радиация (нет ассетов/данных предметов) | BLOCKED — нет исходных данных |

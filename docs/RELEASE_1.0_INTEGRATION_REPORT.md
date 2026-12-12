@@ -133,3 +133,10 @@ Mobile-readiness аудит (m01593) выявил мёртвые кнопки Op
 APK: `builds/android/Fallout2_Reborn_Mobile_Release_m01694.apk`, 185 765 727 B, SHA256 `88791D252EF52B3B7D1085F353818DEC72DA52AE425B018ED9D5B827FFC36038`, v2+v3, cert `ddf58ce4…aaabf`.
 
 Android QA: install/launch/logcat подтверждены; визуальная проверка НЕ подтверждена (Vulkan llvmpipe present error 5; GLES QA-сборка — shader link failures). PR #39 остаётся OPEN.
+
+
+## m01695 (2026-12-12)
+
+- APK m01695: `builds/android/Fallout2_Reborn_Mobile_Release_m01695.apk`, 185 823 860 B, SHA256 `2A48F45B9ED1079FDE78D61870C94EF04AC70EEDB5578D7E8218F861AAE0FC81`, v2+v3.
+- В APK локально упакованы лицензионные данные Fallout 2 (`assets/licensed_data/generated/*.json`) — APK только для личного использования, не распространять.
+- Android: install/launch/logcat подтверждены; интерактивный/визуальный QA не достигнут (Vulkan present error 5 на эмуляторе).
