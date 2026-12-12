@@ -8,6 +8,8 @@ signal continue_game
 signal options_requested
 signal quit_requested
 
+const GameSettings = preload("res://scripts/core/game_settings.gd")
+
 var start_button: Button
 var continue_button: Button
 var options_button: Button
@@ -18,14 +20,6 @@ var _game_manager
 var _event_bus
 
 func _ready() -> void:
-    print("MainMenu: _ready() called")
-    # Write debug to file (works on Android)
-    var debug_file = FileAccess.open("user://mainmenu_debug.txt", FileAccess.WRITE)
-    if debug_file:
-        debug_file.store_line("MainMenu: _ready() called")
-        debug_file.store_line("MainMenu: MainMenu global_position = " + str(global_position))
-        debug_file.store_line("MainMenu: MainMenu size = " + str(size))
-
     _save_system = get_node_or_null("/root/SaveSystem")
     _game_manager = get_node_or_null("/root/GameManager")
     _event_bus = get_node_or_null("/root/EventBus")
@@ -36,32 +30,8 @@ func _ready() -> void:
     options_button = get_node_or_null("ButtonContainer/OptionsButton")
     quit_button = get_node_or_null("ButtonContainer/QuitButton")
 
-    if debug_file:
-        debug_file.store_line("MainMenu: start_button = " + str(start_button))
-        debug_file.store_line("MainMenu: continue_button = " + str(continue_button))
-        debug_file.store_line("MainMenu: options_button = " + str(options_button))
-        debug_file.store_line("MainMenu: quit_button = " + str(quit_button))
-        debug_file.store_line("MainMenu: children = " + str(get_children()))
-
-    # Debug button properties
-    var button_container = get_node_or_null("ButtonContainer")
-    if start_button:
-        if debug_file:
-            debug_file.store_line("MainMenu: start_button rect = " + str(start_button.get_rect()))
-            debug_file.store_line("MainMenu: start_button global_position = " + str(start_button.global_position))
-            debug_file.store_line("MainMenu: start_button visible = " + str(start_button.visible))
-            debug_file.store_line("MainMenu: start_button size_flags = " + str(start_button.size_flags_horizontal) + ", " + str(start_button.size_flags_vertical))
-            debug_file.store_line("MainMenu: start_button custom_minimum_size = " + str(start_button.custom_minimum_size))
-            debug_file.store_line("MainMenu: start_button mouse_filter = " + str(start_button.mouse_filter))
-            debug_file.store_line("MainMenu: start_button focus_mode = " + str(start_button.focus_mode))
-    if button_container:
-        if debug_file:
-            debug_file.store_line("MainMenu: ButtonContainer rect = " + str(button_container.get_rect()))
-            debug_file.store_line("MainMenu: ButtonContainer global_position = " + str(button_container.global_position))
-            debug_file.store_line("MainMenu: ButtonContainer children = " + str(button_container.get_children()))
-            debug_file.store_line("MainMenu: ButtonContainer size_flags = " + str(button_container.size_flags_horizontal) + ", " + str(button_container.size_flags_vertical))
-    if debug_file:
-        debug_file.close()
+    # Apply persisted user settings (audio volume, touch-controls visibility)
+    GameSettings.apply_all()
 
     # Check for existing save to enable Continue button
     _check_save_exists()
@@ -83,8 +53,6 @@ func _ready() -> void:
     # Force grab focus
     call_deferred("_grab_focus")
 
-    # Debug: listen for input events
-    print("MainMenu: _input_ready connected")
 func _connect_buttons() -> void:
      if start_button:
          start_button.pressed.connect(_on_start_pressed)
@@ -95,7 +63,6 @@ func _connect_buttons() -> void:
          start_button.focus_mode = 2  # ALL
          # Force button to be focusable and clickable
          start_button.button_group = null
-         print("MainMenu: StartButton connected, mouse_filter=" + str(start_button.mouse_filter) + ", focus_mode=" + str(start_button.focus_mode))
      if continue_button:
          continue_button.pressed.connect(_on_continue_pressed)
          continue_button.mouse_filter = 0
@@ -118,10 +85,10 @@ func _grab_focus() -> void:
         start_button.grab_focus()
 
 func _on_start_mouse_entered() -> void:
-    print("MainMenu: StartButton mouse_entered")
+    pass
 
 func _on_start_mouse_exited() -> void:
-    print("MainMenu: StartButton mouse_exited")
+    pass
 
 func _check_save_exists() -> void:
     if _save_system and continue_button:
@@ -133,11 +100,6 @@ func _check_save_exists() -> void:
             continue_button.text = "ПРОДОЛЖИТЬ (нет сохранения)"
 
 func _on_start_pressed() -> void:
-     print("MainMenu: Start Game pressed")
-     var debug_file = FileAccess.open("user://mainmenu_debug.txt", FileAccess.WRITE)
-     if debug_file:
-           debug_file.store_line("MainMenu: Start Game pressed")
-           debug_file.close()
      # A new game starts with character creation; GameManager state is applied
      # only after the player confirms a valid character (see CharacterCreationUI).
      if _event_bus:
@@ -145,7 +107,6 @@ func _on_start_pressed() -> void:
      _emit_game_started()
 
 func _on_continue_pressed() -> void:
-    print("MainMenu: Continue Game pressed")
     if _save_system and _save_system.has_save(0):
         var data = _save_system.load_game(0)
         if data:
@@ -155,11 +116,22 @@ func _on_continue_pressed() -> void:
     _emit_continue_game()
 
 func _on_options_pressed() -> void:
-    print("MainMenu: Options pressed")
+    var overlay = get_node_or_null("OptionsMenuOverlay")
+    if overlay == null or not is_instance_valid(overlay):
+        var packed = load("res://scenes/ui/options_menu.tscn") as PackedScene
+        if packed == null:
+            print("MainMenu: options_menu.tscn not found")
+            return
+        overlay = packed.instantiate()
+        overlay.name = "OptionsMenuOverlay"
+        add_child(overlay)
+    if overlay.has_method("open"):
+        overlay.call("open")
+    elif overlay is CanvasLayer:
+        overlay.visible = true
     options_requested.emit()
 
 func _on_quit_pressed() -> void:
-    print("MainMenu: Quit pressed")
     quit_requested.emit()
 
 func _on_save_changed() -> void:
@@ -176,16 +148,3 @@ func _emit_continue_game() -> void:
 func show_menu() -> void:
      visible = true
      _check_save_exists()
-
-func _input(event: InputEvent) -> void:
-     if event is InputEventScreenTouch:
-         print("MainMenu: _input ScreenTouch pressed=" + str(event.pressed) + " pos=" + str(event.position) + " global_pos=" + str(get_global_mouse_position()))
-         var debug_file = FileAccess.open("user://mainmenu_debug.txt", FileAccess.READ_WRITE)
-         if debug_file:
-             debug_file.seek_end()
-             debug_file.store_line("MainMenu: _input ScreenTouch pressed=" + str(event.pressed) + " pos=" + str(event.position) + " global_pos=" + str(get_global_mouse_position()))
-             debug_file.close()
-     if event is InputEventScreenDrag:
-         print("MainMenu: _input ScreenDrag pos=" + str(event.position))
-     if event is InputEventMouseButton:
-         print("MainMenu: _input MouseButton button_index=" + str(event.button_index) + " pressed=" + str(event.pressed) + " pos=" + str(event.position) + " global_pos=" + str(get_global_mouse_position()))

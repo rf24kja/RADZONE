@@ -1,6 +1,8 @@
 class_name MobileControls
 extends CanvasLayer
 
+const GameSettings = preload("res://scripts/core/game_settings.gd")
+
 ## Mobile touch control overlay for the Fallout 2 Reborn mobile HUD.
 ##
 ## Additive layer only: it never changes gameplay rules, it just translates touch
@@ -64,6 +66,8 @@ func _ready() -> void:
 	if not get_viewport().size_changed.is_connected(_apply_safe_area):
 		get_viewport().size_changed.connect(_apply_safe_area)
 	_reset_knob()
+	# Apply the persisted touch-controls visibility (options menu / settings.cfg)
+	set_visible_controls(GameSettings.get_touch_controls_visible())
 
 func _connect_action_buttons() -> void:
 	for button_name in ACTION_BUTTONS.keys():

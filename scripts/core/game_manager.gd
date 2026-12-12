@@ -208,6 +208,8 @@ func change_state(new_state: int) -> void:
 	print("Game state: ", old_state, " -> ", new_state)
 
 func _match_state(state: int) -> void:
+	if state != 4:
+		_hide_combat_ui()
 	match state:
 		0:  # MAIN_MENU
 			Engine.set_time_scale(1.0)
@@ -228,9 +230,28 @@ func _match_state(state: int) -> void:
 			Engine.set_time_scale(0.0)
 
 func _show_combat_ui() -> void:
-	var combat_ui = get_node_or_null("/root/CombatUI") or get_tree().root.get_node_or_null("CombatUI")
+	# CombatUI is a scene, not an autoload: create it on first combat so the
+	# in-game combat interface is actually reachable in normal gameplay.
+	var combat_ui = get_tree().root.get_node_or_null("CombatUI")
+	if combat_ui == null:
+		var combat_ui_scene = load("res://scenes/ui/combat_ui.tscn")
+		if combat_ui_scene:
+			combat_ui = combat_ui_scene.instantiate()
+			combat_ui.name = "CombatUI"
+			get_tree().root.add_child(combat_ui)
 	if combat_ui:
-		combat_ui.show_combat()
+		if combat_ui.has_method("show_combat"):
+			combat_ui.call("show_combat")
+		elif combat_ui.has_method("show"):
+			combat_ui.call("show")
+
+func _hide_combat_ui() -> void:
+	var combat_ui = get_tree().root.get_node_or_null("CombatUI")
+	if combat_ui:
+		if combat_ui.has_method("hide_combat"):
+			combat_ui.call("hide_combat")
+		elif combat_ui.has_method("hide"):
+			combat_ui.call("hide")
 
 func get_player_stat(stat: String) -> int:
 	return player_data.special.get(stat, 5)
@@ -501,9 +522,9 @@ func _on_combat_ended(victor: String, rewards: Dictionary) -> void:
 		for item in rewards.loot:
 			add_to_inventory(item)
 	
-	var combat_ui = get_node_or_null("/root/CombatUI") or get_tree().root.get_node_or_null("CombatUI")
-	if combat_ui:
-		combat_ui.hide_combat()
+	var combat_ui = get_tree().root.get_node_or_null("CombatUI")
+	if combat_ui and combat_ui.has_method("hide_combat"):
+		combat_ui.call("hide_combat")
 
 func _on_level_up(new_level: int, skill_points: int, perk_available: bool) -> void:
 	# Sync with local player_data

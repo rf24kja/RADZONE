@@ -281,6 +281,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _is_ui_focused():
 		print("Player._unhandled_input: UI focused, returning early")
 		return
+
+	# Android back button / Escape: open (or close) the pause menu instead of
+	# letting the OS quit the app.
+	if event.is_action_pressed("ui_cancel"):
+		_on_mobile_pause()
+		get_viewport().set_input_as_handled()
+		return
 	
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		# Left click / tap to move
@@ -294,7 +301,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_pressed():
 		print("Player._unhandled_input: InputEventKey with pressed=true, checking keycodes")
 		if event.keycode == KEY_ESCAPE:
-			_game_manager.change_state(2)  # PAUSED
+			_on_mobile_pause()
 		elif event.keycode == KEY_I:
 			_toggle_inventory()
 		elif Input.is_action_pressed("interact"):
@@ -462,9 +469,13 @@ func _on_mobile_inventory() -> void:
 
 func _on_mobile_pause() -> void:
 	print("Player: mobile Pause button")
-	var gm = _get_gamemanager()
-	if gm:
-		gm.change_state(2)
+	var menu: Node = _ensure_overlay(PAUSE_MENU_SCENE, PAUSE_MENU_NODE_NAME)
+	if menu == null:
+		return
+	if menu.has_method("toggle_menu"):
+		menu.call("toggle_menu")
+	elif menu is CanvasLayer:
+		(menu as CanvasLayer).visible = true
 
 func _on_mobile_attack() -> void:
 	print("Player: mobile Attack button")
@@ -480,7 +491,14 @@ func _on_mobile_attack() -> void:
 		cs.perform_player_action("attack")
 
 func _on_mobile_map() -> void:
-	print("Player: mobile Map button (no map screen implemented yet)")
+	print("Player: mobile Map button")
+	var overlay: Node = _ensure_overlay(MAP_OVERLAY_SCENE, MAP_OVERLAY_NODE_NAME)
+	if overlay == null:
+		return
+	if overlay.has_method("open"):
+		overlay.call("open")
+	elif overlay is CanvasLayer:
+		(overlay as CanvasLayer).visible = true
 
 func _setup_camera() -> void:
 	if _camera != null:
@@ -504,3 +522,26 @@ func _on_camera_pan_requested(delta: Vector2) -> void:
 	if _camera == null:
 		return
 	_camera.offset = (_camera.offset - delta).clamp(Vector2(-240, -180), Vector2(240, 180))
+
+## Returns the overlay node with the given name under the tree root, creating it
+## from the scene on first use (guards against duplicate instances).
+func _ensure_overlay(scene_path: String, node_name: String) -> Node:
+	var tree := get_tree()
+	if tree == null or tree.root == null:
+		return null
+	var existing: Node = tree.root.get_node_or_null(NodePath(node_name))
+	if existing != null and is_instance_valid(existing):
+		return existing
+	var packed := load(scene_path) as PackedScene
+	if packed == null:
+		push_warning("Player: overlay scene not found: " + scene_path)
+		return null
+	var overlay := packed.instantiate()
+	overlay.name = node_name
+	tree.root.add_child(overlay)
+	return overlay
+
+const PAUSE_MENU_SCENE := "res://scenes/ui/pause_menu.tscn"
+const MAP_OVERLAY_SCENE := "res://scenes/ui/map_overlay.tscn"
+const PAUSE_MENU_NODE_NAME := "PauseMenu"
+const MAP_OVERLAY_NODE_NAME := "MapOverlay"
