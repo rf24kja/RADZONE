@@ -300,3 +300,5 @@ preview scene `scenes/art_preview/inventory_radzone_review.tscn`.
 - 2026-12-12: Issue #7 (часть): видимое оружие/броня в CharacterVisual (маппинг предметов, кадры направлений, hand-якоря), ремонт legacy SpriteFrames (25 оружий, 4 armor tier), тест `tests/test_character_visual.gd` 121/121; полная регрессия зелёная.
 
 - 2026-12-12: NPC appearance variety (issue #7): appearance_seed, tint-палитра, масштаб; тест `tests/test_npc_visual_variety.gd` 37/37.
+
+- 2026-12-12: Пиксельная проверка якорей оружия: bbox оружия пересекается с телом для всех 8 направлений; offsets подтверждены как правдоподобные, но не утверждены визуально (Android QA заблокирован).

@@ -615,3 +615,10 @@ relative to the anchor and pushed the label outside the button. Now uses
 - `scripts/entities/npc.gd`: `appearance_seed` (-1 = от позиции в мире), палитра `APPEARANCE_TINTS` (5 оттенков), масштаб 0.94-1.06, геттеры `get_appearance_seed/tint/scale`; детерминированно: один seed → один облик.
 - Новый тест `tests/test_npc_visual_variety.gd`: 37/37 PASS (10 NPC → ≥3 оттенка и ≥8 сигнатур, детерминизм по seed и по позиции).
 - Осталось по issue #7: отдельные rig-семейства (elder/child) требуют нового арта; Android-скриншоты заблокированы (Vulkan present error 5).
+
+
+## m01695d — пиксельная проверка якорей оружия (2026-12-12)
+
+- Временный offscreen-захват CharacterVisual (640×480, 48 PNG) для 3 оружий × 8 направлений (bare/armed).
+- Измерения: bbox персонажа ≈ (292,270)-(348,332); bbox оружия всегда пересекается с bbox персонажа; центры пистолета и ножа в пределах ~20 px от центра тела; для E/W оружие зеркалится согласованно; винтовка выходит за тело (ожидаемо для длинного ствола).
+- `WEAPON_HAND_OFFSETS` остаются первым приближением: ручная (Android) визуальная проверка невозможна (Vulkan present error 5), точная сверка с кистью требует арта кисти.
