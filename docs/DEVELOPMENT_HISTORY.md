@@ -273,3 +273,12 @@ preview scene `scenes/art_preview/inventory_radzone_review.tscn`.
 - Sex Appeal: числовой эффект не подтверждён (BLOCKED). Bloody Mess: visual-only флаг (PARTIAL).
 - UI-тест усилен инстанцированием: 1085 проверок, PASS=1068 FAIL=0 SKIP=17; исправлены CoverSystem type, called-shot кнопки, combat_hud типы лейблов, пути quest_log.
 - Регрессия: 17 Godot-тестов EXIT=0, Python ALL TESTS PASSED + pytest 9 passed. Собран и подписан новый APK m01693 (SHA256 в PROJECT_STATE.md).
+
+
+## m01694 (2026-12-12) — Mobile UI closure
+
+- Добавлены пауза (`pause_menu`), настройки (`options_menu` + `game_settings`, `user://settings.cfg`), карта (`map_overlay`), доступ к журналу заданий из паузы; Options в главном меню теперь открывает настройки.
+- Android back / ui_cancel открывает паузу вместо выхода; удалён debug-мусор из главного меню.
+- GameManager инстанцирует настоящую CombatUI-сцену в бою и скрывает её вне боя (исправлен bool-or runtime error).
+- Новый `test_pause_options.gd` (71), UI layout 1167 проверок (PASS 1150, FAIL 0, SKIP 17), mobile controls 54, playthrough 19/19; Python зелёный.
+- APK m01694 пересобран и подписан. Android: install/launch/logcat ОК; визуальный QA не подтверждён (Vulkan present error 5 на llvmpipe; GLES shader link failed).

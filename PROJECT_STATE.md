@@ -533,3 +533,19 @@ relative to the anchor and pushed the label outside the button. Now uses
 - **UI QA**: тест усилен до инстанцирования сцен: `CHECKS=1085 PASS=1068 FAIL=0 SKIP=17` (SKIP: 15 вложенных %Name + 2 safe-area headless). Найденные и исправленные дефекты: CoverSystem Node→Node2D в combat.tscn; called_shot_panel Button→BaseButton; combat_hud Label→RichTextLabel; quest_log пути MainContainer/ScrollContainer2, Button.alignment, RichTextLabel для bbcode.
 - **Регрессия**: 17 Godot-скриптов EXIT=0 без assertion failures (special 81, creation 17, trade 19, chems 10, critical 29, ap 36, dtdr 42, playthrough 19/19, save/load 21, campaign 53, UI 1085); Python: item DB + combat damage ALL TESTS PASSED, pytest 9 passed. Остаточные engine-notices (resources still in use) — не падения.
 - **APK**: `builds/android/Fallout2_Reborn_Mobile_Release_m01693.apk`, 185,727,363 B, SHA256 `14CB07AF9D2D9F88EC82C30E977A341E33E92E438E560FD3ED1A7046078E9403`, apksigner v2+v3, cert SHA-256 `ddf58ce43722e01fce71483867761b4d7975870831a4de9f7052159b914aaabf`, package `com.example.wastelandrpgprototype` 1.0.0/1, ABI arm64-v8a/armeabi-v7a/x86/x86_64. Устройство: см. Android QA в отчёте m01693 (install/launch/logcat; визуальная проверка честно фиксируется отдельно).
+
+
+## m01694 — Mobile UI closure + Android rebuild (2026-12-12)
+
+Продолжение ветки `release/1.0-integration` после m01693 (HEAD `3fd3fcf`).
+
+- **Pause menu**: `scripts/ui/pause_menu.gd` + `scenes/ui/pause_menu.tscn` (CanvasLayer, PROCESS_MODE_ALWAYS, слой 50): Продолжить / Сохранить / Журнал заданий / Настройки / Главное меню; сохранение через `EventBus.save_requested(0)`; возврат восстанавливает предыдущее состояние GameManager.
+- **Options**: `scripts/ui/options_menu.gd` + сцена: громкость −40..0 дБ и переключатель touch-управления; настройки сохраняются в `user://settings.cfg` (`scripts/core/game_settings.gd`); доступны из главного меню и из паузы.
+- **Map overlay**: `scripts/ui/map_overlay.gd` + сцена: список локаций из CampaignLoader только для чтения, без fast travel.
+- **Quest log** теперь доступен из паузы (сцена `scenes/ui/quest_log.tscn` инстанцируется из `pause_menu.gd`).
+- **Android back / ui_cancel** открывает паузу вместо выхода из приложения (`scripts/entities/player.gd`, `_unhandled_input`).
+- **CombatUI**: GameManager инстанцирует реальную сцену `res://scenes/ui/combat_ui.tscn` на время боя и скрывает вне боя; исправлена runtime-ошибка `Nonexistent function 'hide_combat' in base 'bool'`.
+- **Удалён debug-мусор** из `scripts/ui/main_menu.gd` (запись `user://mainmenu_debug.txt`, печать каждого касания).
+- **Тесты**: новый `scripts/tests/test_pause_options.gd` 71 проверка ALL PASS; UI layout `CHECKS=1167 PASS=1150 FAIL=0 SKIP=17`; mobile controls 54 проверки; playthrough 19/19; 18 Godot-скриптов `OVERALL_SCRIPT_FAILURES=0`; Python item DB/combat damage ALL TESTS PASSED; pytest 9 passed.
+- **APK**: `builds/android/Fallout2_Reborn_Mobile_Release_m01694.apk`, 185 765 727 B, SHA256 `88791D252EF52B3B7D1085F353818DEC72DA52AE425B018ED9D5B827FFC36038`, apksigner v2+v3, cert SHA-256 `ddf58ce43722e01fce71483867761b4d7975870831a4de9f7052159b914aaabf`, package `com.example.wastelandrpgprototype` 1.0.0/1, ABI arm64-v8a/armeabi-v7a/x86/x86_64.
+- **Android QA**: установка/запуск/logcat на `emulator-5554` подтверждены, без SCRIPT ERROR. Визуальная проверка НЕ подтверждена: Vulkan Mobile на llvmpipe падает с `Couldn't present to Vulkan queue (VkResult error 5)`; QA-сборка с GL Compatibility (временный `renderer/rendering_method.mobile="gl_compatibility"`, затем откат) даёт только серый clear color из-за `SceneShaderGLES3/CanvasShaderGLES3: Program linking failed` в GLES-трансляторе эмулятора. Ни один скриншот не выдан за визуальный PASS.

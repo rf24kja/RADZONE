@@ -122,3 +122,14 @@ https://github.com/rf24kja/Fallout-mobile/pull/39 — `release/1.0-integration` 
 Регрессия: 17 Godot-скриптов EXIT=0 (creation 17, chems 10, trade 19, critical 29, ap 36, dtdr 42, special 81, playthrough 19/19, save/load 21, campaign 53, UI 1085 PASS=1068 FAIL=0 SKIP=17); Python ALL TESTS PASSED ×2 + pytest 9 passed.
 
 APK: `Fallout2_Reborn_Mobile_Release_m01693.apk`, 185,727,363 B, SHA256 `14CB07AF9D2D9F88EC82C30E977A341E33E92E438E560FD3ED1A7046078E9403`, v2+v3, cert `ddf58ce43722e01fce71483867761b4d7975870831a4de9f7052159b914aaabf`. Android device QA — см. финальный отчёт m01693 (visual не заявляется без доказательства).
+
+
+## m01694 Mobile UI Closure + Android Rebuild (2026-12-12)
+
+Mobile-readiness аудит (m01593) выявил мёртвые кнопки Options/Map/Pause, недостижимый журнал заданий, отсутствие настроек и debug-мусор. Закрыто: пауза с 5 действиями, настройки с сохранением в `user://settings.cfg`, оверлей карты, журнал из паузы, back-кнопка открывает паузу, CombatUI реально показывается в бою.
+
+Тесты: 18 Godot-скриптов EXIT=0 (`OVERALL_SCRIPT_FAILURES=0`), включая новый `test_pause_options` 71/71; UI layout 1167 проверок PASS=1150 FAIL=0 SKIP=17; playthrough 19/19; Python ALL TESTS PASSED ×2 + pytest 9 passed.
+
+APK: `builds/android/Fallout2_Reborn_Mobile_Release_m01694.apk`, 185 765 727 B, SHA256 `88791D252EF52B3B7D1085F353818DEC72DA52AE425B018ED9D5B827FFC36038`, v2+v3, cert `ddf58ce4…aaabf`.
+
+Android QA: install/launch/logcat подтверждены; визуальная проверка НЕ подтверждена (Vulkan llvmpipe present error 5; GLES QA-сборка — shader link failures). PR #39 остаётся OPEN.

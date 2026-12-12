@@ -216,3 +216,17 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | M3-8 | Bloody Mess death animation | PARTIAL — нужен death-anim ассет/состояние в combat UI |
 | M3-9 | Android visually-verified QA | см. отчёт m01693; install/launch ≠ visual PASS |
 | M3-10 | Следующий этап: полная кампания Fallout 2 | план — section I финального отчёта m01693 |
+
+
+## m01694 — Next actions after mobile UI closure (2026-12-12)
+
+| ID | Задача | Статус |
+|---|---|---|
+| M4-1 | Pause/Options/Map/Quest log доступны в игре | DONE (test_pause_options 71/71) |
+| M4-2 | Android back открывает паузу | DONE (player.gd) |
+| M4-3 | CombatUI реально инстанцируется в бою | DONE (playthrough 19/19) |
+| M4-4 | APK m01694 собран и подписан | DONE (SHA256 в PROJECT_STATE.md) |
+| M4-5 | Визуальный QA на Android | PENDING — GPU эмулятора не рендерит (Vulkan present error 5; GLES shader link failed). Нужен реальный девайс или эмулятор с рабочим GPU |
+| M4-6 | Лицензионные данные .local в APK / импорт через user://fallout2_data | PENDING — без данных кампания на устройстве пустая |
+| M4-7 | Аудио (сейчас есть только громкость в настройках) | PENDING |
+| M4-8 | Sex Appeal / Bloody Mess / age-модификаторы | BLOCKED/PARTIAL (см. m01693) |
