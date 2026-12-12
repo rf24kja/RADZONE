@@ -570,3 +570,12 @@ relative to the anchor and pushed the label outside the button. Now uses
 - Android QA: новый package установлен на `emulator-5554`, запуск без SCRIPT ERROR; кадр по-прежнему не представляется (`Couldn't present to Vulkan queue (VkResult error 5)` на Vulkan/llvmpipe и SwiftShader) → интерактивный/визуальный QA НЕ подтверждён. Установленный на устройстве APK выкачан и проверен: 7 записей licensed_data.
 - Урок: после `git restore -- .godot/` экспорт теряет packaged-данные из-за устаревшего кэша — перед пересборкой нужен `godot --headless --path . --import`.
 - Регрессия после правки: playthrough 19/19, creation 17, trade 19, UI layout 1242 проверки, save/load 21, campaign PASS, special fidelity 81/81.
+
+
+## m01695b — сгенерированные SFX и иконки приложения (2026-12-12)
+
+- Сгенерированы WAV-SFX процедурным синтезом (собственный код, не лицензионные данные): `assets/audio/sfx/ui_click.wav`, `ui_confirm.wav`, `gunshot.wav`, `pickup.wav` (+ `.import`).
+- `scripts/core/audio_manager.gd` (autoload `AudioManager`): пул из 8 `AudioStreamPlayer`, автоподключение клика ко всем `BaseButton` через `node_added`, API `play(name)` / `has_sound(name)`; выстрел в `combat_system.gd` (`_perform_attack`, `_perform_called_shot` через `/root/AudioManager`).
+- Сгенерированы отсутствовавшие иконки, на которые уже ссылались пресеты: `icon.png` (512×512), `icon_foreground.png` (432×432), `icon_background.png` (432×432) — процедурный радиационный трилистник.
+- Новый тест `scripts/tests/test_audio_manager.gd`: 16/16 PASS.
+- Регрессия: playthrough 19/19, creation 17, trade 19, UI layout 1242 проверки, save/load 21, campaign PASS, special fidelity 81/81.

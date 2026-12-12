@@ -292,3 +292,5 @@ preview scene `scenes/art_preview/inventory_radzone_review.tscn`.
 
 - 2026-12-12: Исправлен package name Android: Godot-3 ключ `android/package` заменён на `package/unique_name`/`package/name`; APK теперь `asia.go24.wastelandprototype`.
 - 2026-12-12: Пересобран `Fallout2_Reborn_Mobile_Release_AndroidPackageFix.apk` (185 819 607 B, SHA256 `113C01F2…4EED`), установлен на эмулятор; visual QA недостижим (Vulkan present error 5).
+
+- 2026-12-12: Сгенерированы 4 WAV-SFX и иконки приложения (icon.png/foreground/background); добавлен autoload `AudioManager` с автокликом на BaseButton и выстрелом в бою; тест `test_audio_manager.gd` 16/16.

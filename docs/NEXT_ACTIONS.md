@@ -249,3 +249,12 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 |---|---|---|
 | M5a-1 | Android package name = `asia.go24.wastelandprototype` | DONE (Godot 4 ключи `package/unique_name`/`package/name`) |
 | M5a-2 | Visual/interactive QA на Android | PENDING — эмулятор не представляет Vulkan-кадр (error 5) на этом хосте |
+
+
+## m01695b (2026-12-12)
+
+| ID | Задача | Статус |
+|---|---|---|
+| M5b-1 | SFX-ассеты и AudioManager | DONE (4 сгенерированных WAV, автоклик, выстрел) |
+| M5b-2 | Иконки приложения (icon/foreground/background) | DONE (процедурные PNG) |
+| M5b-3 | Оригинальные звуки Fallout 2 (.ACM) | PENDING — нужен декодер ACM (sound_decoder.cc) |

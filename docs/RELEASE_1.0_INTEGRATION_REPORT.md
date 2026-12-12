@@ -142,3 +142,5 @@ Android QA: install/launch/logcat подтверждены; визуальная
 - Android: install/launch/logcat подтверждены; интерактивный/визуальный QA не достигнут (Vulkan present error 5 на эмуляторе).
 
 - Package name fix: APK теперь `asia.go24.wastelandprototype` (Godot 4 ключи `package/unique_name`/`package/name`); `Fallout2_Reborn_Mobile_Release_AndroidPackageFix.apk`, 185 819 607 B, SHA256 `113C01F285C8B6E1EBC3FD5CBDB4F0A86FB1A95242B9CAB18B1AFADBD6B84EED`, v2+v3.
+
+- Аудио: сгенерированные SFX (`assets/audio/sfx/*.wav`) + autoload `AudioManager` (клик UI, выстрел); иконки приложения `icon.png`/`icon_foreground.png`/`icon_background.png`.

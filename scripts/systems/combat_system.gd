@@ -1277,6 +1277,9 @@ func _perform_attack(attacker_id: String, target_id: String, aim_mode: String) -
 		return false
 	
 	attacker.ap -= ap_cost
+	var audio_manager = get_node_or_null("/root/AudioManager")
+	if audio_manager:
+		audio_manager.play("gunshot")
 	
 	# Calculate hit chance
 	var hit_chance = _calculate_hit_chance(attacker, target, weapon, aim_mode)
@@ -1385,6 +1388,9 @@ func _perform_called_shot(attacker_id: String, target_id: String, body_part: int
 		return false
 	
 	attacker.ap -= ap_cost
+	var audio_manager = get_node_or_null("/root/AudioManager")
+	if audio_manager:
+		audio_manager.play("gunshot")
 	
 	# Vanilla called-shot to-hit (combat.cc:4437-4441): the look-up is a normal attack
 	# plus the hit-location penalty, halved (integer division) for melee/unarmed.

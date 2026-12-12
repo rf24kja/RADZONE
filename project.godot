@@ -21,6 +21,7 @@ application/identifier="asia.go24.wastelandprototype"
 [autoload]
 
 EventBus="res://scripts/core/event_bus.gd"
+AudioManager="res://scripts/core/audio_manager.gd"
 GameManager="res://scripts/core/game_manager.gd"
 SaveSystem="res://scripts/core/save_system.gd"
 InteractionManager="res://scripts/systems/interaction.gd"
