@@ -146,3 +146,5 @@ Android QA: install/launch/logcat подтверждены; визуальная
 - Аудио: сгенерированные SFX (`assets/audio/sfx/*.wav`) + autoload `AudioManager` (клик UI, выстрел); иконки приложения `icon.png`/`icon_foreground.png`/`icon_background.png`.
 
 - RADZONE: package `asia.go24.radzone`, label RADZONE, сборка без лицензионных данных (0 записей), оригинальные звуки Fallout 2 подключаются только из локального каталога пользователя.
+
+- Экипировка на персонаже: оружие и броня отображаются по item_id для 8 направлений (issue #7, часть); исправлены legacy SpriteFrames, из-за которых paperdoll не анимировался.

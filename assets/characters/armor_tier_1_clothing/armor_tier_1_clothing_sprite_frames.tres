@@ -1,105 +1,189 @@
-[gd_resource type="SpriteFrames" load_steps=26 format=3]
+[gd_resource type="SpriteFrames" format=3]
 
-[sub_resource type="Texture2D" id="Texture2D_main"]
-resource_path = "res://assets/characters\armor_tier_1_clothing\armor_tier_1_clothing_atlas.png"
+[ext_resource type="Texture2D" path="res://assets/characters/armor_tier_1_clothing/armor_tier_1_clothing_atlas.png" id="1_3dgs0"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_1_clothing_vault_suit_S"]
-atlas = SubResource("Texture2D_main")
-region = Rect2(0, 0, 128, 256)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_1_clothing_vault_suit_SW"]
-atlas = SubResource("Texture2D_main")
-region = Rect2(128, 0, 128, 256)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_1_clothing_vault_suit_W"]
-atlas = SubResource("Texture2D_main")
-region = Rect2(256, 0, 128, 256)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_1_clothing_vault_suit_NW"]
-atlas = SubResource("Texture2D_main")
-region = Rect2(384, 0, 128, 256)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_1_clothing_vault_suit_N"]
-atlas = SubResource("Texture2D_main")
-region = Rect2(512, 0, 128, 256)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_1_clothing_vault_suit_NE"]
-atlas = SubResource("Texture2D_main")
-region = Rect2(640, 0, 128, 256)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_1_clothing_vault_suit_E"]
-atlas = SubResource("Texture2D_main")
-region = Rect2(768, 0, 128, 256)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_1_clothing_vault_suit_SE"]
-atlas = SubResource("Texture2D_main")
-region = Rect2(896, 0, 128, 256)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_1_clothing_leather_armor_S"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_llll0"]
+atlas = ExtResource("1_3dgs0")
 region = Rect2(0, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_1_clothing_leather_armor_SW"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_87fue"]
+atlas = ExtResource("1_3dgs0")
 region = Rect2(128, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_1_clothing_leather_armor_W"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_j6rs5"]
+atlas = ExtResource("1_3dgs0")
 region = Rect2(256, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_1_clothing_leather_armor_NW"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_afsft"]
+atlas = ExtResource("1_3dgs0")
 region = Rect2(384, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_1_clothing_leather_armor_N"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_ubkfl"]
+atlas = ExtResource("1_3dgs0")
 region = Rect2(512, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_1_clothing_leather_armor_NE"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_k4ntm"]
+atlas = ExtResource("1_3dgs0")
 region = Rect2(640, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_1_clothing_leather_armor_E"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_60mh8"]
+atlas = ExtResource("1_3dgs0")
 region = Rect2(768, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_1_clothing_leather_armor_SE"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_rdeyn"]
+atlas = ExtResource("1_3dgs0")
 region = Rect2(896, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_1_clothing_leather_jacket_S"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_ebf54"]
+atlas = ExtResource("1_3dgs0")
 region = Rect2(0, 512, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_1_clothing_leather_jacket_SW"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_l3u5o"]
+atlas = ExtResource("1_3dgs0")
 region = Rect2(128, 512, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_1_clothing_leather_jacket_W"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_jotb3"]
+atlas = ExtResource("1_3dgs0")
 region = Rect2(256, 512, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_1_clothing_leather_jacket_NW"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_031xg"]
+atlas = ExtResource("1_3dgs0")
 region = Rect2(384, 512, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_1_clothing_leather_jacket_N"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_dbpqw"]
+atlas = ExtResource("1_3dgs0")
 region = Rect2(512, 512, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_1_clothing_leather_jacket_NE"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_22j5e"]
+atlas = ExtResource("1_3dgs0")
 region = Rect2(640, 512, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_1_clothing_leather_jacket_E"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_04r2t"]
+atlas = ExtResource("1_3dgs0")
 region = Rect2(768, 512, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_1_clothing_leather_jacket_SE"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_dnxwx"]
+atlas = ExtResource("1_3dgs0")
 region = Rect2(896, 512, 128, 256)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_wlw6v"]
+atlas = ExtResource("1_3dgs0")
+region = Rect2(0, 0, 128, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5gg00"]
+atlas = ExtResource("1_3dgs0")
+region = Rect2(128, 0, 128, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pm5bf"]
+atlas = ExtResource("1_3dgs0")
+region = Rect2(256, 0, 128, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t3tg0"]
+atlas = ExtResource("1_3dgs0")
+region = Rect2(384, 0, 128, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5ugsg"]
+atlas = ExtResource("1_3dgs0")
+region = Rect2(512, 0, 128, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qelob"]
+atlas = ExtResource("1_3dgs0")
+region = Rect2(640, 0, 128, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3m7hq"]
+atlas = ExtResource("1_3dgs0")
+region = Rect2(768, 0, 128, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1sn8c"]
+atlas = ExtResource("1_3dgs0")
+region = Rect2(896, 0, 128, 256)
+
 [resource]
- animations = {
-  "armor_vault_suit": [{"texture": SubResource("AtlasTexture_armor_tier_1_clothing_vault_suit_S"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_1_clothing_vault_suit_SW"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_1_clothing_vault_suit_W"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_1_clothing_vault_suit_NW"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_1_clothing_vault_suit_N"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_1_clothing_vault_suit_NE"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_1_clothing_vault_suit_E"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_1_clothing_vault_suit_SE"), "duration": 1.0}], "armor_leather_armor": [{"texture": SubResource("AtlasTexture_armor_tier_1_clothing_leather_armor_S"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_1_clothing_leather_armor_SW"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_1_clothing_leather_armor_W"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_1_clothing_leather_armor_NW"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_1_clothing_leather_armor_N"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_1_clothing_leather_armor_NE"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_1_clothing_leather_armor_E"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_1_clothing_leather_armor_SE"), "duration": 1.0}], "armor_leather_jacket": [{"texture": SubResource("AtlasTexture_armor_tier_1_clothing_leather_jacket_S"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_1_clothing_leather_jacket_SW"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_1_clothing_leather_jacket_W"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_1_clothing_leather_jacket_NW"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_1_clothing_leather_jacket_N"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_1_clothing_leather_jacket_NE"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_1_clothing_leather_jacket_E"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_1_clothing_leather_jacket_SE"), "duration": 1.0}]
- }
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_llll0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_87fue")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j6rs5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_afsft")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ubkfl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k4ntm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_60mh8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rdeyn")
+}],
+"loop": 1,
+"name": &"armor_leather_armor",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ebf54")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l3u5o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jotb3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_031xg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dbpqw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_22j5e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_04r2t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dnxwx")
+}],
+"loop": 1,
+"name": &"armor_leather_jacket",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wlw6v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5gg00")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pm5bf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t3tg0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5ugsg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qelob")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3m7hq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1sn8c")
+}],
+"loop": 1,
+"name": &"armor_vault_suit",
+"speed": 5.0
+}]

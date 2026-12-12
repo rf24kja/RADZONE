@@ -296,3 +296,5 @@ preview scene `scenes/art_preview/inventory_radzone_review.tscn`.
 - 2026-12-12: Сгенерированы 4 WAV-SFX и иконки приложения (icon.png/foreground/background); добавлен autoload `AudioManager` с автокликом на BaseButton и выстрелом в бою; тест `test_audio_manager.gd` 16/16.
 
 - 2026-12-12: Ребрендинг в RADZONE (`asia.go24.radzone`), исключение лицензионных данных из всех пресетов экспорта, конвертер ACM → WAV (1361 звук) и подключение оригинальных SFX в `AudioManager`.
+
+- 2026-12-12: Issue #7 (часть): видимое оружие/броня в CharacterVisual (маппинг предметов, кадры направлений, hand-якоря), ремонт legacy SpriteFrames (25 оружий, 4 armor tier), тест `tests/test_character_visual.gd` 121/121; полная регрессия зелёная.

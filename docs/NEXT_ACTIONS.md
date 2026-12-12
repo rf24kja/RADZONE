@@ -268,3 +268,14 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | M5c-2 | Чистая сборка без лицензионных данных | DONE (0 записей licensed_data в APK) |
 | M5c-3 | Оригинальные SFX Fallout 2 (ACM → WAV) | DONE локально (в сборку не входят) |
 | M5c-4 | Визуальный QA на Android | BLOCKED (Vulkan present error 5 на эмуляторе) |
+
+
+## Issue #7 (2026-12-12)
+
+| ID | Задача | Статус |
+|---|---|---|
+| I7-1 | Видимое оружие/броня игрока, 8 направлений | DONE (121/121 тест) |
+| I7-2 | Ремонт legacy SpriteFrames | DONE (25 оружий + 4 armor tier) |
+| I7-3 | NPC/companion визуалы, adult/elder/child rigs | PENDING |
+| I7-4 | Android-скриншоты | BLOCKED (Vulkan present error 5 на эмуляторе) |
+| I2-1 | Issue #2: PNG-мастера v2 | BLOCKED: нужен архив `RADZONE_Visual_Development_v2_2026-11-09.zip` (SHA-256 3e3e7f15…) |

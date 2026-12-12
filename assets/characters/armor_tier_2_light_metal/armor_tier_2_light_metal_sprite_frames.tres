@@ -1,73 +1,128 @@
-[gd_resource type="SpriteFrames" load_steps=18 format=3]
+[gd_resource type="SpriteFrames" format=3]
 
-[sub_resource type="Texture2D" id="Texture2D_main"]
-resource_path = "res://assets/characters\armor_tier_2_light_metal\armor_tier_2_light_metal_atlas.png"
+[ext_resource type="Texture2D" path="res://assets/characters/armor_tier_2_light_metal/armor_tier_2_light_metal_atlas.png" id="1_haa18"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_2_light_metal_metal_armor_S"]
-atlas = SubResource("Texture2D_main")
-region = Rect2(0, 0, 128, 256)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_2_light_metal_metal_armor_SW"]
-atlas = SubResource("Texture2D_main")
-region = Rect2(128, 0, 128, 256)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_2_light_metal_metal_armor_W"]
-atlas = SubResource("Texture2D_main")
-region = Rect2(256, 0, 128, 256)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_2_light_metal_metal_armor_NW"]
-atlas = SubResource("Texture2D_main")
-region = Rect2(384, 0, 128, 256)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_2_light_metal_metal_armor_N"]
-atlas = SubResource("Texture2D_main")
-region = Rect2(512, 0, 128, 256)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_2_light_metal_metal_armor_NE"]
-atlas = SubResource("Texture2D_main")
-region = Rect2(640, 0, 128, 256)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_2_light_metal_metal_armor_E"]
-atlas = SubResource("Texture2D_main")
-region = Rect2(768, 0, 128, 256)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_2_light_metal_metal_armor_SE"]
-atlas = SubResource("Texture2D_main")
-region = Rect2(896, 0, 128, 256)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_2_light_metal_combat_armor_S"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_r5vb5"]
+atlas = ExtResource("1_haa18")
 region = Rect2(0, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_2_light_metal_combat_armor_SW"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_hxyib"]
+atlas = ExtResource("1_haa18")
 region = Rect2(128, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_2_light_metal_combat_armor_W"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_laidb"]
+atlas = ExtResource("1_haa18")
 region = Rect2(256, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_2_light_metal_combat_armor_NW"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_vvs0j"]
+atlas = ExtResource("1_haa18")
 region = Rect2(384, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_2_light_metal_combat_armor_N"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_g6o0w"]
+atlas = ExtResource("1_haa18")
 region = Rect2(512, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_2_light_metal_combat_armor_NE"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_q7ch4"]
+atlas = ExtResource("1_haa18")
 region = Rect2(640, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_2_light_metal_combat_armor_E"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_u0tu8"]
+atlas = ExtResource("1_haa18")
 region = Rect2(768, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_2_light_metal_combat_armor_SE"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_ivkgy"]
+atlas = ExtResource("1_haa18")
 region = Rect2(896, 256, 128, 256)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_2a162"]
+atlas = ExtResource("1_haa18")
+region = Rect2(0, 0, 128, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ekwah"]
+atlas = ExtResource("1_haa18")
+region = Rect2(128, 0, 128, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xe2hx"]
+atlas = ExtResource("1_haa18")
+region = Rect2(256, 0, 128, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_34nsb"]
+atlas = ExtResource("1_haa18")
+region = Rect2(384, 0, 128, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a5j06"]
+atlas = ExtResource("1_haa18")
+region = Rect2(512, 0, 128, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h4j2c"]
+atlas = ExtResource("1_haa18")
+region = Rect2(640, 0, 128, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p02hi"]
+atlas = ExtResource("1_haa18")
+region = Rect2(768, 0, 128, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_roobl"]
+atlas = ExtResource("1_haa18")
+region = Rect2(896, 0, 128, 256)
+
 [resource]
- animations = {
-  "armor_metal_armor": [{"texture": SubResource("AtlasTexture_armor_tier_2_light_metal_metal_armor_S"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_2_light_metal_metal_armor_SW"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_2_light_metal_metal_armor_W"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_2_light_metal_metal_armor_NW"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_2_light_metal_metal_armor_N"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_2_light_metal_metal_armor_NE"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_2_light_metal_metal_armor_E"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_2_light_metal_metal_armor_SE"), "duration": 1.0}], "armor_combat_armor": [{"texture": SubResource("AtlasTexture_armor_tier_2_light_metal_combat_armor_S"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_2_light_metal_combat_armor_SW"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_2_light_metal_combat_armor_W"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_2_light_metal_combat_armor_NW"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_2_light_metal_combat_armor_N"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_2_light_metal_combat_armor_NE"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_2_light_metal_combat_armor_E"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_2_light_metal_combat_armor_SE"), "duration": 1.0}]
- }
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r5vb5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hxyib")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_laidb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vvs0j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g6o0w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q7ch4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u0tu8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ivkgy")
+}],
+"loop": 1,
+"name": &"armor_combat_armor",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2a162")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ekwah")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xe2hx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_34nsb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a5j06")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h4j2c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p02hi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_roobl")
+}],
+"loop": 1,
+"name": &"armor_metal_armor",
+"speed": 5.0
+}]

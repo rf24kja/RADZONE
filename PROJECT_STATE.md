@@ -597,3 +597,14 @@ relative to the anchor and pushed the label outside the button. Now uses
 - RADZONE APK: `builds/android/RADZONE_Release_1.0.apk`, 186 012 679 B, SHA256 `0F84C02DEF23FE2C1022B14709B21AFCACBA6D7E94406588ED9D7FC3A37E954E`, package `asia.go24.radzone`, label RADZONE, v2+v3, 4 ABI.
 - Оригинальные звуки Fallout 2 подключаются локально: `scripts/tools/acm_to_wav.py` конвертирует `.ACM` → WAV (1361/1361), `AudioManager` ищет ICSXXXX1/IACCUXX1/PISTOL/IPICKUP1 в `licensed_data/generated/sound/SFX/` или `user://fallout2_data/sound/SFX/` с фолбэком на сгенерированные SFX.
 - Регрессия: playthrough 19/19, creation 17, trade 19, UI layout 1242, save/load 21, campaign PASS, audio 16/16, special fidelity 81/81.
+
+
+## Issue #7 — видимое оружие и броня на персонаже (2026-12-12)
+
+- `scripts/entities/character_visual.gd`: маппинг `ARMOR_VISUALS` (item_id → {tier, anim}) для 13 надетых предметов, `DIR_FRAMES` (порядок кадров armor-атласа S,SW,W,NW,N,NE,E,SE), `WEAPON_SPRITE_PATHS` на все 25 оружий, `WEAPON_HAND_OFFSETS` (первое приближение), `set_armor_item()`, `_sync_armor_frame()`, `_sync_weapon_animation()`, `_apply_weapon_anchor()`; helmet-слой очищается (helmet-арта нет); `set_direction()` синхронизирует броню, оружие и якорь.
+- `scripts/entities/player.gd`: `/root/Inventory` сигналы `item_equipped`/`item_unequipped` подключены к `_on_equipment_changed` (ранее dead code).
+- Исправлен скрытый дефект: weapon/armor `.tres` были в legacy-формате словаря `animations = {...}`; Godot 4.7 молча игнорирует его → `SpriteFrames.get_animation_names()` пуст, оружие/броня никогда не анимировались. Инструмент `scripts/tools/fix_weapon_sprite_frames.gd` пересобрал 25 оружий (8 анимаций), 4 armor tier (3/2/2/2) и production_pistol_rev2; остался битым только неиспользуемый production_pistol_candidate (битый путь атласа).
+- Удалён `assets/weapons/production_pistol_candidate_rev2/.gdignore` (арт стал доступен проекту).
+- Новый тест `tests/test_character_visual.gd`: 121/121 PASS (25 оружий × 8 направлений, unarmed, armor mapping, кадры направлений, helmet, якоря, z-order).
+- Полная регрессия: 17 Godot-скриптов EXIT=0, playthrough 19/19, UI layout 1242, save/load 21, campaign PASS, special fidelity 81/81; Python: ALL TESTS PASSED ×2, pytest 9 passed.
+- Не завершено по acceptance criteria issue #7: NPC/companion визуалы, distinct adult/elder/child rigs, реальные Android-скриншоты (эмулятор не даёт кадр: Vulkan present error 5).

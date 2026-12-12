@@ -94,6 +94,7 @@ func _ready() -> void:
 		character_visual.character_type = character_type
 		# Initial equipment sync
 		_sync_equipment_visual()
+		_connect_equipment_signals()
 
 ## Coerce a saved position (Vector2, Array, Dict, or "(x, y)" String after a
 ## JSON roundtrip) into a valid Vector2. Returns Vector2.ZERO for junk input.
@@ -391,6 +392,16 @@ func _sync_equipment_visual() -> void:
 # Called when equipment changes
 func _on_equipment_changed() -> void:
 	_sync_equipment_visual()
+
+## Keep the paperdoll in sync when items are equipped or unequipped at runtime.
+func _connect_equipment_signals() -> void:
+	var inventory = get_node_or_null("/root/Inventory")
+	if inventory == null:
+		return
+	if inventory.has_signal("item_equipped") and not inventory.item_equipped.is_connected(_on_equipment_changed):
+		inventory.item_equipped.connect(_on_equipment_changed)
+	if inventory.has_signal("item_unequipped") and not inventory.item_unequipped.is_connected(_on_equipment_changed):
+		inventory.item_unequipped.connect(_on_equipment_changed)
 
 func _on_interactable_nearby(interactable: Node) -> void:
 	print("Player._on_interactable_nearby: ", interactable, " is nearby")

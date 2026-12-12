@@ -1,73 +1,128 @@
-[gd_resource type="SpriteFrames" load_steps=18 format=3]
+[gd_resource type="SpriteFrames" format=3]
 
-[sub_resource type="Texture2D" id="Texture2D_main"]
-resource_path = "res://assets/characters\armor_tier_3_heavy_metal\armor_tier_3_heavy_metal_atlas.png"
+[ext_resource type="Texture2D" path="res://assets/characters/armor_tier_3_heavy_metal/armor_tier_3_heavy_metal_atlas.png" id="1_f718y"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_3_heavy_metal_power_armor_S"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_syhxl"]
+atlas = ExtResource("1_f718y")
 region = Rect2(0, 0, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_3_heavy_metal_power_armor_SW"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_ws4wm"]
+atlas = ExtResource("1_f718y")
 region = Rect2(128, 0, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_3_heavy_metal_power_armor_W"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_y274k"]
+atlas = ExtResource("1_f718y")
 region = Rect2(256, 0, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_3_heavy_metal_power_armor_NW"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_sc8xa"]
+atlas = ExtResource("1_f718y")
 region = Rect2(384, 0, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_3_heavy_metal_power_armor_N"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_ccbhl"]
+atlas = ExtResource("1_f718y")
 region = Rect2(512, 0, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_3_heavy_metal_power_armor_NE"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_6yvdu"]
+atlas = ExtResource("1_f718y")
 region = Rect2(640, 0, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_3_heavy_metal_power_armor_E"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_kuab1"]
+atlas = ExtResource("1_f718y")
 region = Rect2(768, 0, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_3_heavy_metal_power_armor_SE"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_ydhdt"]
+atlas = ExtResource("1_f718y")
 region = Rect2(896, 0, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_3_heavy_metal_tesla_armor_S"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_ijj4h"]
+atlas = ExtResource("1_f718y")
 region = Rect2(0, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_3_heavy_metal_tesla_armor_SW"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_xxyjc"]
+atlas = ExtResource("1_f718y")
 region = Rect2(128, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_3_heavy_metal_tesla_armor_W"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_la6x5"]
+atlas = ExtResource("1_f718y")
 region = Rect2(256, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_3_heavy_metal_tesla_armor_NW"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_4usao"]
+atlas = ExtResource("1_f718y")
 region = Rect2(384, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_3_heavy_metal_tesla_armor_N"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_3gnuw"]
+atlas = ExtResource("1_f718y")
 region = Rect2(512, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_3_heavy_metal_tesla_armor_NE"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_fbeed"]
+atlas = ExtResource("1_f718y")
 region = Rect2(640, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_3_heavy_metal_tesla_armor_E"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_0qpdn"]
+atlas = ExtResource("1_f718y")
 region = Rect2(768, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_3_heavy_metal_tesla_armor_SE"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_4dc0c"]
+atlas = ExtResource("1_f718y")
 region = Rect2(896, 256, 128, 256)
 
 [resource]
- animations = {
-  "armor_power_armor": [{"texture": SubResource("AtlasTexture_armor_tier_3_heavy_metal_power_armor_S"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_3_heavy_metal_power_armor_SW"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_3_heavy_metal_power_armor_W"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_3_heavy_metal_power_armor_NW"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_3_heavy_metal_power_armor_N"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_3_heavy_metal_power_armor_NE"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_3_heavy_metal_power_armor_E"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_3_heavy_metal_power_armor_SE"), "duration": 1.0}], "armor_tesla_armor": [{"texture": SubResource("AtlasTexture_armor_tier_3_heavy_metal_tesla_armor_S"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_3_heavy_metal_tesla_armor_SW"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_3_heavy_metal_tesla_armor_W"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_3_heavy_metal_tesla_armor_NW"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_3_heavy_metal_tesla_armor_N"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_3_heavy_metal_tesla_armor_NE"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_3_heavy_metal_tesla_armor_E"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_3_heavy_metal_tesla_armor_SE"), "duration": 1.0}]
- }
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_syhxl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ws4wm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y274k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sc8xa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ccbhl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6yvdu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kuab1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ydhdt")
+}],
+"loop": 1,
+"name": &"armor_power_armor",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ijj4h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xxyjc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_la6x5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4usao")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3gnuw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fbeed")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0qpdn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4dc0c")
+}],
+"loop": 1,
+"name": &"armor_tesla_armor",
+"speed": 5.0
+}]

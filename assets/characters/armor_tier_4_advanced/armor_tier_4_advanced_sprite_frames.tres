@@ -1,73 +1,128 @@
-[gd_resource type="SpriteFrames" load_steps=18 format=3]
+[gd_resource type="SpriteFrames" format=3]
 
-[sub_resource type="Texture2D" id="Texture2D_main"]
-resource_path = "res://assets/characters\armor_tier_4_advanced\armor_tier_4_advanced_atlas.png"
+[ext_resource type="Texture2D" path="res://assets/characters/armor_tier_4_advanced/armor_tier_4_advanced_atlas.png" id="1_nshds"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_4_advanced_enclave_power_armor_S"]
-atlas = SubResource("Texture2D_main")
-region = Rect2(0, 0, 128, 256)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_4_advanced_enclave_power_armor_SW"]
-atlas = SubResource("Texture2D_main")
-region = Rect2(128, 0, 128, 256)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_4_advanced_enclave_power_armor_W"]
-atlas = SubResource("Texture2D_main")
-region = Rect2(256, 0, 128, 256)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_4_advanced_enclave_power_armor_NW"]
-atlas = SubResource("Texture2D_main")
-region = Rect2(384, 0, 128, 256)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_4_advanced_enclave_power_armor_N"]
-atlas = SubResource("Texture2D_main")
-region = Rect2(512, 0, 128, 256)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_4_advanced_enclave_power_armor_NE"]
-atlas = SubResource("Texture2D_main")
-region = Rect2(640, 0, 128, 256)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_4_advanced_enclave_power_armor_E"]
-atlas = SubResource("Texture2D_main")
-region = Rect2(768, 0, 128, 256)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_4_advanced_enclave_power_armor_SE"]
-atlas = SubResource("Texture2D_main")
-region = Rect2(896, 0, 128, 256)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_4_advanced_advanced_power_armor_S"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_b5vxk"]
+atlas = ExtResource("1_nshds")
 region = Rect2(0, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_4_advanced_advanced_power_armor_SW"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_2oada"]
+atlas = ExtResource("1_nshds")
 region = Rect2(128, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_4_advanced_advanced_power_armor_W"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_0vmuo"]
+atlas = ExtResource("1_nshds")
 region = Rect2(256, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_4_advanced_advanced_power_armor_NW"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_6ys23"]
+atlas = ExtResource("1_nshds")
 region = Rect2(384, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_4_advanced_advanced_power_armor_N"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_ymupe"]
+atlas = ExtResource("1_nshds")
 region = Rect2(512, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_4_advanced_advanced_power_armor_NE"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_v1fpw"]
+atlas = ExtResource("1_nshds")
 region = Rect2(640, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_4_advanced_advanced_power_armor_E"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_88xot"]
+atlas = ExtResource("1_nshds")
 region = Rect2(768, 256, 128, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_armor_tier_4_advanced_advanced_power_armor_SE"]
-atlas = SubResource("Texture2D_main")
+[sub_resource type="AtlasTexture" id="AtlasTexture_a1uhl"]
+atlas = ExtResource("1_nshds")
 region = Rect2(896, 256, 128, 256)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_q31dr"]
+atlas = ExtResource("1_nshds")
+region = Rect2(0, 0, 128, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s3gqv"]
+atlas = ExtResource("1_nshds")
+region = Rect2(128, 0, 128, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1hd2j"]
+atlas = ExtResource("1_nshds")
+region = Rect2(256, 0, 128, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idoy7"]
+atlas = ExtResource("1_nshds")
+region = Rect2(384, 0, 128, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4bpuo"]
+atlas = ExtResource("1_nshds")
+region = Rect2(512, 0, 128, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vlaap"]
+atlas = ExtResource("1_nshds")
+region = Rect2(640, 0, 128, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k0hoj"]
+atlas = ExtResource("1_nshds")
+region = Rect2(768, 0, 128, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7ay0w"]
+atlas = ExtResource("1_nshds")
+region = Rect2(896, 0, 128, 256)
+
 [resource]
- animations = {
-  "armor_enclave_power_armor": [{"texture": SubResource("AtlasTexture_armor_tier_4_advanced_enclave_power_armor_S"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_4_advanced_enclave_power_armor_SW"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_4_advanced_enclave_power_armor_W"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_4_advanced_enclave_power_armor_NW"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_4_advanced_enclave_power_armor_N"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_4_advanced_enclave_power_armor_NE"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_4_advanced_enclave_power_armor_E"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_4_advanced_enclave_power_armor_SE"), "duration": 1.0}], "armor_advanced_power_armor": [{"texture": SubResource("AtlasTexture_armor_tier_4_advanced_advanced_power_armor_S"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_4_advanced_advanced_power_armor_SW"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_4_advanced_advanced_power_armor_W"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_4_advanced_advanced_power_armor_NW"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_4_advanced_advanced_power_armor_N"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_4_advanced_advanced_power_armor_NE"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_4_advanced_advanced_power_armor_E"), "duration": 1.0}, {"texture": SubResource("AtlasTexture_armor_tier_4_advanced_advanced_power_armor_SE"), "duration": 1.0}]
- }
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b5vxk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2oada")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0vmuo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6ys23")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ymupe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v1fpw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_88xot")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a1uhl")
+}],
+"loop": 1,
+"name": &"armor_advanced_power_armor",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q31dr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s3gqv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1hd2j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idoy7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4bpuo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vlaap")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k0hoj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7ay0w")
+}],
+"loop": 1,
+"name": &"armor_enclave_power_armor",
+"speed": 5.0
+}]
