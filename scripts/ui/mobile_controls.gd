@@ -3,7 +3,7 @@ extends CanvasLayer
 
 const GameSettings = preload("res://scripts/core/game_settings.gd")
 
-## Mobile touch control overlay for the Fallout 2 Reborn mobile HUD.
+## Mobile touch control overlay for the RADZONE HUD.
 ##
 ## Additive layer only: it never changes gameplay rules, it just translates touch
 ## gestures into signals that the Player / Camera consume.

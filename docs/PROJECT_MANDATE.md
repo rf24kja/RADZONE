@@ -1,4 +1,4 @@
-# PROJECT MANDATE — Fallout 2 Reborn Mobile
+# PROJECT MANDATE — RADZONE
 
 ## Non-Negotiable Product Requirements
 

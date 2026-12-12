@@ -7,8 +7,8 @@ This project is a **personal learning/experimentation project** reverse-engineer
 ## Development Identity
 
 - **Package ID**: `asia.go24.wastelandprototype` (temporary, internal use only)
-- **App Label**: "Wasteland RPG Prototype" (neutral working title)
-- **Project Name**: "Wasteland_RPG_Prototype"
+- **App Label**: "RADZONE" (neutral working title)
+- **Project Name**: "RADZONE"
 
 ## Original Game References
 
@@ -32,8 +32,8 @@ Before any public distribution:
 | Item | Status | Notes |
 |------|--------|-------|
 | Package ID | Temporary | `asia.go24.wastelandprototype` - internal only |
-| App Label | Neutral | "Wasteland RPG Prototype" - no Fallout branding |
-| Game Title | Neutral | "Wasteland RPG Prototype" in project.godot |
+| App Label | Neutral | "RADZONE" - no Fallout branding |
+| Game Title | Neutral | "RADZONE" in project.godot |
 | Mechanics | Reimplemented | Core systems (SPECIAL, combat, dialogue) reimplemented from reverse-engineered formulas |
 | Assets | Placeholder | 1x1 PNG icons, no original Fallout art |
 | Text Content | Original | Dialogue, item names, descriptions are original |

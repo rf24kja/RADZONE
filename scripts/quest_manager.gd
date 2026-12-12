@@ -1,7 +1,7 @@
 extends Node
 class_name QuestManager
 
-## Quest System for Fallout 2 Reborn Mobile
+## Quest System for RADZONE
 ## Supports branching quests with 3+ paths, objectives, rewards, and state persistence.
 
 signal quest_started(quest_id: String)

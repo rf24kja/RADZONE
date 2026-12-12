@@ -1,9 +1,9 @@
-# Development History — Fallout 2 Reborn Mobile
+# Development History — RADZONE
 
 ## Project Milestones
 
 ### 2026-10-21: Project Reorientation & IP Compliance
-- **Decision**: Pivot from "original IP inspired by Fallout 2" to "Fallout 2 Reborn Mobile" — faithful mobile adaptation of original Fallout 2
+- **Decision**: Pivot from "original IP inspired by Fallout 2" to "RADZONE" — faithful mobile adaptation of original Fallout 2
 - **SPECIAL Rename**: All 7 SPECIAL attributes renamed to avoid IP issues (Strength→Might, Perception→Awareness, Endurance→Vigor, Charisma→Presence, Intelligence→Intellect, Agility→Dexterity, Luck→Fortune)
 - **Files Updated**: 11 files across character_system, combat_system, game_manager, inventory, item_definition, dialogue_manager, combat_hud, tests
 - **Verification**: All 27 Godot headless tests PASS

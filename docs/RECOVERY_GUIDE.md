@@ -1,4 +1,4 @@
-# RECOVERY GUIDE — Fallout 2 Reborn Mobile
+# RECOVERY GUIDE — RADZONE
 
 ## Purpose
 Complete instructions to recover this project from GitHub if the local workspace, OpenCode installation, or development machine becomes unavailable.

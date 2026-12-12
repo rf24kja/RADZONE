@@ -1,7 +1,7 @@
 # Release 1.0 Integration — Verification Report (2026-11-24)
 
 ## Goal (FINAL MISSION)
-Bring Fallout 2 Reborn Mobile to a playable Android RPG preserving original Fallout 2
+Bring RADZONE to a playable Android RPG preserving original Fallout 2
 mechanics (SPECIAL, skills, perks, AP, DT/DR, criticals, aimed attacks, weapons,
 inventory/trade, quests, save/load). No rewrite, Godot 4.7.2 retained, RADZONE graphics only.
 

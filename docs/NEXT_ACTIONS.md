@@ -1,4 +1,4 @@
-# NEXT ACTIONS — Fallout 2 Reborn Mobile
+# NEXT ACTIONS — RADZONE
 
 **Priority Order**: P0 (Critical) → P1 (High) → P2 (Medium) → P3 (Low)
 

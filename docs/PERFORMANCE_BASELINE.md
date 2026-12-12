@@ -21,8 +21,8 @@
 
 | Build Type | File | Size | Architectures | Target SDK |
 |------------|------|------|---------------|------------|
-| Debug | `Wasteland_RPG_Prototype_Debug.apk` | ~28 MB | arm64-v8a | 36 |
-| Release | `Wasteland_RPG_Prototype_Release.apk` | ~28 MB | arm64-v8a | 36 |
+| Debug | `RADZONE_Debug.apk` | ~28 MB | arm64-v8a | 36 |
+| Release | `RADZONE_Release.apk` | ~28 MB | arm64-v8a | 36 |
 
 ## Automated Test Performance (Headless)
 

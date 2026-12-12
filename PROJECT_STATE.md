@@ -1,4 +1,4 @@
-# Fallout 2 Reborn Mobile — Project State (Mobile Project)
+# RADZONE — Project State (Mobile Project)
 
 ## Project Objective (CORRECTED 2026-11-09)
 
@@ -25,7 +25,7 @@ See root `C:\Code\REA_FALLOUT\PROJECT_STATE.md` for complete project state inclu
 | Debug APK | OK | `builds/fallout2_reborn_debug.apk` (37.1MB, rebuilt 2026-10-23) |
 | Release APK | OK (manual) | `Fallout2_Reborn_Mobile_Release_signed.apk` (124MB) verified with apksigner |
 | Package ID | OK | `com.example.wastelandrpgprototype` (Godot export preset: `asia.go24.wastelandprototype`) |
-| App Label | OK | "Wasteland RPG Prototype" |
+| App Label | OK | "RADZONE" |
 | Keystore (Debug) | OK | `keystore/debug.keystore` |
 | Keystore (Release) | OK | `keystore/release_jks.keystore` (JKS, alias=release) |
 
@@ -565,7 +565,7 @@ relative to the anchor and pushed the label outside the button. Now uses
 
 ## m01695a — Android package name fix (2026-12-12)
 
-- `export_presets.cfg`: Godot-3 ключ `android/package` заменён на Godot-4 `package/unique_name="asia.go24.wastelandprototype"` + `package/name="Wasteland RPG Prototype"` во всех 3 пресетах; APK теперь действительно `asia.go24.wastelandprototype` (раньше Godot 4 игнорировал ключ и собирал `com.example.wastelandrpgprototype`).
+- `export_presets.cfg`: Godot-3 ключ `android/package` заменён на Godot-4 `package/unique_name="asia.go24.wastelandprototype"` + `package/name="RADZONE"` во всех 3 пресетах; APK теперь действительно `asia.go24.wastelandprototype` (раньше Godot 4 игнорировал ключ и собирал `com.example.wastelandrpgprototype`).
 - APK: `builds/android/Fallout2_Reborn_Mobile_Release_AndroidPackageFix.apk`, 185 819 607 B, SHA256 `113C01F285C8B6E1EBC3FD5CBDB4F0A86FB1A95242B9CAB18B1AFADBD6B84EED`, apksigner v2+v3, cert SHA-256 `ddf58ce43722e01fce71483867761b4d7975870831a4de9f7052159b914aaabf`, package `asia.go24.wastelandprototype` 1.0.0/1, minSdk 24/targetSdk 36, ABI arm64-v8a/armeabi-v7a/x86/x86_64; внутри 7 записей `assets/licensed_data/generated/*.json` (только личное использование, не распространять).
 - Android QA: новый package установлен на `emulator-5554`, запуск без SCRIPT ERROR; кадр по-прежнему не представляется (`Couldn't present to Vulkan queue (VkResult error 5)` на Vulkan/llvmpipe и SwiftShader) → интерактивный/визуальный QA НЕ подтверждён. Установленный на устройстве APK выкачан и проверен: 7 записей licensed_data.
 - Урок: после `git restore -- .godot/` экспорт теряет packaged-данные из-за устаревшего кэша — перед пересборкой нужен `godot --headless --path . --import`.
@@ -580,3 +580,11 @@ relative to the anchor and pushed the label outside the button. Now uses
 - Новый тест `scripts/tests/test_audio_manager.gd`: 16/16 PASS.
 - Регрессия: playthrough 19/19, creation 17, trade 19, UI layout 1242 проверки, save/load 21, campaign PASS, special fidelity 81/81.
 - Финальный APK m01695b: `builds/android/Fallout2_Reborn_Mobile_Release_m01695b.apk`, 186 066 559 B, SHA256 `438CF68A1E4DE4FB1C5597D72BA4199F0C2D4D74925931F257F34895EC373CB1`, package `asia.go24.wastelandprototype` 1.0.0/1, v2+v3, 7 записей licensed_data, 8 аудио-записей; НЕ распространять (лицензионные данные).
+
+
+## m01696 — ребрендинг RADZONE (2026-12-12)
+
+- Игра переименована в RADZONE: `project.godot` `config/name="RADZONE"`, `application/identifier="asia.go24.radzone"`, Android-пресеты `package/unique_name="asia.go24.radzone"`, `package/name="RADZONE"`.
+- GitHub-репозиторий переименован в `rf24kja/RADZONE`.
+- Лицензионные данные Fallout 2 исключены из Android-сборки: `exclude_filter` содержит `licensed_data/**`; APK RADZONE не содержит чужих данных. Игра читает их только из `user://fallout2_data/` (импорт пользователем из своей копии игры).
+- Оригинальные звуки/данные Fallout 2 не входят в распространяемую сборку; ACM-декодер — инструмент для локального использования владельцем копии.

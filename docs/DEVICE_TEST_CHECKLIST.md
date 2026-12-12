@@ -27,7 +27,7 @@ To perform physical device testing, need:
 adb devices -l
 
 # Install debug APK
-adb install -r builds/android/Wasteland_RPG_Prototype_Debug.apk
+adb install -r builds/android/RADZONE_Debug.apk
 
 # Launch app
 adb shell monkey -p asia.go24.wastelandprototype -c android.intent.category.LAUNCHER 1

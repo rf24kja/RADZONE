@@ -12,11 +12,11 @@ project_name="Wasteland_RPG_Prototype"
 
 [application]
 
-config/name="Wasteland RPG Prototype"
+config/name="RADZONE"
 run/main_scene="res://scenes/ui/main_menu.tscn"
 config/features=PackedStringArray("4.7")
 config/icon="res://icon.png"
-application/identifier="asia.go24.wastelandprototype"
+application/identifier="asia.go24.radzone"
 
 [autoload]
 

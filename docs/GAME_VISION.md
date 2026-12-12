@@ -1,4 +1,4 @@
-# Game Vision — Wasteland RPG Prototype [SUPERSEDED]
+# Game Vision — RADZONE [SUPERSEDED]
 
 ## ⚠️ SUPERSEDED DOCUMENT
 
@@ -9,7 +9,7 @@ This file is preserved for historical reference only and MUST NOT be used as the
 
 ---
 
-# Game Vision — Wasteland RPG Prototype
+# Game Vision — RADZONE
 
 ## Product Statement
 

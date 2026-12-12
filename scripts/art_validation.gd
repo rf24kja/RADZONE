@@ -268,7 +268,7 @@ func _render_art_approval_sheet(prod_sf: SpriteFrames, scrap_sf: SpriteFrames) -
 	image.fill(Color(0.08, 0.08, 0.1, 1.0))
 	
 	# Title
-	_draw_text(image, "FALLOUT 2 REBORN MOBILE - ART APPROVAL SHEET", Vector2(40, 40), Color(1, 1, 1, 1), 28)
+	_draw_text(image, "RADZONE - ART APPROVAL SHEET", Vector2(40, 40), Color(1, 1, 1, 1), 28)
 	_draw_text(image, "Production Pistol Candidate - A3 Validation Gate", Vector2(40, 75), Color(0.8, 0.8, 0.8, 1), 18)
 	_draw_text(image, "Status: ART_CANDIDATE - PENDING USER APPROVAL (A4 Gate)", Vector2(40, 105), Color(1, 0.6, 0, 1), 16)
 	

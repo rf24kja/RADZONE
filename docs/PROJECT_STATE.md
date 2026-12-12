@@ -1,4 +1,4 @@
-# PROJECT STATE — Fallout 2 Reborn Mobile
+# PROJECT STATE — RADZONE
 
 **Last Updated**: 2026-11-10
 **Git Commit**: `42dc81a` (fix(special): align SPECIAL derived stats with Fallout 2 reference)

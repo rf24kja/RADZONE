@@ -1,6 +1,6 @@
 extends Control
 
-## Main menu scene for Fallout 2 Reborn Mobile demo.
+## Main menu scene for RADZONE.
 ## Handles Start Game, Continue Game (if save exists), Options, Quit.
 
 signal game_started

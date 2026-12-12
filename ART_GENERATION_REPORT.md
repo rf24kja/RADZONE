@@ -1,4 +1,4 @@
-# Image Generation Capability Assessment — Fallout 2 Reborn Mobile
+# Image Generation Capability Assessment — RADZONE
 
 **Date:** 2026-10-23
 **Status:** NO WORKING PROVIDER — CREDENTIALS REQUIRED

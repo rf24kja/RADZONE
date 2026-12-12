@@ -1,4 +1,4 @@
-# AGENTS.md — Fallout 2 Reborn Mobile
+# AGENTS.md — RADZONE
 
 ## Mandatory graphics-provider directive (owner, 2026-11-10)
 
