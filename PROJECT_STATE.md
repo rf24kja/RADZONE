@@ -561,3 +561,12 @@ relative to the anchor and pushed the label outside the button. Now uses
 - **APK**: `builds/android/Fallout2_Reborn_Mobile_Release_m01695.apk`, 185 823 860 B, SHA256 `2A48F45B9ED1079FDE78D61870C94EF04AC70EEDB5578D7E8218F861AAE0FC81`, apksigner v2+v3, cert SHA-256 `ddf58ce43722e01fce71483867761b4d7975870831a4de9f7052159b914aaabf`, package `com.example.wastelandrpgprototype` 1.0.0/1, ABI arm64-v8a/armeabi-v7a/x86/x86_64; внутри zip 7 записей `assets/licensed_data/generated/*.json`.
 - **Android QA**: APK установлен (`adb install -r` Success) и запускается на `emulator-5554`; logcat: Godot 4.7.2, ItemDatabase 88 items, CombatSystem 19 kill types, DialogueManager connected, без SCRIPT ERROR. Интерактивная/визуальная проверка НЕ подтверждена: на llvmpipe повторяется `ERROR: Couldn't present to Vulkan queue (VkResult error 5)`, приложение замирает (подряд идущие скриншоты идентичны, capture чёрный).
 - **Регрессия**: 18 Godot-скриптов `OVERALL_SCRIPT_FAILURES=0`; Python item DB/combat damage ALL TESTS PASSED; pytest 9 passed.
+
+
+## m01695a — Android package name fix (2026-12-12)
+
+- `export_presets.cfg`: Godot-3 ключ `android/package` заменён на Godot-4 `package/unique_name="asia.go24.wastelandprototype"` + `package/name="Wasteland RPG Prototype"` во всех 3 пресетах; APK теперь действительно `asia.go24.wastelandprototype` (раньше Godot 4 игнорировал ключ и собирал `com.example.wastelandrpgprototype`).
+- APK: `builds/android/Fallout2_Reborn_Mobile_Release_AndroidPackageFix.apk`, 185 819 607 B, SHA256 `113C01F285C8B6E1EBC3FD5CBDB4F0A86FB1A95242B9CAB18B1AFADBD6B84EED`, apksigner v2+v3, cert SHA-256 `ddf58ce43722e01fce71483867761b4d7975870831a4de9f7052159b914aaabf`, package `asia.go24.wastelandprototype` 1.0.0/1, minSdk 24/targetSdk 36, ABI arm64-v8a/armeabi-v7a/x86/x86_64; внутри 7 записей `assets/licensed_data/generated/*.json` (только личное использование, не распространять).
+- Android QA: новый package установлен на `emulator-5554`, запуск без SCRIPT ERROR; кадр по-прежнему не представляется (`Couldn't present to Vulkan queue (VkResult error 5)` на Vulkan/llvmpipe и SwiftShader) → интерактивный/визуальный QA НЕ подтверждён. Установленный на устройстве APK выкачан и проверен: 7 записей licensed_data.
+- Урок: после `git restore -- .godot/` экспорт теряет packaged-данные из-за устаревшего кэша — перед пересборкой нужен `godot --headless --path . --import`.
+- Регрессия после правки: playthrough 19/19, creation 17, trade 19, UI layout 1242 проверки, save/load 21, campaign PASS, special fidelity 81/81.

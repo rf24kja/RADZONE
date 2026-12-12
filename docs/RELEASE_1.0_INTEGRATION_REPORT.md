@@ -140,3 +140,5 @@ Android QA: install/launch/logcat подтверждены; визуальная
 - APK m01695: `builds/android/Fallout2_Reborn_Mobile_Release_m01695.apk`, 185 823 860 B, SHA256 `2A48F45B9ED1079FDE78D61870C94EF04AC70EEDB5578D7E8218F861AAE0FC81`, v2+v3.
 - В APK локально упакованы лицензионные данные Fallout 2 (`assets/licensed_data/generated/*.json`) — APK только для личного использования, не распространять.
 - Android: install/launch/logcat подтверждены; интерактивный/визуальный QA не достигнут (Vulkan present error 5 на эмуляторе).
+
+- Package name fix: APK теперь `asia.go24.wastelandprototype` (Godot 4 ключи `package/unique_name`/`package/name`); `Fallout2_Reborn_Mobile_Release_AndroidPackageFix.apk`, 185 819 607 B, SHA256 `113C01F285C8B6E1EBC3FD5CBDB4F0A86FB1A95242B9CAB18B1AFADBD6B84EED`, v2+v3.

@@ -241,3 +241,11 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | M5-3 | APK m01695 собран и подписан | DONE (SHA256 в PROJECT_STATE.md) |
 | M5-4 | Visual/interactive QA на Android | PENDING — эмулятор на llvmpipe замирает; нужен реальный девайс |
 | M5-5 | Аудио, радиация (нет ассетов/данных предметов) | BLOCKED — нет исходных данных |
+
+
+## m01695a (2026-12-12)
+
+| ID | Задача | Статус |
+|---|---|---|
+| M5a-1 | Android package name = `asia.go24.wastelandprototype` | DONE (Godot 4 ключи `package/unique_name`/`package/name`) |
+| M5a-2 | Visual/interactive QA на Android | PENDING — эмулятор не представляет Vulkan-кадр (error 5) на этом хосте |

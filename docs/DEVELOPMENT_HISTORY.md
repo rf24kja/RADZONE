@@ -289,3 +289,6 @@ preview scene `scenes/art_preview/inventory_radzone_review.tscn`.
 - 2026-12-12: `TRAIT_ORDER` расширен с 10 до 16 Traits (`scripts/ui/character_creation_ui.gd`).
 - 2026-12-12: Локальные лицензионные JSON упакованы в APK через gitignored `licensed_data/generated/` + `include_filter`; загрузчик получил `PACKAGED_GENERATED_PATH`. Данные не коммитятся.
 - 2026-12-12: Собран `Fallout2_Reborn_Mobile_Release_m01695.apk` (185 823 860 B, SHA256 `2A48F45B...C81`), установлен и запущен на эмуляторе; визуальный QA по-прежнему не подтверждён.
+
+- 2026-12-12: Исправлен package name Android: Godot-3 ключ `android/package` заменён на `package/unique_name`/`package/name`; APK теперь `asia.go24.wastelandprototype`.
+- 2026-12-12: Пересобран `Fallout2_Reborn_Mobile_Release_AndroidPackageFix.apk` (185 819 607 B, SHA256 `113C01F2…4EED`), установлен на эмулятор; visual QA недостижим (Vulkan present error 5).
