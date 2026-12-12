@@ -279,3 +279,5 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | I7-3 | NPC/companion визуалы, adult/elder/child rigs | PENDING |
 | I7-4 | Android-скриншоты | BLOCKED (Vulkan present error 5 на эмуляторе) |
 | I2-1 | Issue #2: PNG-мастера v2 | BLOCKED: нужен архив `RADZONE_Visual_Development_v2_2026-11-09.zip` (SHA-256 3e3e7f15…) |
+
+- 2026-12-12: I7-3 обновлён: seed-вариация NPC (tint/scale) DONE с тестом 37/37; distinct rigs (elder/child) PENDING — нужен новый арт.

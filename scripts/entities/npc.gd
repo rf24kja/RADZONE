@@ -11,6 +11,21 @@ signal dialogue_requested(dialogue_id: String)
 @export var sprite_color: Color = Color(0.8, 0.4, 0.2, 1)
 # Character visual type (survivor, npc_friendly, hostile)
 @export var character_visual: String = "npc_friendly"
+## Seed-controlled appearance variety (issue #7). -1 derives the seed from the world position.
+@export var appearance_seed: int = -1
+
+## Subtle tint palette so NPCs read as different people with the same rig family.
+const APPEARANCE_TINTS: Array[Color] = [
+	Color(1.0, 1.0, 1.0),
+	Color(0.92, 0.88, 0.84),
+	Color(0.84, 0.90, 0.86),
+	Color(0.95, 0.86, 0.80),
+	Color(0.82, 0.86, 0.94),
+]
+
+var _appearance_tint: Color = Color(1, 1, 1)
+var _appearance_scale: float = 1.0
+var _appearance_seed_used: int = 0
 
 # --- Merchant / barter ---
 @export var is_merchant: bool = false
@@ -41,6 +56,7 @@ func _ready() -> void:
 	
 	# Set up character visuals
 	_setup_character_visual()
+	_apply_appearance()
 	
 	if interaction_component:
 		print("NPC: found interaction_component = ", interaction_component, " instance_id = ", interaction_component.get_instance_id())
@@ -136,6 +152,31 @@ func show_interaction_hint(show: bool) -> void:
 func get_dialogue_id() -> String:
 	## Override to provide dynamic dialogue based on quest state
 	return dialogue_id
+
+func get_appearance_seed() -> int:
+	return _appearance_seed_used
+
+func get_appearance_tint() -> Color:
+	return _appearance_tint
+
+func get_appearance_scale() -> float:
+	return _appearance_scale
+
+func _resolve_appearance_seed() -> int:
+	if appearance_seed >= 0:
+		return appearance_seed
+	return (int(position.x) * 73856093) ^ (int(position.y) * 19349663)
+
+func _apply_appearance() -> void:
+	## Deterministic per seed: same seed always gives the same look.
+	_appearance_seed_used = _resolve_appearance_seed()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = _appearance_seed_used
+	_appearance_tint = APPEARANCE_TINTS[rng.randi_range(0, APPEARANCE_TINTS.size() - 1)]
+	_appearance_scale = rng.randf_range(0.94, 1.06)
+	if animated_sprite:
+		animated_sprite.modulate = _appearance_tint
+		animated_sprite.scale = Vector2(_appearance_scale, _appearance_scale)
 
 func _setup_character_visual() -> void:
 	# Load the SpriteFrames resource for the character type

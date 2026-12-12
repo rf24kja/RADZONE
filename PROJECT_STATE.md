@@ -608,3 +608,10 @@ relative to the anchor and pushed the label outside the button. Now uses
 - Новый тест `tests/test_character_visual.gd`: 121/121 PASS (25 оружий × 8 направлений, unarmed, armor mapping, кадры направлений, helmet, якоря, z-order).
 - Полная регрессия: 17 Godot-скриптов EXIT=0, playthrough 19/19, UI layout 1242, save/load 21, campaign PASS, special fidelity 81/81; Python: ALL TESTS PASSED ×2, pytest 9 passed.
 - Не завершено по acceptance criteria issue #7: NPC/companion визуалы, distinct adult/elder/child rigs, реальные Android-скриншоты (эмулятор не даёт кадр: Vulkan present error 5).
+
+
+## Issue #7 — разнообразие NPC (2026-12-12)
+
+- `scripts/entities/npc.gd`: `appearance_seed` (-1 = от позиции в мире), палитра `APPEARANCE_TINTS` (5 оттенков), масштаб 0.94-1.06, геттеры `get_appearance_seed/tint/scale`; детерминированно: один seed → один облик.
+- Новый тест `tests/test_npc_visual_variety.gd`: 37/37 PASS (10 NPC → ≥3 оттенка и ≥8 сигнатур, детерминизм по seed и по позиции).
+- Осталось по issue #7: отдельные rig-семейства (elder/child) требуют нового арта; Android-скриншоты заблокированы (Vulkan present error 5).
