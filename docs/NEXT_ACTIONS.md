@@ -281,3 +281,12 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | I2-1 | Issue #2: PNG-мастера v2 | BLOCKED: нужен архив `RADZONE_Visual_Development_v2_2026-11-09.zip` (SHA-256 3e3e7f15…) |
 
 - 2026-12-12: I7-3 обновлён: seed-вариация NPC (tint/scale) DONE с тестом 37/37; distinct rigs (elder/child) PENDING — нужен новый арт.
+
+
+## m01695e (2026-12-12)
+
+| ID | Задача | Статус |
+|---|---|---|
+| M5e-1 | RadiationSystem по ванильным правилам | DONE (44 проверки) |
+| M5e-2 | RadAway/rad-источники в данных | PENDING — в данных нет предметов с reduce_rad и rad-источников |
+| M5e-3 | Смерть персонажа от радиации | PENDING — нужно решение по death flow в GameManager |

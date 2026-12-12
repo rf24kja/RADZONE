@@ -622,3 +622,13 @@ relative to the anchor and pushed the label outside the button. Now uses
 - Временный offscreen-захват CharacterVisual (640×480, 48 PNG) для 3 оружий × 8 направлений (bare/armed).
 - Измерения: bbox персонажа ≈ (292,270)-(348,332); bbox оружия всегда пересекается с bbox персонажа; центры пистолета и ножа в пределах ~20 px от центра тела; для E/W оружие зеркалится согласованно; винтовка выходит за тело (ожидаемо для длинного ствола).
 - `WEAPON_HAND_OFFSETS` остаются первым приближением: ручная (Android) визуальная проверка невозможна (Vulkan present error 5), точная сверка с кистью требует арта кисти.
+
+
+## m01695e — радиационная система (2026-12-12)
+
+- Новый `scripts/systems/radiation_system.gd` (`RadiationSystem`): пороги уровней (99/199/399/599/999), таблица штрафов на 8 эффектов (STR/PER/EN/CH/INT/AG/HP/Healing), END-модификаторы {2,0,−2,−4,−6,−8}, бросок `statRoll` 1..10, повышение уровня при провале — по `fallout2-ce src/critter.cc:507-522,566-612` и `stat.cc:708-722`.
+- `scripts/systems/character_system.gd`: `add_radiation()`, `heal_radiation()` (clamp ≥ 0), `get_radiation_level()`, `get_radiation_penalties()`, `is_radiation_fatal()`; штрафы применяются к эффективным SPECIAL только для расчёта навыков и производных (базовый SPECIAL не меняется), HP и healing берутся из необлучённых статов с явным штрафом (без двойного учёта).
+- `scripts/ui/inventory_ui.gd`: stub `reduce_rad` подключён к `CharacterSystem.heal_radiation(amount)`.
+- Новый тест `tests/test_radiation.gd`: 44 проверки, `RESULT: ALL PASS`.
+- Регрессия: 11 Godot-скриптов ALL PASS (playthrough 19/19, creation 17, trade 19, UI layout 1242, save/load 21, campaign PASS, audio 16, special fidelity 81, character_visual 121, npc variety 37, radiation 44); Python: ALL TESTS PASSED.
+- Известное поведение: carry weight считается от базового Strength (правило Small Frame) и радиацией не меняется.

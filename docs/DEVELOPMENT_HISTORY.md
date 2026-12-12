@@ -302,3 +302,5 @@ preview scene `scenes/art_preview/inventory_radzone_review.tscn`.
 - 2026-12-12: NPC appearance variety (issue #7): appearance_seed, tint-палитра, масштаб; тест `tests/test_npc_visual_variety.gd` 37/37.
 
 - 2026-12-12: Пиксельная проверка якорей оружия: bbox оружия пересекается с телом для всех 8 направлений; offsets подтверждены как правдоподобные, но не утверждены визуально (Android QA заблокирован).
+
+- 2026-12-12: Реализована радиационная система (`RadiationSystem`: уровни, штрафы, END-бросок) и интеграция с CharacterSystem (`add_radiation`/`heal_radiation`/`is_radiation_fatal`); stub `reduce_rad` в инвентаре подключён; тест `test_radiation` 44/44.

@@ -247,8 +247,10 @@ func _apply_use_effect(effect: String) -> void:
 			var amount = parts[1].to_int()
 			gm.player_data.hp = min(gm.player_data.hp + amount, gm.player_data.max_hp)
 		"reduce_rad":
-			# Radiation system not implemented yet
-			pass
+			var amount = parts[1].to_int()
+			var cs = get_node_or_null("/root/CharacterSystem")
+			if cs and cs.has_method("heal_radiation"):
+				cs.heal_radiation(amount)
 
 func _on_drop_pressed() -> void:
 	if not _selected_item:

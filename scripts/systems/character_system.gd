@@ -3,6 +3,16 @@ extends Node
 
 const CharacterCreationRules = preload("res://scripts/systems/character_creation.gd")
 
+## Vanilla radiation effect stat -> project SPECIAL key (STR/PER/END/CHA/INT/AGI).
+const RADIATION_STAT_KEYS := {
+	"strength": "might",
+	"perception": "awareness",
+	"endurance": "vigor",
+	"charisma": "presence",
+	"intelligence": "intellect",
+	"agility": "dexterity",
+}
+
 ## Character progression system (Fallout 1/2 style).
 ## XP, levels, SPECIAL, skills, perks.
 
@@ -207,15 +217,61 @@ func _recalculate_all() -> void:
 	_recalculate_skills()
 	_update_available_perks()
 
+func get_radiation_level() -> int:
+	return RadiationSystem.get_level(int(character_data.get("radiation", 0)))
+
+func get_radiation_penalties() -> Dictionary:
+	return RadiationSystem.get_penalties(get_radiation_level())
+
+## Vanilla radiation penalties are bonus-stat modifiers (critter.cc:592-596):
+## they lower the stats used for derived stats and skills, never the base
+## SPECIAL stored in `special` / `effective_special`.
+func _apply_radiation_penalties(special: Dictionary) -> Dictionary:
+	if int(character_data.get("radiation", 0)) <= 0:
+		return special
+	var penalties := get_radiation_penalties()
+	var result := special.duplicate(true)
+	for vanilla_stat in RADIATION_STAT_KEYS:
+		var key: String = RADIATION_STAT_KEYS[vanilla_stat]
+		if result.has(key):
+			result[key] = int(result[key]) + int(penalties.get(vanilla_stat, 0))
+	return result
+
+func add_radiation(amount: int) -> void:
+	character_data["radiation"] = maxi(0, int(character_data.get("radiation", 0)) + amount)
+	_recalculate_all()
+
+func heal_radiation(amount: int) -> void:
+	add_radiation(-absi(amount))
+
+## critter.cc:598-612: a primary stat below 1 kills the critter.
+func is_radiation_fatal() -> bool:
+	var special: Dictionary = character_data.get("effective_special", character_data.get("special", {}))
+	var radiated := _apply_radiation_penalties(special)
+	for key in RADIATION_STAT_KEYS.values():
+		if int(radiated.get(key, 5)) < RadiationSystem.PRIMARY_STAT_MIN:
+			return true
+	return false
+
 func _recalculate_derived_stats() -> void:
 	# Single source of truth: the same vanilla formula used by character creation
 	# (stat.cc:554-578, trait.cc:180-279). Created characters carry trait-modified
 	# SPECIAL in `effective_special`; legacy/default characters use `special`.
 	var special: Dictionary = character_data.get("effective_special", character_data.get("special", {}))
+	special = _apply_radiation_penalties(special)
 	var base_special: Dictionary = character_data.get("special", special)
 	var traits: Array = character_data.get("traits", [])
 	var level := int(character_data.get("level", 1))
 	var derived: Dictionary = CharacterCreationRules.derive_stats(special, traits, level, base_special)
+	# critter.cc:592-596: HP and healing are bonus stats with their own radiation
+	# penalty. Vanilla never recomputes them from the lowered SPECIAL, so take
+	# them from the unradiated stats and apply the penalty directly.
+	var penalties := get_radiation_penalties()
+	if int(character_data.get("radiation", 0)) > 0:
+		var unradiated: Dictionary = character_data.get("effective_special", character_data.get("special", {}))
+		var base_derived: Dictionary = CharacterCreationRules.derive_stats(unradiated, traits, level, base_special)
+		derived["max_hp"] = maxi(1, int(base_derived.get("max_hp", 1)) + int(penalties.get("hit_points", 0)))
+		derived["healing_rate"] = maxi(0, int(base_derived.get("healing_rate", 0)) + int(penalties.get("healing_rate", 0)))
 	character_data["derived"] = derived.duplicate(true)
 	character_data.max_hp = int(derived.get("max_hp", character_data.max_hp))
 	character_data.max_ap = int(derived.get("max_action_points", character_data.max_ap))
@@ -226,6 +282,7 @@ func _recalculate_skills() -> void:
 	# Vanilla skillGetValue() (skill.cc:230-269) via the shared rules engine.
 	# Created characters use trait-modified SPECIAL; legacy characters use base.
 	var special: Dictionary = character_data.get("effective_special", character_data.get("special", {}))
+	special = _apply_radiation_penalties(special)
 	character_data.skills = CharacterCreationRules.calculate_skills(
 		special,
 		character_data.get("tag_skills", []),
