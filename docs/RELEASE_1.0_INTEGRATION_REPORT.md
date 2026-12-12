@@ -154,3 +154,5 @@ Android QA: install/launch/logcat подтверждены; визуальная
 - Радиация: правила Fallout 2 (`RadiationSystem`), штрафы SPECIAL/HP/healing, лечение RadAway-эффектом, флаг смертельного уровня; данные rad-источников и RadAway отсутствуют (заблокировано на лицензионных данных).
 
 - Смерть: `DeathScreen` и обработка смерти от HP/радиации в `GameManager`; тест `test_player_death.gd` 18/18.
+
+- Бой: игрок как combatant (`build_player_combatant`) и синхронизация урона с HP/death flow; тест `test_player_combat.gd` 11/11.

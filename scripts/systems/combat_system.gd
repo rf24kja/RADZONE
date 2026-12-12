@@ -677,6 +677,18 @@ func _end_turn() -> void:
 	if _is_active and _current_turn_index < _turn_order.size():
 		_start_turn(_turn_order[_current_turn_index])
 
+## The player's live HP lives in GameManager.player_data; combat participants
+## are copies, so damage dealt to the player team must be written back.
+func _sync_player_target_hp(target: Dictionary) -> void:
+	if str(target.get("team", "")) != "player":
+		return
+	var gm = get_node_or_null("/root/GameManager")
+	if gm == null or gm.get("player_data") == null:
+		return
+	gm.player_data["hp"] = maxi(int(target.get("hp", 0)), 0)
+	if gm.has_method("check_player_death"):
+		gm.check_player_death()
+
 func _on_combatant_death(dead_id: String, killer_id: String) -> void:
 	print("Combatant died: ", dead_id, " killed by: ", killer_id)
 	_check_combat_end()
@@ -1316,6 +1328,7 @@ func _perform_attack(attacker_id: String, target_id: String, aim_mode: String) -
 		var ammo_type = weapon.get("ammo_type", "")
 		actual_damage = _apply_damage(target, damage, weapon.get("damage_type", DamageType.NORMAL), ammo_type, weapon, attacker, bypass_armor)
 		target.hp = max(0, target.hp - actual_damage)
+		_sync_player_target_hp(target)
 		
 		if target.hp <= 0:
 			target.is_alive = false
@@ -1433,6 +1446,7 @@ func _perform_called_shot(attacker_id: String, target_id: String, body_part: int
 		var ammo_type = weapon.get("ammo_type", "")
 		actual_damage = _apply_damage(target, damage, weapon.get("damage_type", DamageType.NORMAL), ammo_type, weapon, attacker, bypass_armor)
 		target.hp = max(0, target.hp - actual_damage)
+		_sync_player_target_hp(target)
 		
 		# Apply body part effects (legacy - for non-critical or additional effects)
 		if not is_critical:

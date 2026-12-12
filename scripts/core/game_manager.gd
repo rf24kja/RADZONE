@@ -622,8 +622,44 @@ func _on_xp_gained(amount: int, total_xp: int) -> void:
 func start_combat(participants: Array) -> Dictionary:
 	var cs = _get_combat_system()
 	if cs:
-		return cs.start_combat(participants)
+		var roster: Array = participants.duplicate(true)
+		var has_player := false
+		for p in roster:
+			if typeof(p) == TYPE_DICTIONARY and str(p.get("team", "")) == "player":
+				has_player = true
+				break
+		if not has_player:
+			roster.push_front(build_player_combatant())
+		return cs.start_combat(roster)
 	return {}
+
+## Combatant entry for the player, backed by the live player_data. Combat keeps
+## copies, so damage dealt to this entry is written back by CombatSystem.
+func build_player_combatant() -> Dictionary:
+	var stats: Dictionary = player_data.get("effective_special", player_data.get("special", {}))
+	var combatant := {
+		"id": "player",
+		"name": str(player_data.get("name", "Player")),
+		"team": "player",
+		"hp": int(player_data.get("hp", 10)),
+		"max_hp": int(player_data.get("max_hp", 10)),
+		"ap": int(player_data.get("ap", 5)),
+		"max_ap": int(player_data.get("max_ap", 5)),
+		"stats": stats.duplicate(true),
+		"skills": (player_data.get("skills", {}) as Dictionary).duplicate(true),
+		"traits": (player_data.get("traits", []) as Array).duplicate(true)
+	}
+	var equipped := get_equipped_items()
+	var weapon = equipped.get("weapon")
+	if typeof(weapon) == TYPE_DICTIONARY and not (weapon as Dictionary).is_empty():
+		combatant["weapon"] = (weapon as Dictionary).duplicate(true)
+	var armor = equipped.get("armor")
+	if typeof(armor) == TYPE_DICTIONARY and not (armor as Dictionary).is_empty():
+		combatant["armor"] = {
+			"damage_resistance": (armor as Dictionary).get("damage_resistance", {}),
+			"damage_threshold": (armor as Dictionary).get("damage_threshold", {})
+		}
+	return combatant
 
 func get_character_sheet() -> Dictionary:
 	var cs = _get_character_system()

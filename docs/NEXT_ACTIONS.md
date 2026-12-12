@@ -299,3 +299,11 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | D-1 | Смерть при hp <= 0 и фатальной радиации | DONE |
 | D-2 | Death screen с загрузкой сохранения и выходом в меню | DONE |
 | D-3 | Источники урона игроку в мире (бой) | PENDING — игрок пока не регистрируется как combatant |
+
+
+## Player combatant (2026-12-12)
+
+| ID | Задача | Статус |
+|---|---|---|
+| D-3 | Источники урона игроку в мире (бой) | DONE (player combatant + HP write-back; D-3 из таблицы выше закрыт этой секцией) |
+| D-4 | Маппинг экипировки в боевые поля combatant | PARTIAL — оружие/броня передаются как есть из Inventory |

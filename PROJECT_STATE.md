@@ -641,3 +641,10 @@ relative to the anchor and pushed the label outside the button. Now uses
 - `CharacterSystem`: новый сигнал `radiation_changed(rads)` → `GameManager` проверяет смерть.
 - `tests/test_player_death.gd`: 18/18 PASS; регрессия 12 Godot-скриптов ALL PASS; Python green.
 - `.godot/` игнорируется git: после `git restore -- .godot/` обязателен `godot --headless --path . --import` (пересборка global class cache), иначе `class_name` вроде `RadiationSystem` не разрешается.
+
+
+## Player as combatant (2026-12-12)
+
+- `GameManager.start_combat()` теперь всегда включает игрока: если в списке нет combatant с team "player", добавляется `build_player_combatant()` (id "player", hp/ap из `player_data`, stats из `effective_special`, skills, traits, экипированное оружие/броня из Inventory).
+- `CombatSystem._sync_player_target_hp(target)`: урон по игроку в `_perform_attack`/`_perform_called_shot` пишется в `GameManager.player_data.hp` и вызывает `check_player_death()` (death flow).
+- `tests/test_player_combat.gd`: 11/11 PASS; регрессия 13 Godot-скриптов ALL PASS.
