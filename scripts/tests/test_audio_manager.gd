@@ -48,10 +48,10 @@ func _run() -> void:
 	root.add_child(button)
 	if not players.is_empty():
 		button.pressed.emit()
-		var click_stream: Resource = load(SOUND_FILES["ui_click"])
+		var click_stream: Resource = am.get_stream("ui_click")
 		var routed := false
 		for player in players:
-			if player.stream == click_stream:
+			if click_stream != null and player.stream == click_stream:
 				routed = true
 		_expect("ui click routed to player pool on button press", routed)
 	button.queue_free()
