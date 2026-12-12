@@ -640,4 +640,4 @@ relative to the anchor and pushed the label outside the button. Now uses
 - `DeathScreen` (`scripts/ui/death_screen.gd`, кодовая CanvasLayer, `PROCESS_MODE_ALWAYS`): «YOU HAVE DIED», кнопки Load Last Save / Main Menu; дерево ставится на паузу.
 - `CharacterSystem`: новый сигнал `radiation_changed(rads)` → `GameManager` проверяет смерть.
 - `tests/test_player_death.gd`: 18/18 PASS; регрессия 12 Godot-скриптов ALL PASS; Python green.
-- `.godot/global_script_class_cache.cfg` зафиксирован с `RadiationSystem` (иначе `git restore -- .godot/` ломает разрешение `class_name`).
+- `.godot/` игнорируется git: после `git restore -- .godot/` обязателен `godot --headless --path . --import` (пересборка global class cache), иначе `class_name` вроде `RadiationSystem` не разрешается.
