@@ -579,3 +579,4 @@ relative to the anchor and pushed the label outside the button. Now uses
 - Сгенерированы отсутствовавшие иконки, на которые уже ссылались пресеты: `icon.png` (512×512), `icon_foreground.png` (432×432), `icon_background.png` (432×432) — процедурный радиационный трилистник.
 - Новый тест `scripts/tests/test_audio_manager.gd`: 16/16 PASS.
 - Регрессия: playthrough 19/19, creation 17, trade 19, UI layout 1242 проверки, save/load 21, campaign PASS, special fidelity 81/81.
+- Финальный APK m01695b: `builds/android/Fallout2_Reborn_Mobile_Release_m01695b.apk`, 186 066 559 B, SHA256 `438CF68A1E4DE4FB1C5597D72BA4199F0C2D4D74925931F257F34895EC373CB1`, package `asia.go24.wastelandprototype` 1.0.0/1, v2+v3, 7 записей licensed_data, 8 аудио-записей; НЕ распространять (лицензионные данные).
