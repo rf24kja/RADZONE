@@ -19,6 +19,9 @@ extends RefCounted
 ## fallback). Individual field names are normalized via `normalize_record`.
 
 const DEFAULT_GENERATED_PATH := "res://.local/generated/"
+## Packaged copy of the same generated JSONs (local licensed data bundled into
+## the APK at build time; the directory is gitignored and never published).
+const PACKAGED_GENERATED_PATH := "res://licensed_data/generated/"
 const FALLBACK_USER_PATH := "user://fallout2_data/"
 
 const FILE_KEYS := {
@@ -47,7 +50,7 @@ var _data: Dictionary = {}
 func load_all(base_path: String = "", only_explicit: bool = false) -> Dictionary:
 	var candidates: Array[String] = []
 	if not only_explicit:
-		candidates = [DEFAULT_GENERATED_PATH, FALLBACK_USER_PATH]
+		candidates = [DEFAULT_GENERATED_PATH, PACKAGED_GENERATED_PATH, FALLBACK_USER_PATH]
 	if not base_path.strip_edges().is_empty():
 		var normalized := base_path
 		if not normalized.ends_with("/"):

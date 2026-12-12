@@ -87,3 +87,6 @@ custom_template_fixed_decoded/
 stage_f0_decoded/
 # Fallout 2 original licensed data (local-only, never publish)
 .local/
+
+# Packaged Fallout 2 licensed data (local-only, never publish)
+licensed_data/

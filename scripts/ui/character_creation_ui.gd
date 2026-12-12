@@ -50,6 +50,8 @@ const SKILL_LABELS := {
 const TRAIT_ORDER := [
 	"gifted", "bruiser", "small_frame", "kamikaze", "heavy_handed",
 	"fast_shot", "fast_metabolism", "finesse", "good_natured", "skilled",
+	"one_handed", "jinxed", "chem_reliant", "chem_resistant",
+	"bloody_mess", "sex_appeal",
 ]
 
 const BUTTON_MIN_SIZE := Vector2(72, 60)
