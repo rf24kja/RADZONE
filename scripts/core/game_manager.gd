@@ -3,6 +3,8 @@ extends Node
 
 const CharacterCreationRules = preload("res://scripts/systems/character_creation.gd")
 
+signal player_died
+
 ## Central game state manager. Handles game flow, state persistence, and system coordination.
 
 var save_system
@@ -16,6 +18,8 @@ var player_data: Dictionary = {}
 var world_state: Dictionary = {}
 var quest_flags: Dictionary = {}
 var game_time: float = 0.0  # In-game hours
+var _death_active := false
+var _death_overlay: CanvasLayer = null
 
 func _ready() -> void:
 	save_system = get_node_or_null("/root/SaveSystem")
@@ -36,6 +40,8 @@ func _ready() -> void:
 	if character_system:
 		character_system.level_up.connect(_on_level_up)
 		character_system.xp_gained.connect(_on_xp_gained)
+		if character_system.has_signal("radiation_changed"):
+			character_system.radiation_changed.connect(_on_radiation_changed)
 
 func _refresh_eventbus_connections() -> void:
 	event_bus = get_node_or_null("/root/EventBus")
@@ -391,6 +397,7 @@ func _migrate_v1_to_v2(data: Dictionary) -> Dictionary:
 	return migrated
 
 func load_save_data(data: Dictionary) -> void:
+	_clear_death_state()
 	# Migrate save data if needed
 	var migrated_data = _migrate_save_data(data)
 	
@@ -467,6 +474,75 @@ func _on_scene_change_requested(scene_path: String) -> void:
 	# Debug: print scene tree after change - wait for scene to be instantiated
 	await get_tree().create_timer(0.2).timeout
 	_debug_scene_tree()
+
+## Applies damage to the player and resolves death. Returns damage actually dealt.
+func apply_player_damage(amount: int) -> int:
+	if amount <= 0 or _death_active:
+		return 0
+	var hp := int(player_data.get("hp", 0))
+	var dealt := mini(amount, maxi(hp, 0))
+	player_data["hp"] = maxi(hp - amount, 0)
+	check_player_death()
+	return dealt
+
+## Vanilla death resolution: HP depleted, or a SPECIAL stat driven below 1 by
+## radiation (critter.cc:598-612). Idempotent; returns true while dead.
+func check_player_death() -> bool:
+	if _death_active:
+		return true
+	var fatal_radiation := false
+	var cs = _get_character_system()
+	if cs and cs.has_method("is_radiation_fatal"):
+		fatal_radiation = cs.is_radiation_fatal()
+	if int(player_data.get("hp", 1)) > 0 and not fatal_radiation:
+		return false
+	_death_active = true
+	player_data["hp"] = 0
+	player_died.emit()
+	_show_death_screen()
+	return true
+
+func is_player_dead() -> bool:
+	return _death_active
+
+func _on_radiation_changed(_rads: int) -> void:
+	check_player_death()
+
+func _show_death_screen() -> void:
+	if _death_overlay:
+		return
+	var screen := CanvasLayer.new()
+	screen.name = "DeathScreen"
+	screen.set_script(load("res://scripts/ui/death_screen.gd"))
+	get_tree().get_root().add_child(screen)
+	_death_overlay = screen
+	get_tree().paused = true
+
+func _on_death_load_requested() -> void:
+	load_last_save()
+
+func _on_death_menu_requested() -> void:
+	_clear_death_state()
+	get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
+
+## Loads the most recent save slot (list_saves is sorted newest first).
+func load_last_save() -> bool:
+	if not save_system:
+		return false
+	var saves: Array = save_system.list_saves()
+	if saves.is_empty():
+		return false
+	var slot := int(saves[0].get("slot", 0))
+	_clear_death_state()
+	_on_load_requested(slot)
+	return true
+
+func _clear_death_state() -> void:
+	_death_active = false
+	if is_instance_valid(_death_overlay):
+		_death_overlay.queue_free()
+	_death_overlay = null
+	get_tree().paused = false
 
 func _debug_scene_tree() -> void:
 	var root = get_tree().get_root()

@@ -21,6 +21,7 @@ signal xp_gained(amount: int, total_xp: int)
 signal stat_changed(stat: String, old_value: int, new_value: int)
 signal skill_changed(skill: String, old_value: int, new_value: int)
 signal perk_acquired(perk_id: String)
+signal radiation_changed(rads: int)
 
 # XP curve: Fallout 2 cumulative formula
 # Level 1: 0 XP
@@ -240,6 +241,7 @@ func _apply_radiation_penalties(special: Dictionary) -> Dictionary:
 func add_radiation(amount: int) -> void:
 	character_data["radiation"] = maxi(0, int(character_data.get("radiation", 0)) + amount)
 	_recalculate_all()
+	radiation_changed.emit(int(character_data.get("radiation", 0)))
 
 func heal_radiation(amount: int) -> void:
 	add_radiation(-absi(amount))

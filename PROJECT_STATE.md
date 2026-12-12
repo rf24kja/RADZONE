@@ -632,3 +632,12 @@ relative to the anchor and pushed the label outside the button. Now uses
 - Новый тест `tests/test_radiation.gd`: 44 проверки, `RESULT: ALL PASS`.
 - Регрессия: 11 Godot-скриптов ALL PASS (playthrough 19/19, creation 17, trade 19, UI layout 1242, save/load 21, campaign PASS, audio 16, special fidelity 81, character_visual 121, npc variety 37, radiation 44); Python: ALL TESTS PASSED.
 - Известное поведение: carry weight считается от базового Strength (правило Small Frame) и радиацией не меняется.
+
+
+## Death flow (2026-12-12)
+
+- `GameManager`: сигнал `player_died`, методы `check_player_death()`, `apply_player_damage(amount)`, `is_player_dead()`, `load_last_save()`, `_clear_death_state()`; смерть при `hp <= 0` или фатальной радиации (`critter.cc:598-612`); загрузка сохранения сбрасывает состояние смерти.
+- `DeathScreen` (`scripts/ui/death_screen.gd`, кодовая CanvasLayer, `PROCESS_MODE_ALWAYS`): «YOU HAVE DIED», кнопки Load Last Save / Main Menu; дерево ставится на паузу.
+- `CharacterSystem`: новый сигнал `radiation_changed(rads)` → `GameManager` проверяет смерть.
+- `tests/test_player_death.gd`: 18/18 PASS; регрессия 12 Godot-скриптов ALL PASS; Python green.
+- `.godot/global_script_class_cache.cfg` зафиксирован с `RadiationSystem` (иначе `git restore -- .godot/` ломает разрешение `class_name`).

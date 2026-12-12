@@ -290,3 +290,12 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | M5e-1 | RadiationSystem по ванильным правилам | DONE (44 проверки) |
 | M5e-2 | RadAway/rad-источники в данных | PENDING — в данных нет предметов с reduce_rad и rad-источников |
 | M5e-3 | Смерть персонажа от радиации | PENDING — нужно решение по death flow в GameManager |
+
+
+## Death flow (2026-12-12)
+
+| ID | Задача | Статус |
+|---|---|---|
+| D-1 | Смерть при hp <= 0 и фатальной радиации | DONE |
+| D-2 | Death screen с загрузкой сохранения и выходом в меню | DONE |
+| D-3 | Источники урона игроку в мире (бой) | PENDING — игрок пока не регистрируется как combatant |
