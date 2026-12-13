@@ -696,3 +696,12 @@ relative to the anchor and pushed the label outside the button. Now uses
 - Итоговый `result_type` собирается из агрегатов `any_hit`/`any_crit`/`miss_result`; критический провал обрабатывается на первом промахе, как раньше для одиночного выстрела.
 - `tests/test_player_combat.gd`: +4 проверки (burst исполняется, тратится `burst_shots` патронов, урон = сумма раундов, списываются только загруженные патроны) → 48/48 PASS. Два `await process_frame` после `force_end_combat()` гасят отложенный `_end_turn` от burst-атаки с малым AP, чтобы он не продвинул следующий бой.
 - Регрессия: все 24 Godot-теста зелёные.
+
+
+## m01695j — Использование предметов в бою (2026-12-13)
+
+- `combat_system.gd` `_perform_use_item`: реальное применение предмета вместо заглушки. Проверки: актор жив, AP ≥ 4, у игрока предмет есть в `/root/Inventory`. Химикаты идут через `Inventory.use_chem` (расход, эффект, зависимость); обычные предметы — через `ItemDatabase.get_item`/`is_usable` и `use_effect`, с расходом одной единицы.
+- `_apply_item_use_effect(effect, actor)`: тот же грамматический формат, что в `inventory_ui._apply_use_effect` (`heal_hp:N`, `reduce_rad:N`), но лекарство применяется к участнику боя (`actor.hp` с капом по `max_hp`) и синхронизируется в `GameManager.player_data` через `_sync_player_target_hp` — лечебное зелье не рассинхронизирует бой.
+- `combat_system.gd`: публичные `is_in_combat()` и `current_actor_id()`.
+- `inventory_ui.gd`: `show_quick_use()` открывает инвентарь (кнопка Use Item в бою раньше молча ничего не делала); `_on_use_pressed` в бою на ходу игрока маршрутизирует предмет через `CombatSystem.perform_player_action("use_item", ...)`, чтобы списывались AP. Вне боя поведение прежнее.
+- `tests/test_player_combat.gd`: +3 проверки (лечит участника и player_data, тратит AP и предмет, отсутствующий предмет не тратит AP) → 51/51 PASS. Регрессия: все 24 Godot-теста зелёные.

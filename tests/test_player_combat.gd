@@ -134,6 +134,29 @@ func _initialize() -> void:
 	await process_frame
 	await process_frame
 
+	# Item use in combat costs AP and applies the effect to the combatant.
+	gm.start_combat([{"id": "foe7", "name": "Foe7", "team": "enemy", "hp": 50, "max_hp": 50, "ap": 5, "max_ap": 5, "stats": {}, "skills": {}}])
+	var item_db = root.get_node_or_null("ItemDatabase")
+	var heal_def := ItemDefinition.new()
+	heal_def.item_id = "combat_test_heal"
+	heal_def.is_usable = true
+	heal_def.use_effect = "heal_hp:10"
+	item_db.register_item(heal_def)
+	inv.add_item({"item_id": "combat_test_heal", "amount": 1, "instance_id": ""})
+	var user = cs._get_participant("player")
+	cs._current_turn_index = cs._turn_order.find("player")
+	user["hp"] = 20
+	user["max_hp"] = 100
+	user["ap"] = 10
+	gm.player_data["hp"] = 20
+	gm.player_data["max_hp"] = 100
+	var used: bool = cs.perform_player_action("use_item", "", {"item_id": "combat_test_heal"})
+	_check("combat item use heals the combatant", used and int(user["hp"]) == 30 and int(gm.player_data["hp"]) == 30)
+	_check("combat item use costs AP and consumes the item", int(user["ap"]) == 6 and int(inv.get_item_count("combat_test_heal")) == 0)
+	var ap_before_use := int(user["ap"])
+	_check("using a missing item fails without spending AP", cs.perform_player_action("use_item", "", {"item_id": "combat_test_heal"}) == false and int(user["ap"]) == ap_before_use)
+	cs.force_end_combat()
+
 	# Unarmed fallback: a weaponless actor punches instead of failing.
 	var foe5 := {"id": "foe5", "name": "Foe5", "team": "enemy", "hp": 30, "max_hp": 30, "ap": 100, "max_ap": 100, "stats": {"might": 5, "awareness": 5, "vigor": 5, "presence": 5, "intellect": 5, "dexterity": 5, "fortune": 5}, "skills": {"unarmed": 300}}
 	gm.start_combat([foe5])

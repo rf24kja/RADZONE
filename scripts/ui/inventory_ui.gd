@@ -218,6 +218,15 @@ func _on_use_pressed() -> void:
 	if not def or not def.is_usable:
 		return
 	
+	# In combat, item use costs AP: route it through the combat action so the
+	# turn economy and the inventory stay in sync (it also handles chems).
+	var combat = get_node_or_null("/root/CombatSystem")
+	if combat and combat.has_method("is_in_combat") and combat.is_in_combat() \
+			and combat.current_actor_id() == "player":
+		combat.perform_player_action("use_item", "", {"item_id": _selected_item.item_id})
+		details_panel.visible = false
+		return
+	
 	# Chems go through the Inventory chem system: it consumes the item, applies
 	# the spell/timer and rolls for addiction, so no remove_item() here.
 	if _inventory and _inventory.has_method("use_chem") \
@@ -286,6 +295,11 @@ func _update_weight_display() -> void:
 	var gm = get_node_or_null("/root/GameManager")
 	if gm and caps_label:
 		caps_label.text = "Caps: " + str(gm.player_data.get("caps", 0))
+
+## Used by the combat HUD: open the inventory for quick item use.
+func show_quick_use() -> void:
+	if not panel.visible:
+		toggle()
 
 func toggle() -> void:
 	panel.visible = not panel.visible

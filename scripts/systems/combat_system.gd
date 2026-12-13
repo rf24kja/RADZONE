@@ -285,6 +285,12 @@ func perform_player_action(action: String, target_id: String = "", extra: Dictio
 	
 	return _perform_player_action_internal(actor_id, action, target_id, extra)
 
+func is_in_combat() -> bool:
+	return _is_active
+
+func current_actor_id() -> String:
+	return _turn_order[_current_turn_index] if _current_turn_index < _turn_order.size() else ""
+
 func perform_attack_direct(attacker_id: String, target_id: String, aim_mode: String = "normal") -> bool:
 	"""Direct attack for testing - bypasses turn system."""
 	return _perform_attack(attacker_id, target_id, aim_mode)
@@ -670,13 +676,50 @@ func _perform_use_item(actor_id: String, item_id: String) -> bool:
 	if actor.ap < ap_cost:
 		return false
 	
+	# Only the player has a real item inventory to draw from.
+	if actor_id != "player":
+		return false
+	var inventory = get_node_or_null("/root/Inventory")
+	if not inventory or not inventory.has_method("get_item_count"):
+		return false
+	if item_id == "" or int(inventory.get_item_count(item_id)) <= 0:
+		print("Use item: item not in inventory")
+		return false
+	
+	# Chems go through the Inventory chem system: it consumes the item,
+	# applies the spell/timer and rolls for addiction.
+	if inventory.has_method("use_chem") and bool(inventory.call("is_chem", item_id)):
+		inventory.call("use_chem", item_id)
+	else:
+		var item_db = get_node_or_null("/root/ItemDatabase")
+		var def = item_db.get_item(item_id) if item_db and item_db.has_method("get_item") else null
+		if not def or not def.is_usable:
+			print("Use item: item is not usable")
+			return false
+		_apply_item_use_effect(str(def.use_effect), actor)
+		inventory.remove_item(item_id, 1)
+	
 	actor.ap -= ap_cost
-	# Item use logic would integrate with Inventory system
 	action_performed.emit(actor_id, "use_item", "", {"item_id": item_id, "ap_cost": ap_cost})
 	
 	if actor.ap < 5:
 		call_deferred("_end_turn")
 	return true
+
+## Same effect grammar as inventory_ui._apply_use_effect (heal_hp:N, reduce_rad:N),
+## but applied to the combatant so the combat HP stays authoritative.
+func _apply_item_use_effect(effect: String, actor: Dictionary) -> void:
+	var parts = effect.split(":")
+	if parts.size() < 2:
+		return
+	match parts[0]:
+		"heal_hp":
+			actor.hp = min(int(actor.hp) + parts[1].to_int(), int(actor.max_hp))
+			_sync_player_target_hp(actor)
+		"reduce_rad":
+			var cs = get_node_or_null("/root/CharacterSystem")
+			if cs and cs.has_method("heal_radiation"):
+				cs.heal_radiation(parts[1].to_int())
 
 func _perform_move(actor_id: String, position: Vector2) -> bool:
 	var actor = _get_participant(actor_id)
