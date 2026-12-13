@@ -68,6 +68,7 @@ var age_spin: SpinBox = null
 var remaining_label: Label = null
 var preview_label: Label = null
 var error_label: Label = null
+var scroll_container: ScrollContainer = null
 var confirm_button: Button = null
 var back_button: Button = null
 
@@ -119,6 +120,7 @@ func _build_ui() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	root_box.add_child(scroll)
+	scroll_container = scroll
 
 	var content := VBoxContainer.new()
 	content.name = "Content"
@@ -494,6 +496,8 @@ func _on_confirm_pressed() -> void:
 	if not bool(validation.get("ok", false)):
 		if error_label:
 			error_label.text = "\n".join(validation.get("errors", []))
+			if scroll_container:
+				scroll_container.ensure_control_visible(error_label)
 		return
 
 	var game_manager := get_node_or_null("/root/GameManager")
