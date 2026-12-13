@@ -70,6 +70,7 @@ interact={
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
 2d/default_canvas_item_texture_filter="nearest"
 2d/default_canvas_item_texture_repeat="disabled"

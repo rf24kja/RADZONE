@@ -720,3 +720,10 @@ relative to the anchor and pushed the label outside the button. Now uses
 - `game_manager.gd`: `_on_level_up` открывает экран, если есть очки навыков или перков; экран создаётся лениво (`_show_level_up_ui`) и не ломает headless-тесты.
 - `pause_menu.gd`: пункт «Level Up (N)» добавляется кодом в пауза-меню и виден только при неистраченных очках — очки можно потратить в любой момент, даже после закрытия экрана.
 - `tests/test_level_up.gd` (новый, 19 проверок): открытие, трата очков, блокировки без очков и на капе 300, получение перка, сохранение очков в save data, закрытие, хук GameManager, пункт пауза-меню → 19/19 PASS. Регрессия: все 25 Godot-тест-файлов зелёные.
+
+## m01695m Android Visual Verification Unblocked (2026-12-14)
+
+- Новый Android Release APK: `builds/android/RADZONE_Release_2026-12-14_signed.apk` (188 054 913 B), SHA256 `DB8605C02F828E800A91F386F168B4BE0F10055A616b55a9453AB4EE56A5E33C`, apksigner verify OK, package `asia.go24.radzone` 1.0.0, label RADZONE, 4 ABI (arm64-v8a, armeabi-v7a, x86, x86_64). Godot 4.7.2 не подписывает сам (известный баг) → zipalign + ручной apksigner (keystore `keystore/release.keystore`, alias `***REMOVED***`).
+- Причина долгого «чёрного экрана» на Android: в `project.godot` базовый рендерер `gl_compatibility`, но для feature-tag `mobile` действовало значение по умолчанию (Vulkan), а Vulkan-презентация на эмуляторе падает: `ERROR: Couldn't present to Vulkan queue (VkResult error 5)` (и с swiftshader, и с host GPU). Добавлен `renderer/rendering_method.mobile="gl_compatibility"` → игра рендерится на эмуляторе.
+- Проверено на эмуляторе (x86_64): главное меню отображается, тап по первому пункту открывает CharacterCreationUI (скриншоты + дерево узлов в logcat). Полный интерактивный проход на Android не выполнен.
+- Экспорт хранит проект loose-файлами в `assets/` (без .pck), поэтому renderer-настройку можно проверить прямо в APK (`assets/project.binary`).
