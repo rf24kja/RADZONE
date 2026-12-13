@@ -80,6 +80,31 @@ func _initialize() -> void:
 	_check("mobile attack without target executes", cs.perform_player_action("attack") == true)
 	cs.force_end_combat()
 
+	# Ammo economy: firing consumes rounds, an empty magazine blocks the shot,
+	# and the player reloads from the real inventory.
+	var foe3 := {"id": "foe3", "name": "Foe3", "team": "enemy", "hp": 50, "max_hp": 50, "ap": 5, "max_ap": 5, "stats": {"might": 5, "awareness": 5, "vigor": 5, "presence": 5, "intellect": 5, "dexterity": 5, "fortune": 5}, "skills": {}}
+	gm.start_combat([foe3])
+	var gunner = cs._get_participant("player")
+	gunner["weapon"] = {"damage_min": 3, "damage_max": 3, "damage_type": 0, "ap_cost": 2, "range": 100.0, "skill": "small_guns", "crit_chance": 0, "crit_multiplier": 1.0, "ammo_type": "10mm_standard", "magazine_capacity": 2, "current_ammo": 2, "reload_ap_cost": 1}
+	gunner["ap"] = 10
+	cs._current_turn_index = cs._turn_order.find("player")
+	_check("shot consumes one round", cs.perform_player_action("attack") == true and int(gunner["weapon"]["current_ammo"]) == 1)
+	_check("second shot consumes last round", cs.perform_player_action("attack") == true and int(gunner["weapon"]["current_ammo"]) == 0)
+	var ap_before := int(gunner["ap"])
+	_check("empty magazine blocks the shot", cs._perform_attack("player", "foe3", "normal") == false)
+	_check("blocked shot costs no AP", int(gunner["ap"]) == ap_before)
+	_check("reload without ammo fails", cs._perform_reload("player") == false)
+	_check("failed reload costs no AP", int(gunner["ap"]) == ap_before)
+	var inv = root.get_node_or_null("Inventory")
+	_check("Inventory autoload exists", inv != null)
+	if inv:
+		inv.add_item({"item_id": "10mm_standard", "amount": 5})
+		var have_before := int(inv.get_item_count("10mm_standard"))
+		_check("reload with ammo succeeds", cs._perform_reload("player") == true)
+		_check("magazine refilled from inventory", int(gunner["weapon"]["current_ammo"]) == 2)
+		_check("inventory ammo consumed", int(inv.get_item_count("10mm_standard")) == have_before - 2)
+	cs.force_end_combat()
+
 	# World attack: the mobile Attack button outside combat targets the nearest NPC.
 	var world = load("res://scenes/world/test_map.tscn").instantiate()
 	root.add_child(world)

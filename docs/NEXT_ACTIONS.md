@@ -331,3 +331,12 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 |---|---|---|
 | C-3 | Attack без цели в бою (авто-ближайший враг) | DONE |
 | C-4 | Позиции бойцов в start_combat | DONE (default Vector2.ZERO) |
+
+
+## m01695g (2026-12-13)
+
+| ID | Задача | Статус |
+|---|---|---|
+| M5g-1 | Расход патронов и перезарядка из инвентаря | DONE (NPC-перезарядка пока бесплатна) |
+| M5g-2 | Ремонт Python-тестов (sf_headless, combat_damage) | DONE (20 passed) |
+| M5g-3 | Инвентари NPC и патроны в бою для них | PENDING |

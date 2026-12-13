@@ -594,14 +594,36 @@ func _perform_reload(actor_id: String) -> bool:
 	if actor.ap < ap_cost:
 		return false
 	
-	actor.ap -= ap_cost
-	# Reload logic: refill current_ammo from inventory
-	var caliber = weapon.get("caliber", "")
-	if caliber != "" and _item_database:
-		# Would integrate with inventory to find and consume ammo
-		weapon.current_ammo = weapon.get("magazine_capacity", 0)
+	var magazine := int(weapon.get("magazine_capacity", 0))
+	var current := int(weapon.get("current_ammo", 0))
+	if magazine <= 0:
+		print("Reload: weapon has no magazine")
+		return false
+	var needed := magazine - current
+	if needed <= 0:
+		print("Reload: magazine already full")
+		return false
 	
-	action_performed.emit(actor_id, "reload", "", {"ap_cost": ap_cost, "ammo_type": caliber})
+	var ammo_id := str(weapon.get("ammo_type", ""))
+	# The player reloads from the real inventory (rounds are consumed).
+	# NPC combatants have no inventory yet, so their magazine is refilled
+	# for free until NPC inventories exist.
+	if actor_id == "player":
+		var inventory = get_node_or_null("/root/Inventory")
+		if ammo_id == "" or not inventory or not inventory.has_method("get_item_count"):
+			print("Reload: no ammo in inventory")
+			return false
+		var available := int(inventory.get_item_count(ammo_id))
+		if available <= 0:
+			print("Reload: no ammo in inventory")
+			return false
+		var removed := int(inventory.remove_item(ammo_id, min(needed, available)))
+		weapon.current_ammo = current + removed
+	else:
+		weapon.current_ammo = magazine
+	
+	actor.ap -= ap_cost
+	action_performed.emit(actor_id, "reload", "", {"ap_cost": ap_cost, "ammo_type": ammo_id})
 	
 	if actor.ap < 5:
 		call_deferred("_end_turn")
@@ -1281,6 +1303,13 @@ func _perform_attack(attacker_id: String, target_id: String, aim_mode: String) -
 		print("No weapon equipped or empty weapon dict")
 		return false
 	
+	# Vanilla rejects the shot before AP is spent when the magazine is empty
+	# (ranged weapons only; melee/unarmed have no magazine).
+	var magazine := int(weapon.get("magazine_capacity", 0))
+	if magazine > 0 and int(weapon.get("current_ammo", 0)) <= 0:
+		print("Out of ammo")
+		return false
+	
 	var derived := _combat_derived(attacker)
 	if aim_mode == "aimed" and not bool(derived.get("aimed_shots_allowed", true)):
 		print("Aimed shots unavailable (Fast Shot)")
@@ -1293,6 +1322,10 @@ func _perform_attack(attacker_id: String, target_id: String, aim_mode: String) -
 		return false
 	
 	attacker.ap -= ap_cost
+	# A fired round is consumed even on a miss; burst spends its burst rounds.
+	if magazine > 0:
+		var rounds := int(weapon.get("burst_shots", 3)) if aim_mode == "burst" else 1
+		weapon.current_ammo = max(0, int(weapon.get("current_ammo", 0)) - rounds)
 	var audio_manager = get_node_or_null("/root/AudioManager")
 	if audio_manager:
 		audio_manager.play("gunshot")
@@ -1393,6 +1426,12 @@ func _perform_called_shot(attacker_id: String, target_id: String, body_part: int
 	if not weapon or weapon.size() == 0:
 		return false
 	
+	# Empty magazine blocks the shot before AP is spent (same rule as _perform_attack).
+	var magazine := int(weapon.get("magazine_capacity", 0))
+	if magazine > 0 and int(weapon.get("current_ammo", 0)) <= 0:
+		print("Out of ammo")
+		return false
+	
 	# Validate body part
 	if not BODY_PART_DATA.has(body_part):
 		return false
@@ -1405,6 +1444,8 @@ func _perform_called_shot(attacker_id: String, target_id: String, body_part: int
 		return false
 	
 	attacker.ap -= ap_cost
+	if magazine > 0:
+		weapon.current_ammo = max(0, int(weapon.get("current_ammo", 0)) - 1)
 	var audio_manager = get_node_or_null("/root/AudioManager")
 	if audio_manager:
 		audio_manager.play("gunshot")
