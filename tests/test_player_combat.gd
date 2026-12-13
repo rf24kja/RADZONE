@@ -157,6 +157,26 @@ func _initialize() -> void:
 	_check("using a missing item fails without spending AP", cs.perform_player_action("use_item", "", {"item_id": "combat_test_heal"}) == false and int(user["ap"]) == ap_before_use)
 	cs.force_end_combat()
 
+	# NPC combat inventory: reloads draw from it and the rest is looted on death.
+	gm.start_combat([{"id": "foe9", "name": "Foe9", "team": "enemy", "hp": 10, "max_hp": 10, "ap": 10, "max_ap": 10, "stats": {}, "skills": {}, "weapon": {"magazine_capacity": 12, "current_ammo": 10, "ammo_type": "10mm_standard", "reload_ap_cost": 3, "item_id": "scrap_pistol"}, "inventory": {"10mm_standard": 5}}])
+	var rifleman = cs._get_participant("foe9")
+	_check("NPC reload draws from carried inventory", cs._perform_reload("foe9") == true and int(rifleman["weapon"]["current_ammo"]) == 12 and int(rifleman["inventory"].get("10mm_standard", 0)) == 3)
+	rifleman["ap"] = 10
+	rifleman["weapon"]["current_ammo"] = 0
+	rifleman["inventory"] = {}
+	_check("NPC without ammo cannot reload", cs._perform_reload("foe9") == false and int(rifleman["weapon"]["current_ammo"]) == 0)
+	var ammo_before_loot := int(inv.get_item_count("10mm_standard"))
+	var pistol_before_loot := int(inv.get_item_count("scrap_pistol"))
+	rifleman["inventory"] = {"10mm_standard": 4}
+	rifleman["weapon"]["current_ammo"] = 2
+	rifleman["hp"] = 0
+	rifleman["is_alive"] = false
+	cs._check_combat_end()
+	_check("defeated NPC drops carried ammo", int(inv.get_item_count("10mm_standard")) == ammo_before_loot + 6)
+	_check("defeated NPC drops the weapon", int(inv.get_item_count("scrap_pistol")) == pistol_before_loot + 1)
+	cs._check_combat_end()
+	_check("rewards are granted once", int(inv.get_item_count("10mm_standard")) == ammo_before_loot + 6)
+
 	# Unarmed fallback: a weaponless actor punches instead of failing.
 	var foe5 := {"id": "foe5", "name": "Foe5", "team": "enemy", "hp": 30, "max_hp": 30, "ap": 100, "max_ap": 100, "stats": {"might": 5, "awareness": 5, "vigor": 5, "presence": 5, "intellect": 5, "dexterity": 5, "fortune": 5}, "skills": {"unarmed": 300}}
 	gm.start_combat([foe5])

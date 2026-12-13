@@ -337,9 +337,9 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 
 | ID | Задача | Статус |
 |---|---|---|
-| M5g-1 | Расход патронов и перезарядка из инвентаря | DONE (NPC-перезарядка пока бесплатна) |
+| M5g-1 | Расход патронов и перезарядка из инвентаря | DONE (и NPC-перезарядка из своего инвентаря) |
 | M5g-2 | Ремонт Python-тестов (sf_headless, combat_damage) | DONE (20 passed) |
-| M5g-3 | Инвентари NPC и патроны в бою для них | PENDING |
+| M5g-3 | Инвентари NPC и патроны в бою для них | ✅ DONE (m01695k) |
 
 
 ## m01695h (2026-12-13)
@@ -348,7 +348,7 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 |---|---|---|
 | M5h-1 | Безоружная атака (кулачный fallback) | DONE |
 | M5h-2 | Гарантированный конец хода ИИ | DONE |
-| M5h-3 | Оружие и инвентарь для NPC мира | PENDING |
+| M5h-3 | Оружие и инвентарь для NPC мира | ✅ DONE (m01695k) |
 
 
 ## m01695i (2026-12-13)
@@ -356,7 +356,7 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | ID | Задача | Статус |
 |---|---|---|
 | M5i-1 | Реальный burst-огонь (несколько раундов за атаку) | DONE |
-| M5i-2 | Инвентарь NPC мира (патроны для перезарядки, лут) | PENDING |
+| M5i-2 | Инвентарь NPC мира (патроны для перезарядки, лут) | ✅ DONE (m01695k) |
 
 
 ## m01695j (2026-12-13)
@@ -364,4 +364,4 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | ID | Задача | Статус |
 |---|---|---|
 | M5j-1 | Использование предметов в бою (лечение, химикаты, AP) | DONE |
-| M5j-2 | Инвентарь NPC мира (патроны для перезарядки, лут) | PENDING |
+| M5j-2 | Инвентарь NPC мира (патроны для перезарядки, лут) | ✅ DONE (m01695k) |

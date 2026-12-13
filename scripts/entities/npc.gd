@@ -51,6 +51,11 @@ var _appearance_seed_used: int = 0
 	"intellect": 5, "dexterity": 5, "fortune": 5
 }
 
+## Combat weapon (item id) and carried items (item_id -> count). Reloads draw
+## from the inventory, and whatever remains is looted when the NPC dies.
+@export var combat_weapon_item: String = ""
+@export var combat_inventory: Dictionary = {}
+
 @onready var interaction_component = $Interactable
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -134,6 +139,13 @@ func build_combatant() -> Dictionary:
 	var stats: Dictionary = combat_stats.duplicate(true)
 	var agility := int(stats.get("dexterity", 5))
 	var ap := 5 + agility / 2
+	var weapon := {}
+	var item_db = get_node_or_null("/root/ItemDatabase")
+	var gm = _game_manager if _game_manager else get_node_or_null("/root/GameManager")
+	if combat_weapon_item != "" and item_db and item_db.has_method("get_item") and gm and gm.has_method("build_combat_weapon"):
+		var def = item_db.get_item(combat_weapon_item)
+		if def:
+			weapon = gm.build_combat_weapon(def)
 	return {
 		"id": get_combat_id(),
 		"name": npc_name,
@@ -148,7 +160,9 @@ func build_combatant() -> Dictionary:
 			"melee": combat_skill,
 			"unarmed": combat_skill
 		},
-		"traits": []
+		"traits": [],
+		"weapon": weapon,
+		"inventory": combat_inventory.duplicate(true)
 	}
 
 func _on_interaction_started(interactor: Node) -> void:

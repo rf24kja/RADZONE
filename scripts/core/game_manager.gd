@@ -676,6 +676,7 @@ func build_combat_weapon(item: Dictionary) -> Dictionary:
 	var skill := str(item.get("skill_required", "small_guns"))
 	var magazine := int(item.get("magazine_capacity", 0))
 	return {
+		"item_id": str(item.get("item_id", "")),
 		"damage_min": int(item.get("damage_min", 0)),
 		"damage_max": int(item.get("damage_max", 0)),
 		"damage_type": COMBAT_DAMAGE_TYPES.get(str(item.get("damage_type", "NORMAL")).to_upper(), 0),

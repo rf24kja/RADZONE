@@ -170,6 +170,8 @@ func start_combat(participants: Array) -> Dictionary:
 		participant.is_alive = true
 		participant.status_effects = []
 		participant.crippled_parts = []
+		# Carried items: reloads draw from this, and it is looted on death.
+		participant.inventory = participant.get("inventory", {}).duplicate(true)
 		
 		_participants.append(participant)
 		_turn_order.append(participant.id)
@@ -644,8 +646,6 @@ func _perform_reload(actor_id: String) -> bool:
 	
 	var ammo_id := str(weapon.get("ammo_type", ""))
 	# The player reloads from the real inventory (rounds are consumed).
-	# NPC combatants have no inventory yet, so their magazine is refilled
-	# for free until NPC inventories exist.
 	if actor_id == "player":
 		var inventory = get_node_or_null("/root/Inventory")
 		if ammo_id == "" or not inventory or not inventory.has_method("get_item_count"):
@@ -658,7 +658,17 @@ func _perform_reload(actor_id: String) -> bool:
 		var removed := int(inventory.remove_item(ammo_id, min(needed, available)))
 		weapon.current_ammo = current + removed
 	else:
-		weapon.current_ammo = magazine
+		# NPC combatants reload from what they carry (npc.gd combat_inventory).
+		var carried: Dictionary = actor.get("inventory", {})
+		var carried_rounds := int(carried.get(ammo_id, 0))
+		if ammo_id == "" or carried_rounds <= 0:
+			print("Reload: NPC has no ammo")
+			return false
+		var npc_rounds: int = min(needed, carried_rounds)
+		carried[ammo_id] = carried_rounds - npc_rounds
+		if int(carried[ammo_id]) <= 0:
+			carried.erase(ammo_id)
+		weapon.current_ammo = current + npc_rounds
 	
 	actor.ap -= ap_cost
 	action_performed.emit(actor_id, "reload", "", {"ap_cost": ap_cost, "ammo_type": ammo_id})
@@ -795,6 +805,9 @@ func _on_combatant_death(dead_id: String, killer_id: String) -> void:
 	_check_combat_end()
 
 func _check_combat_end() -> void:
+	# Guard: combat_ended fires once, so rewards (XP, loot) are never granted twice.
+	if not _is_active:
+		return
 	var player_alive = false
 	var enemy_alive = false
 	
@@ -820,6 +833,21 @@ func _calculate_rewards(victor: String) -> Dictionary:
 	for p in _participants:
 		if not p.is_alive and p.team != victor:
 			xp_total += p.get("xp_value", 50)
+			# Loot the body only on a player victory: carried items, the
+			# remaining magazine rounds and the weapon itself.
+			if victor == "player":
+				var carried: Dictionary = p.get("inventory", {})
+				for item_id in carried:
+					if str(item_id) != "" and int(carried[item_id]) > 0:
+						loot.append({"item_id": str(item_id), "amount": int(carried[item_id]), "instance_id": ""})
+				var weapon: Dictionary = p.get("weapon") if p.get("weapon") else {}
+				if not weapon.is_empty():
+					var ammo_id := str(weapon.get("ammo_type", ""))
+					if ammo_id != "" and int(weapon.get("current_ammo", 0)) > 0:
+						loot.append({"item_id": ammo_id, "amount": int(weapon.get("current_ammo", 0)), "instance_id": ""})
+					var weapon_item := str(weapon.get("item_id", ""))
+					if weapon_item != "":
+						loot.append({"item_id": weapon_item, "amount": 1, "instance_id": ""})
 	
 	return {"xp": xp_total, "loot": loot}
 

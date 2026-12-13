@@ -705,3 +705,10 @@ relative to the anchor and pushed the label outside the button. Now uses
 - `combat_system.gd`: публичные `is_in_combat()` и `current_actor_id()`.
 - `inventory_ui.gd`: `show_quick_use()` открывает инвентарь (кнопка Use Item в бою раньше молча ничего не делала); `_on_use_pressed` в бою на ходу игрока маршрутизирует предмет через `CombatSystem.perform_player_action("use_item", ...)`, чтобы списывались AP. Вне боя поведение прежнее.
 - `tests/test_player_combat.gd`: +3 проверки (лечит участника и player_data, тратит AP и предмет, отсутствующий предмет не тратит AP) → 51/51 PASS. Регрессия: все 24 Godot-теста зелёные.
+
+## m01695k — Инвентарь NPC в бою, перезарядка и лут (2026-12-13)
+
+- `npc.gd`: новые поля `combat_weapon_item` (id предмета оружия) и `combat_inventory` (item_id → количество). `build_combatant()` собирает боевое оружие через `GameManager.build_combat_weapon` и передаёт инвентарь в схему участника боя.
+- `game_manager.gd` `build_combat_weapon`: в словарь добавлен `item_id` (нужен для лута).
+- `combat_system.gd`: `start_combat` копирует `inventory` в участника; `_perform_reload` для NPC тратит патроны из его инвентаря (пусто → перезарядка не удалась, а не бесплатное пополнение магазина); `_calculate_rewards` при победе игрока собирает лут с тел (переносимые предметы, остаток патронов в магазине, оружие по `item_id`), `GameManager._on_combat_ended` кладёт его в реальный инвентарь; `_check_combat_end` защищён от повторной выдачи награды (guard по `_is_active`).
+- `tests/test_player_combat.gd`: +5 проверок (NPC-перезарядка из своего инвентаря, без патронов нельзя, лут патронов с побеждённого NPC, лут оружия, награда выдаётся один раз) → 56/56 PASS. Регрессия: все Godot-тесты зелёные.
