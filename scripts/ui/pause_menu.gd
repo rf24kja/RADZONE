@@ -19,6 +19,7 @@ var _resume_button
 var _save_button
 var _quest_log_button
 var _level_up_button: Button = null
+var _character_button: Button = null
 var _options_button
 var _main_menu_button
 var _status_label
@@ -51,6 +52,15 @@ func _ready() -> void:
 		if _quest_log_button != null:
 			box.move_child(_level_up_button, _quest_log_button.get_index() + 1)
 	_connect_button(_level_up_button, "_on_level_up_pressed")
+	# Character sheet entry: always available, read-only.
+	_character_button = Button.new()
+	_character_button.text = "Character"
+	var box_node := get_node_or_null("Center/Panel/Margin/Box")
+	if box_node != null:
+		box_node.add_child(_character_button)
+		if _level_up_button != null:
+			box_node.move_child(_character_button, _level_up_button.get_index())
+	_connect_button(_character_button, "_on_character_pressed")
 	hide()
 	if _status_label != null:
 		_status_label.text = ""
@@ -88,6 +98,11 @@ func _on_level_up_pressed() -> void:
 	if gm != null and gm.has_method("_show_level_up_ui"):
 		gm.call("_show_level_up_ui")
 	_update_level_up_button()
+## Opens the read-only character sheet (SPECIAL, skills, traits, perks).
+func _on_character_pressed() -> void:
+	var gm := _get_game_manager()
+	if gm != null and gm.has_method("_show_character_sheet_ui"):
+		gm.call("_show_character_sheet_ui")
 
 
 ## Closes the menu and restores the state that was active before pausing.

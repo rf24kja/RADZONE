@@ -626,6 +626,18 @@ func _show_level_up_ui() -> void:
 		add_child(_level_up_ui)
 	_level_up_ui.show_level_up()
 
+var _character_sheet_ui = null
+
+## Opens the read-only character sheet. It only reads CharacterSystem state.
+func _show_character_sheet_ui() -> void:
+	if _character_sheet_ui == null:
+		var ui_script = load("res://scripts/ui/character_sheet_ui.gd")
+		if ui_script == null:
+			return
+		_character_sheet_ui = ui_script.new()
+		add_child(_character_sheet_ui)
+	_character_sheet_ui.show_sheet()
+
 func _on_xp_gained(amount: int, total_xp: int) -> void:
 	player_data.xp = total_xp
 	var cs = _get_character_system()
