@@ -26,6 +26,7 @@ var _status_label
 
 var _quest_log: Node = null
 var _options_menu: Node = null
+var _save_load_ui: Node = null
 
 
 func _ready() -> void:
@@ -61,9 +62,53 @@ func _ready() -> void:
 		if _level_up_button != null:
 			box_node.move_child(_character_button, _level_up_button.get_index())
 	_connect_button(_character_button, "_on_character_pressed")
+	_add_save_slot_buttons()
 	hide()
 	if _status_label != null:
 		_status_label.text = ""
+
+
+## Adds the slot-manager entries in code next to the quick Save button, so the
+## player can pick any of the ten SaveSystem slots for saving or loading.
+func _add_save_slot_buttons() -> void:
+	var box := get_node_or_null("Center/Panel/Margin/Box")
+	if box == null:
+		return
+	var save_slot_button := Button.new()
+	save_slot_button.name = "SaveSlotButton"
+	save_slot_button.text = "Сохранить в слот"
+	save_slot_button.custom_minimum_size = Vector2(0, 56)
+	save_slot_button.pressed.connect(_on_save_slot_pressed)
+	box.add_child(save_slot_button)
+	var load_slot_button := Button.new()
+	load_slot_button.name = "LoadSlotButton"
+	load_slot_button.text = "Загрузить слот"
+	load_slot_button.custom_minimum_size = Vector2(0, 56)
+	load_slot_button.pressed.connect(_on_load_slot_pressed)
+	box.add_child(load_slot_button)
+	if _save_button != null:
+		box.move_child(save_slot_button, _save_button.get_index() + 1)
+		box.move_child(load_slot_button, save_slot_button.get_index() + 1)
+
+
+func _on_save_slot_pressed() -> void:
+	_open_save_load_ui("save")
+
+
+func _on_load_slot_pressed() -> void:
+	_open_save_load_ui("load")
+
+
+func _open_save_load_ui(mode: String) -> void:
+	if _save_load_ui == null or not is_instance_valid(_save_load_ui):
+		var script := load("res://scripts/ui/save_load_ui.gd")
+		if script == null:
+			_set_status("Менеджер сохранений недоступен")
+			return
+		_save_load_ui = script.new()
+		_save_load_ui.name = "SaveLoadUI"
+		add_child(_save_load_ui)
+	_save_load_ui.call("show_saves", mode)
 
 
 ## Opens the menu and freezes the game (GameManager PAUSED state).

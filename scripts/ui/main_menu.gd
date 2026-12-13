@@ -12,12 +12,14 @@ const GameSettings = preload("res://scripts/core/game_settings.gd")
 
 var start_button: Button
 var continue_button: Button
+var load_button: Button
 var options_button: Button
 var quit_button: Button
 
 var _save_system
 var _game_manager
 var _event_bus
+var _save_load_ui
 
 func _ready() -> void:
     _save_system = get_node_or_null("/root/SaveSystem")
@@ -29,6 +31,15 @@ func _ready() -> void:
     continue_button = get_node_or_null("ButtonContainer/ContinueButton")
     options_button = get_node_or_null("ButtonContainer/OptionsButton")
     quit_button = get_node_or_null("ButtonContainer/QuitButton")
+
+    # The scene only ships a Continue button (slot 0); add a Load button that
+    # opens the slot manager so any of the ten SaveSystem slots can be loaded.
+    if continue_button and continue_button.get_parent() and not load_button:
+        load_button = Button.new()
+        load_button.name = "LoadButton"
+        load_button.text = "ЗАГРУЗИТЬ"
+        continue_button.get_parent().add_child(load_button)
+        continue_button.get_parent().move_child(load_button, continue_button.get_index() + 1)
 
     # Apply persisted user settings (audio volume, touch-controls visibility)
     GameSettings.apply_all()
@@ -68,6 +79,11 @@ func _connect_buttons() -> void:
          continue_button.mouse_filter = 0
          continue_button.focus_mode = 2
          continue_button.button_group = null
+     if load_button:
+         load_button.pressed.connect(_on_load_pressed)
+         load_button.mouse_filter = 0
+         load_button.focus_mode = 2
+         load_button.button_group = null
      if options_button:
          options_button.pressed.connect(_on_options_pressed)
          options_button.mouse_filter = 0
@@ -114,6 +130,17 @@ func _on_continue_pressed() -> void:
                 _game_manager.load_save_data(data)
                 _game_manager.change_state(1)  # PLAYING
     _emit_continue_game()
+
+func _on_load_pressed() -> void:
+    if _save_load_ui == null or not is_instance_valid(_save_load_ui):
+        var script = load("res://scripts/ui/save_load_ui.gd")
+        if script == null:
+            print("MainMenu: save_load_ui.gd not found")
+            return
+        _save_load_ui = script.new()
+        _save_load_ui.name = "SaveLoadUI"
+        add_child(_save_load_ui)
+    _save_load_ui.call("show_saves", "load")
 
 func _on_options_pressed() -> void:
     var overlay = get_node_or_null("OptionsMenuOverlay")
