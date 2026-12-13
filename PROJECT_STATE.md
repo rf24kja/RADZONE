@@ -655,3 +655,11 @@ relative to the anchor and pushed the label outside the button. Now uses
 - `GameManager.build_combat_weapon(item)`: item-database поля → поля, которые читает `CombatSystem` (`skill_required` → `skill`, `crit_chance_bonus` → `crit_chance`, `damage_type` строка → `DamageType` enum `COMBAT_DAMAGE_TYPES` NORMAL 0/LASER 1/FIRE 2/PLASMA 3/ELECTRICAL 4/EXPLOSIVE 5/MELEE 6, патроны из `default_ammo`/`magazine_capacity`).
 - `build_player_combatant()` использует маппинг для экипированного оружия; armor по-прежнему передаётся как `damage_resistance`/`damage_threshold` (D-4 PARTIAL для брони).
 - `tests/test_player_combat.gd`: 18/18 PASS; playthrough 19/19, death 18/18.
+
+
+## World combat trigger (2026-12-12)
+
+- `scripts/entities/npc.gd`: NPC регистрируется в группе `npcs`; добавлены экспортируемые боевые поля `combat_hp` (20), `combat_skill` (40), `combat_stats` (SPECIAL 5) и `build_combatant()` по схеме участника `CombatSystem` (id `npc_<name>`, team "enemy", AP = 5 + AG/2).
+- `scripts/entities/player.gd`: кнопка Attack вне боя вызывает `_try_world_attack()` — ближайший NPC в радиусе `WORLD_ATTACK_RANGE` (100 px) становится целью боя через `GameManager.start_combat`; по `CombatSystem.combat_ended` при победе игрока NPC удаляется из мира (`_on_world_combat_ended`).
+- `tests/test_player_combat.gd`: 29/29 PASS, включая сквозной сценарий на реальной сцене `scenes/world/test_map.tscn` (атака → бой из 2 участников → смерть врага → victor "player" → NPC удалён).
+- Ограничение: боевые параметры NPC — явные дефолты (прототипные данные криттеров пока не подключены к мировым NPC).

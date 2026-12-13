@@ -315,3 +315,11 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 |---|---|---|
 | D-4a | Маппинг оружия в боевые поля combatant | DONE (`build_combat_weapon`) |
 | D-4b | Маппинг брони (DT/DR по типам урона) | PARTIAL — передаются `damage_resistance`/`damage_threshold` как есть |
+
+
+## World combat trigger (2026-12-12)
+
+| ID | Задача | Статус |
+|---|---|---|
+| C-1 | Атака NPC из мира (Attack вне боя) | DONE |
+| C-2 | Боевые статы NPC из прототипов криттеров Fallout 2 | PENDING — нужна привязка critter protos к мировым NPC |

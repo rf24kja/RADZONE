@@ -310,3 +310,5 @@ preview scene `scenes/art_preview/inventory_radzone_review.tscn`.
 - 2026-12-12: Игрок регистрируется как combatant в `GameManager.start_combat`; `CombatSystem` пишет урон по игроку в `player_data.hp` и запускает death flow; тест `test_player_combat.gd` 11/11.
 
 - 2026-12-12: `GameManager.build_combat_weapon()` маппит данные оружия в поля `CombatSystem` (skill, crit_chance, DamageType enum, патроны); тест `test_player_combat.gd` 18/18.
+
+- 2026-12-12: Атака NPC из мира: NPC в группе `npcs` с `build_combatant()`, Attack вне боя запускает бой с ближайшим NPC (100 px), победа удаляет NPC; `test_player_combat.gd` 29/29.

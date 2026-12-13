@@ -40,6 +40,17 @@ var _appearance_seed_used: int = 0
 @export var merchant_stock: Array[String] = []
 @export var merchant_stock_amounts: Array[int] = []
 
+# --- Combat ---
+## Stats used when combat starts with this NPC. The world NPC is a simplified
+## actor, so these are plain exported defaults, overridable per instance;
+## critter proto data can replace them once it is wired into world NPCs.
+@export var combat_hp: int = 20
+@export var combat_skill: int = 40
+@export var combat_stats: Dictionary = {
+	"might": 5, "awareness": 5, "vigor": 5, "presence": 5,
+	"intellect": 5, "dexterity": 5, "fortune": 5
+}
+
 @onready var interaction_component = $Interactable
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -51,6 +62,7 @@ var _has_spoken: bool = false
 
 func _ready() -> void:
 	print("NPC _ready: name = ", name, " path = ", get_path())
+	add_to_group("npcs")
 	# Use call_deferred to ensure autoloads are ready
 	call_deferred("_init_npc")
 	
@@ -113,6 +125,31 @@ func register_as_merchant() -> bool:
 
 func get_trade_id() -> String:
 	return merchant_id if merchant_id != "" else ("npc_" + name)
+
+func get_combat_id() -> String:
+	return "npc_" + str(name)
+
+## Combatant entry in the CombatSystem participant schema.
+func build_combatant() -> Dictionary:
+	var stats: Dictionary = combat_stats.duplicate(true)
+	var agility := int(stats.get("dexterity", 5))
+	var ap := 5 + agility / 2
+	return {
+		"id": get_combat_id(),
+		"name": npc_name,
+		"team": "enemy",
+		"hp": combat_hp,
+		"max_hp": combat_hp,
+		"ap": ap,
+		"max_ap": ap,
+		"stats": stats,
+		"skills": {
+			"small_guns": combat_skill,
+			"melee": combat_skill,
+			"unarmed": combat_skill
+		},
+		"traits": []
+	}
 
 func _on_interaction_started(interactor: Node) -> void:
 	print("NPC: _on_interaction_started CALLED! dialogue_id = ", dialogue_id, " is_merchant = ", is_merchant)

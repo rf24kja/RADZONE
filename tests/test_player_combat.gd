@@ -67,5 +67,39 @@ func _initialize() -> void:
 	_check("mapped ap_cost", int(mapped.get("ap_cost", -1)) == int(knife.get("ap_cost", 0)))
 	_check("empty weapon maps to empty", gm.build_combat_weapon({}).is_empty())
 
+	# World attack: the mobile Attack button outside combat targets the nearest NPC.
+	var world = load("res://scenes/world/test_map.tscn").instantiate()
+	root.add_child(world)
+	await process_frame
+	var world_player = world.get_node_or_null("Player")
+	var world_npc = world.get_node_or_null("TestNPC")
+	_check("world scene has Player and TestNPC", world_player != null and world_npc != null)
+	_check("NPC joins the npcs group", world_npc.is_in_group("npcs"))
+	var npc_combatant: Dictionary = world_npc.build_combatant()
+	_check("NPC combatant id", str(npc_combatant.get("id", "")) == world_npc.get_combat_id())
+	_check("NPC combatant is enemy team", str(npc_combatant.get("team", "")) == "enemy")
+	_check("NPC combatant has stats and skills", npc_combatant.has("stats") and npc_combatant.has("skills"))
+	_check("NPC in attack range", world_player.global_position.distance_to(world_npc.global_position) <= world_player.WORLD_ATTACK_RANGE)
+
+	gm.player_data["hp"] = 20
+	gm.player_data["max_hp"] = 20
+	var ended_victor := {"value": ""}
+	cs.combat_ended.connect(func(victor: String, _rewards: Dictionary): ended_victor["value"] = victor)
+	world_player._on_mobile_attack()
+	await process_frame
+	var world_state: Dictionary = cs.get_combat_state()
+	_check("world attack starts combat", bool(world_state.get("is_active", false)))
+	_check("world combat has player + NPC", (world_state.get("participants", []) as Array).size() == 2)
+	var world_enemy = cs._get_participant(world_npc.get_combat_id())
+	_check("world NPC is a combat participant", world_enemy != null)
+	if world_enemy != null:
+		world_enemy.hp = 0
+		world_enemy.is_alive = false
+		cs._check_combat_end()
+		await process_frame
+	_check("victor is player", str(ended_victor["value"]) == "player")
+	_check("defeated world NPC is removed", not is_instance_valid(world_npc) or world_npc.is_queued_for_deletion())
+	world.queue_free()
+
 	print("RESULT: ", "ALL PASS" if _failed == 0 else "FAIL", " (", _passed, " passed, ", _failed, " failed)")
 	quit(0 if _failed == 0 else 1)

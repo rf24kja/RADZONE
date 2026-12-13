@@ -20,6 +20,10 @@ var _mobile_controls = null
 var _camera: Camera2D = null
 var _camera_base_zoom: Vector2 = Vector2(1.0, 1.0)
 
+## World attack: how close an NPC must be for the Attack button to start combat.
+const WORLD_ATTACK_RANGE := 100.0
+var _world_combat_npc: Node = null
+
 # Character visual type (survivor, npc_friendly, hostile)
 @export var character_type: String = "survivor"
 
@@ -496,10 +500,45 @@ func _on_mobile_attack() -> void:
 	if cs.has_method("get_combat_state"):
 		var st: Dictionary = cs.get_combat_state()
 		if not bool(st.get("is_active", false)):
-			print("Player: mobile attack ignored - combat is not active")
+			_try_world_attack()
 			return
 	if cs.has_method("perform_player_action"):
 		cs.perform_player_action("attack")
+
+## Attack button outside combat: start combat with the nearest NPC in range.
+func _try_world_attack() -> void:
+	var gm = get_node_or_null("/root/GameManager")
+	var cs = get_node_or_null("/root/CombatSystem")
+	if gm == null or cs == null:
+		return
+	var nearest: Node = null
+	var best_distance := WORLD_ATTACK_RANGE
+	for candidate in get_tree().get_nodes_in_group("npcs"):
+		if candidate == self or not is_instance_valid(candidate) or not (candidate is Node2D):
+			continue
+		var distance := global_position.distance_to((candidate as Node2D).global_position)
+		if distance <= best_distance:
+			best_distance = distance
+			nearest = candidate
+	if nearest == null or not nearest.has_method("build_combatant"):
+		print("Player: no NPC in range to attack")
+		return
+	_world_combat_npc = nearest
+	if not cs.combat_ended.is_connected(_on_world_combat_ended):
+		cs.combat_ended.connect(_on_world_combat_ended)
+	var data: Dictionary = gm.start_combat([nearest.build_combatant()])
+	print("Player: world attack on ", nearest.name, " combat_started=", not data.is_empty())
+
+func _on_world_combat_ended(victor: String, _rewards: Dictionary) -> void:
+	var cs = get_node_or_null("/root/CombatSystem")
+	if cs and cs.combat_ended.is_connected(_on_world_combat_ended):
+		cs.combat_ended.disconnect(_on_world_combat_ended)
+	if _world_combat_npc == null or not is_instance_valid(_world_combat_npc):
+		return
+	if victor == "player":
+		print("Player: defeated world NPC ", _world_combat_npc.name)
+		_world_combat_npc.queue_free()
+	_world_combat_npc = null
 
 func _on_mobile_map() -> void:
 	print("Player: mobile Map button")
