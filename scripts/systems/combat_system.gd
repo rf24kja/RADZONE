@@ -238,15 +238,23 @@ func _ai_take_turn(actor_id: String) -> void:
 	
 	# Simple AI: find nearest enemy and attack
 	var target_id = _find_nearest_enemy(actor_id)
+	var acted := false
 	if target_id:
 		# AI occasionally uses called shots
 		if randi() % 4 == 0:
 			var body_parts = [BodyPart.HEAD, BodyPart.TORSO, BodyPart.LEFT_LEG, BodyPart.RIGHT_LEG]
 			var part = body_parts[randi() % body_parts.size()]
-			_perform_called_shot(actor_id, target_id, part)
+			acted = _perform_called_shot(actor_id, target_id, part)
 		else:
-			_perform_attack(actor_id, target_id, "aimed")
-	else:
+			acted = _perform_attack(actor_id, target_id, "aimed")
+	# The turn must always advance: a failed/blocked attack would otherwise
+	# stall combat forever, and _perform_attack only schedules _end_turn when
+	# the actor has less than 5 AP left.
+	if not acted:
+		_end_turn()
+		return
+	var actor_after = _get_participant(actor_id)
+	if _is_active and actor_after and int(actor_after.get("ap", 0)) >= 5:
 		_end_turn()
 
 func _find_nearest_enemy(actor_id: String) -> String:
@@ -356,6 +364,30 @@ func _combat_derived(participant: Dictionary) -> Dictionary:
 		return {}
 	var stats: Dictionary = participant.get("stats", {})
 	return CharacterCreationRules.derive_stats(stats, traits, int(participant.get("level", 1)), stats)
+
+## Fists fallback for a weaponless actor. Vanilla unarmed damage is the fist
+## weapon (1-2) plus the melee damage bonus (max(ST-5,1) + modifiers); the
+## player's derived stat already carries the full bonus.
+func _unarmed_weapon(attacker: Dictionary) -> Dictionary:
+	var bonus := int(_combat_derived(attacker).get("melee_damage", 0))
+	if bonus <= 0:
+		var stats: Dictionary = attacker.get("stats", {})
+		bonus = max(1, int(stats.get("might", 5)) - 5)
+	return {
+		"damage_min": 1 + bonus,
+		"damage_max": 2 + bonus,
+		"damage_type": 6,  # DamageType.MELEE
+		"ap_cost": 3,
+		"range": 1.5,
+		"skill": "unarmed",
+		"crit_chance": 0,
+		"crit_multiplier": 1.0,
+		"ammo_type": "",
+		"caliber": "",
+		"magazine_capacity": 0,
+		"current_ammo": 0,
+		"weapon_class": "unarmed",
+	}
 
 func _calculate_hit_chance(attacker: Dictionary, target: Dictionary, weapon: Dictionary, aim_mode: String) -> int:
 	var base_chance = 50
@@ -1300,8 +1332,7 @@ func _perform_attack(attacker_id: String, target_id: String, aim_mode: String) -
 	
 	var weapon = attacker.weapon
 	if not weapon or weapon.size() == 0:
-		print("No weapon equipped or empty weapon dict")
-		return false
+		weapon = _unarmed_weapon(attacker)
 	
 	# Vanilla rejects the shot before AP is spent when the magazine is empty
 	# (ranged weapons only; melee/unarmed have no magazine).
@@ -1424,7 +1455,7 @@ func _perform_called_shot(attacker_id: String, target_id: String, body_part: int
 	
 	var weapon = attacker.weapon
 	if not weapon or weapon.size() == 0:
-		return false
+		weapon = _unarmed_weapon(attacker)
 	
 	# Empty magazine blocks the shot before AP is spent (same rule as _perform_attack).
 	var magazine := int(weapon.get("magazine_capacity", 0))

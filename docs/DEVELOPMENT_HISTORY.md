@@ -316,3 +316,5 @@ preview scene `scenes/art_preview/inventory_radzone_review.tscn`.
 - 2026-12-12: Кнопка Attack в бою без выбранной цели атакует ближайшего врага (`_find_nearest_enemy`); `start_combat` даёт каждому участнику `position`; `test_player_combat.gd` 32/32.
 
 - 2026-12-13: Боеприпасы в бою (расход патрона на выстрел, блок пустого магазина, перезарядка из инвентаря игрока); починены Python-тесты (sf_headless, combat_damage); 24 Godot-теста и 6 Python-файлов зелёные.
+
+- 2026-12-13: Безоружный бой (кулачный fallback для игрока и NPC) и гарантированный конец хода ИИ, чтобы безоружный NPC не стопорил бой; player combat 44/44.

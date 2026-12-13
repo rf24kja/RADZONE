@@ -105,6 +105,35 @@ func _initialize() -> void:
 		_check("inventory ammo consumed", int(inv.get_item_count("10mm_standard")) == have_before - 2)
 	cs.force_end_combat()
 
+	# Unarmed fallback: a weaponless actor punches instead of failing.
+	var foe5 := {"id": "foe5", "name": "Foe5", "team": "enemy", "hp": 30, "max_hp": 30, "ap": 100, "max_ap": 100, "stats": {"might": 5, "awareness": 5, "vigor": 5, "presence": 5, "intellect": 5, "dexterity": 5, "fortune": 5}, "skills": {"unarmed": 300}}
+	gm.start_combat([foe5])
+	var brawler = cs._get_participant("foe5")
+	brawler["weapon"] = {}
+	brawler["ap"] = 100
+	cs._get_participant("player")["hp"] = 100
+	gm.player_data["hp"] = 100
+	var hp_before := int(cs._get_participant("player")["hp"])
+	var any_hit := false
+	for i in range(10):
+		cs._perform_attack("foe5", "player", "aimed")
+		if int(cs._get_participant("player")["hp"]) < hp_before:
+			any_hit = true
+			break
+	_check("weaponless actor attacks unarmed (damage applied)", any_hit)
+
+	# The AI turn must always advance, even when the actor cannot act.
+	gm.player_data["hp"] = 100
+	cs._get_participant("player")["hp"] = 100
+	brawler["ap"] = 10
+	cs._current_turn_index = cs._turn_order.find("foe5")
+	await cs._ai_take_turn("foe5")
+	await process_frame
+	await process_frame
+	_check("AI turn advances instead of stalling", cs._current_turn_index != cs._turn_order.find("foe5") or not cs._is_active)
+	cs.force_end_combat()
+	gm.player_data["hp"] = 20
+
 	# World attack: the mobile Attack button outside combat targets the nearest NPC.
 	var world = load("res://scenes/world/test_map.tscn").instantiate()
 	root.add_child(world)

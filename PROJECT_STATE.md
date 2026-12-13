@@ -680,3 +680,11 @@ relative to the anchor and pushed the label outside the button. Now uses
 - Тест `tests/test_player_combat.gd`: +10 проверок (расход патронов, блок пустого магазина без AP, перезарядка из инвентаря, расход патронов в инвентаре) → 42/42 PASS.
 - Ремонт Python-тестов (падали до этого не из-за игры): `scripts/test_sf_headless.py` переписан на SceneTree-скрипт (`--script`, Godot 4 API `get_frame_count(anim)`) и оформлен как pytest-тест; в `scripts/test_combat_damage.py` хелпер `test_case` переименован в `check_case`, чтобы pytest не собирал его как тест. Все 6 Python-файлов: 20 passed.
 - Регрессия: 24 Godot-теста ALL PASS (playthrough 19/19, creation 17, trade 19, UI 1242, save/load 21, campaign, audio 16/16, special 81/81, player combat 42/42, death 18/18, character visual 121, radiation, xp, ap, dtdr, npc visual 37, critical 29).
+
+
+## m01695h — Безоружный бой и гарантированный конец хода ИИ (2026-12-13)
+
+- Безоружный актор больше не проваливает атаку: при пустом слоте оружия `_unarmed_weapon()` даёт кулачный профиль (урон 1–2 + melee-бонус: `derived.melee_damage` игрока или `max(1, ST−5)` из stats NPC, тип MELEE, AP 3, скилл unarmed). Работает и для игрока без оружия, и для NPC.
+- `_ai_take_turn`: ход ИИ теперь гарантированно завершается — при неудачной атаке вызывается `_end_turn()`, а если после успешной атаки осталось ≥5 AP (отложенного `_end_turn` не будет), ход закрывается явно. Раньше безоружный NPC мог навсегда застопорить бой.
+- Тест `tests/test_player_combat.gd`: +2 проверки (безоружный NPC наносит урон; ход ИИ продвигается) → 44/44 PASS.
+- Регрессия: все 24 Godot-теста зелёные (critical fidelity Passed 29 / Failed 0).

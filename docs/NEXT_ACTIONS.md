@@ -340,3 +340,12 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | M5g-1 | Расход патронов и перезарядка из инвентаря | DONE (NPC-перезарядка пока бесплатна) |
 | M5g-2 | Ремонт Python-тестов (sf_headless, combat_damage) | DONE (20 passed) |
 | M5g-3 | Инвентари NPC и патроны в бою для них | PENDING |
+
+
+## m01695h (2026-12-13)
+
+| ID | Задача | Статус |
+|---|---|---|
+| M5h-1 | Безоружная атака (кулачный fallback) | DONE |
+| M5h-2 | Гарантированный конец хода ИИ | DONE |
+| M5h-3 | Оружие и инвентарь для NPC мира | PENDING |
