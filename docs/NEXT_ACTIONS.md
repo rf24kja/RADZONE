@@ -42,6 +42,7 @@
 | P2-4 | **Save/Load Migration** | Version handling, backward compatibility testing | P2-1 |
 | P2-5 | **Inventory Polish** | Stack splitting, quick-equip, compare tooltips | P2-1 |
 | P2-5a | Quick-equip из инвентаря | ✅ DONE: кнопка Equip/Unequip, показ надетого в сетке, канонические слоты в боевом UI/combatant (`m01695n`) | P2-5 |
+| P2-5b | Сравнение предметов | ✅ DONE: строка сравнения с надетым оружием/бронёй в DetailsPanel (`build_comparison_text`) + починен `armor_definition.gd` (`m01695o`) | P2-5 |
 
 ---
 

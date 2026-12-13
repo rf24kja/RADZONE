@@ -5,10 +5,16 @@ extends ItemDefinition
 ## All properties inherited from ItemDefinition.
 
 func get_total_dr() -> int:
-	return damage_resistance
+	var total := 0
+	for value in damage_resistance.values():
+		total += int(value)
+	return total
 
 func get_total_dt() -> int:
-	return damage_threshold
+	var total := 0
+	for value in damage_threshold.values():
+		total += int(value)
+	return total
 
 func get_elemental_resistances() -> Dictionary:
 	return {
@@ -54,10 +60,12 @@ func _validate_property(property: Dictionary) -> void:
 		push_error("Helmet must have ARMOR_HEAD equipment slot")
 	if armor_type == ArmorType.BODY and equipment_slot != EquipmentSlot.ARMOR_BODY:
 		push_error("Body armor must have ARMOR_BODY equipment slot")
-	if damage_threshold < 0:
-		push_error("Damage threshold cannot be negative")
-	if damage_resistance < 0 or damage_resistance > 100:
-		push_error("Damage resistance must be 0-100")
+	for value in damage_threshold.values():
+		if int(value) < 0:
+			push_error("Damage threshold cannot be negative")
+	for value in damage_resistance.values():
+		if int(value) < 0 or int(value) > 100:
+			push_error("Damage resistance must be 0-100")
 
 func create_instance(amount: int = 1) -> Dictionary:
 	var inst = super.create_instance(amount)

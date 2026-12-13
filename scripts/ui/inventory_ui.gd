@@ -16,6 +16,7 @@ var item_amount_label: Label
 var use_button: Button
 var drop_button: Button
 var equip_button: Button
+var comparison_label: Label
 var close_button: Button
 var weight_label: Label
 var caps_label: Label
@@ -80,6 +81,13 @@ func _ready() -> void:
 		equip_button.text = "Equip"
 		equip_button.custom_minimum_size = Vector2(120, 56)
 		details_panel.add_child(equip_button)
+	if not comparison_label and details_panel:
+		# The scene predates item comparison; add the label in code.
+		comparison_label = Label.new()
+		comparison_label.name = "ItemComparison"
+		comparison_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		comparison_label.add_theme_color_override("font_color", Color(0.75, 0.85, 1.0))
+		details_panel.add_child(comparison_label)
 	if not close_button:
 		close_button = _find_node_by_name("CloseButton")
 	if not weight_label:
@@ -254,10 +262,21 @@ func _on_item_selected(instance: Dictionary) -> void:
 	drop_button.visible = true
 	if equip_button:
 		var equipped_slot := str(instance.get("equipped_slot", ""))
-		equip_button.visible = equipped_slot != "" or str(def.equipment_slot) != ""
+		equip_button.visible = equipped_slot != "" or ItemDefinition.equipment_slot_name(int(def.equipment_slot)) != ""
 		equip_button.text = "Unequip" if equipped_slot != "" else "Equip"
+	if comparison_label:
+		comparison_label.text = _comparison_for(def)
 	
 	details_panel.visible = true
+
+func _comparison_for(def) -> String:
+	if not _inventory:
+		return ""
+	var equipped_instance: Dictionary = _inventory.get_equipped_armor() if def is ArmorDefinition else _inventory.get_equipped_weapon()
+	if equipped_instance.is_empty():
+		return ""
+	var equipped_def = _item_database.get_item(str(equipped_instance.get("item_id", ""))) if _item_database else null
+	return build_comparison_text(def, equipped_def)
 
 func _on_use_pressed() -> void:
 	if not _selected_item or not _item_database:
@@ -353,6 +372,61 @@ static func pick_equip_slot(equipment_slot: String, equipment: Dictionary) -> St
 				return "eyes"
 			return "head"
 	return ""
+
+## Reads a property from an ItemDefinition-like object or a Dictionary.
+static func _field(source, key: String, fallback: Variant = null) -> Variant:
+	if source is Dictionary:
+		return (source as Dictionary).get(key, fallback)
+	if source is Object:
+		var value: Variant = (source as Object).get(key)
+		return fallback if value == null else value
+	return fallback
+
+static func _average_damage(source) -> int:
+	var low: int = int(_field(source, "damage_min", 0))
+	var high: int = int(_field(source, "damage_max", 0))
+	return int(round((low + high) / 2.0))
+
+static func _sum_values(source, key: String) -> int:
+	var values: Variant = _field(source, key, {})
+	var total := 0
+	if values is Dictionary:
+		for value in (values as Dictionary).values():
+			total += int(value)
+	return total
+
+## Compact stat comparison shown under the item details: what changes if the
+## player equips the selected item instead of the currently equipped one.
+## Arguments are ItemDefinition-like objects (or dictionaries with the same
+## keys); returns "" when there is nothing to compare.
+static func build_comparison_text(selected, equipped) -> String:
+	if selected == null or equipped == null:
+		return ""
+	var selected_id := str(_field(selected, "item_id", ""))
+	if selected_id == "" or selected_id == str(_field(equipped, "item_id", "")):
+		return ""
+	var lines: Array[String] = []
+	var selected_damage := _average_damage(selected)
+	var equipped_damage := _average_damage(equipped)
+	if selected_damage > 0 and equipped_damage > 0 and selected_damage != equipped_damage:
+		lines.append("Damage %d → %d (%+d)" % [equipped_damage, selected_damage, selected_damage - equipped_damage])
+	var selected_ap := int(_field(selected, "ap_cost", 0))
+	var equipped_ap := int(_field(equipped, "ap_cost", 0))
+	if selected_ap > 0 and equipped_ap > 0 and selected_ap != equipped_ap:
+		lines.append("AP %d → %d" % [equipped_ap, selected_ap])
+	var selected_range := float(_field(selected, "range", 0.0))
+	var equipped_range := float(_field(equipped, "range", 0.0))
+	if selected_range > 0.0 and equipped_range > 0.0 and not is_equal_approx(selected_range, equipped_range):
+		lines.append("Range %.1f → %.1f" % [equipped_range, selected_range])
+	var selected_dr := _sum_values(selected, "damage_resistance")
+	var equipped_dr := _sum_values(equipped, "damage_resistance")
+	if selected_dr != equipped_dr:
+		lines.append("DR %d%% → %d%% (%+d)" % [equipped_dr, selected_dr, selected_dr - equipped_dr])
+	var selected_dt := _sum_values(selected, "damage_threshold")
+	var equipped_dt := _sum_values(equipped, "damage_threshold")
+	if selected_dt != equipped_dt:
+		lines.append("DT %d → %d (%+d)" % [equipped_dt, selected_dt, selected_dt - equipped_dt])
+	return "\n".join(lines)
 
 func _on_drop_pressed() -> void:
 	if not _selected_item:

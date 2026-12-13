@@ -737,3 +737,7 @@ relative to the anchor and pushed the label outside the button. Now uses
 - `combat_hud.gd` и `combat_ui.gd` больше не угадывают слоты (`weapon_right`, `right_hand`, ...), а читают канонический `get_equipped_weapon()`.
 - `inventory_ui.gd`: кнопка Equip/Unequip в DetailsPanel, надетые предметы видны в сетке с меткой «E», `static pick_equip_slot()` (одноручное → обе руки, двуручное → только основная рука, броня → body/head/eyes), экипируется ровно 1 единица из стака.
 - `tests/test_inventory_equipment.gd` (новый, 23 проверки): выбор слотов, equip/unequip, целостность стака, обмен оружия, weapon/armor в combatant, пустой combatant → 23/23 PASS. Регрессия: все Godot-тест-файлы зелёные.
+## m01695o Сравнение предметов + починка ArmorDefinition (2026-12-14)
+- В DetailsPanel инвентаря добавлена строка сравнения выбранного предмета с надетым: урон (средний), AP, дальность, суммарные DR/DT. Логика вынесена в `static build_comparison_text(selected, equipped)` (работает и с `ItemDefinition`, и со словарями) — тестируется без UI.
+- Найдено при подключении сравнения: `armor_definition.gd` не компилировался вообще (никем не использовался): `get_total_dr()`/`get_total_dt()` возвращали Dictionary вместо int, а валидация сравнивала Dictionary с числом. Исправлено: суммы по словарям DT/DR и поэлементная проверка 0–100.
+- `tests/test_inventory_equipment.gd` расширен до 30 проверок (сравнение урона/AP/дальности/DR/DT, пустое надетое, тот же предмет). Все Godot-тест-файлы зелёные.

@@ -108,6 +108,36 @@ func _run() -> void:
 	_check("no weapon key without equipment", not combatant.has("weapon"))
 	_check("no armor key without equipment", not combatant.has("armor"))
 
+	# --- comparison text (details panel) ----------------------------------
+	var weak := ItemDefinition.new()
+	weak.item_id = "test_weak"
+	weak.damage_min = 2
+	weak.damage_max = 4
+	weak.ap_cost = 4
+	weak.range = 1.0
+	var strong := ItemDefinition.new()
+	strong.item_id = "test_strong"
+	strong.damage_min = 10
+	strong.damage_max = 20
+	strong.ap_cost = 5
+	strong.range = 12.0
+	var comparison: String = InventoryUIScript.build_comparison_text(strong, weak)
+	_check("comparison reports damage", comparison.contains("Damage 3 → 15 (+12)"), comparison)
+	_check("comparison reports AP", comparison.contains("AP 4 → 5"), comparison)
+	_check("comparison reports range", comparison.contains("Range 1.0 → 12.0"), comparison)
+	_check("no comparison without an equipped item", InventoryUIScript.build_comparison_text(strong, null) == "")
+	_check("no comparison for the same item", InventoryUIScript.build_comparison_text(strong, strong) == "")
+	var light_armor := ItemDefinition.new()
+	light_armor.item_id = "light_armor"
+	light_armor.damage_resistance = {0: 5}
+	var heavy_armor := ItemDefinition.new()
+	heavy_armor.item_id = "heavy_armor"
+	heavy_armor.damage_resistance = {0: 10, 2: 20}
+	heavy_armor.damage_threshold = {0: 3}
+	var armor_comparison: String = InventoryUIScript.build_comparison_text(heavy_armor, light_armor)
+	_check("comparison reports DR", armor_comparison.contains("DR 5% → 30% (+25)"), armor_comparison)
+	_check("comparison reports DT", armor_comparison.contains("DT 0 → 3 (+3)"), armor_comparison)
+
 	if failed == 0:
 		print("RESULT: ALL PASS (%d passed, %d failed)" % [passed, failed])
 	else:
