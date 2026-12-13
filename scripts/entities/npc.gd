@@ -42,8 +42,10 @@ var _appearance_seed_used: int = 0
 
 # --- Combat ---
 ## Stats used when combat starts with this NPC. The world NPC is a simplified
-## actor, so these are plain exported defaults, overridable per instance;
-## critter proto data can replace them once it is wired into world NPCs.
+## actor, so these are plain exported defaults, overridable per instance.
+## When licensed critter prototypes are present (see CritterProtoLoader), the
+## original Fallout 2 values from the retail .pro record replace hp/ap/ac and
+## the skills below; otherwise these fallbacks stay in effect unchanged.
 @export var combat_hp: int = 20
 @export var combat_skill: int = 40
 @export var combat_stats: Dictionary = {
@@ -55,6 +57,18 @@ var _appearance_seed_used: int = 0
 ## from the inventory, and whatever remains is looted when the NPC dies.
 @export var combat_weapon_item: String = ""
 @export var combat_inventory: Dictionary = {}
+
+## Identity of the critter prototype this NPC corresponds to, if known.
+## `critter_pid` is the full original pid (0x01000000 | critter id) and
+## `critter_msg_id` is the message-table id the name comes from. Either one is
+## enough for CritterProtoLoader to supply authentic combat stats; both zero
+## means "no prototype, use the exported combat_* fallbacks".
+@export var critter_pid: int = 0
+@export var critter_msg_id: int = 0
+
+## Shared, lazily loaded critter prototype table. Static so a scene full of NPCs
+## parses the (optional, ~700 KB) generated JSON exactly once.
+static var _critter_proto_table: CritterProtoLoader = null
 
 @onready var interaction_component = $Interactable
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
@@ -135,10 +149,44 @@ func get_combat_id() -> String:
 	return "npc_" + str(name)
 
 ## Combatant entry in the CombatSystem participant schema.
+##
+## When a licensed critter prototype is available for this NPC, hp/ap/ac and
+## the combat skills come from the original .pro record (SPECIAL-derived values
+## the retail engine would use). Without one, the exported fallbacks are used
+## exactly as before.
 func build_combatant() -> Dictionary:
 	var stats: Dictionary = combat_stats.duplicate(true)
 	var agility := int(stats.get("dexterity", 5))
 	var ap := 5 + agility / 2
+	var hp := combat_hp
+	var ac := -1
+	var skills := {
+		"small_guns": combat_skill,
+		"melee": combat_skill,
+		"unarmed": combat_skill
+	}
+	var proto := _resolve_critter_proto()
+	if not proto.is_empty():
+		var overrides := _get_critter_proto_table().build_combat_overrides(proto)
+		var proto_stats: Variant = overrides.get("stats")
+		if proto_stats is Dictionary:
+			for key in (proto_stats as Dictionary).keys():
+				stats[key] = int((proto_stats as Dictionary)[key])
+		if overrides.has("hp"):
+			hp = int(overrides["hp"])
+		if overrides.has("ap"):
+			ap = int(overrides["ap"])
+		if overrides.has("ac"):
+			ac = int(overrides["ac"])
+		var proto_skills: Variant = overrides.get("skills")
+		if proto_skills is Dictionary:
+			var table: Dictionary = proto_skills
+			if table.has("small_guns"):
+				skills["small_guns"] = int(table["small_guns"])
+			if table.has("melee_weapons"):
+				skills["melee"] = int(table["melee_weapons"])
+			if table.has("unarmed"):
+				skills["unarmed"] = int(table["unarmed"])
 	var weapon := {}
 	var item_db = get_node_or_null("/root/ItemDatabase")
 	var gm = _game_manager if _game_manager else get_node_or_null("/root/GameManager")
@@ -146,24 +194,40 @@ func build_combatant() -> Dictionary:
 		var def = item_db.get_item(combat_weapon_item)
 		if def:
 			weapon = gm.build_combat_weapon(def)
-	return {
+	var combatant := {
 		"id": get_combat_id(),
 		"name": npc_name,
 		"team": "enemy",
-		"hp": combat_hp,
-		"max_hp": combat_hp,
+		"hp": hp,
+		"max_hp": hp,
 		"ap": ap,
 		"max_ap": ap,
 		"stats": stats,
-		"skills": {
-			"small_guns": combat_skill,
-			"melee": combat_skill,
-			"unarmed": combat_skill
-		},
+		"skills": skills,
 		"traits": [],
 		"weapon": weapon,
 		"inventory": combat_inventory.duplicate(true)
 	}
+	if ac >= 0:
+		# Only present when an original prototype supplied it; CombatSystem
+		# currently derives AC elsewhere, so this key is additive.
+		combatant["ac"] = ac
+		combatant["critter_pid"] = int(proto.get("pid", 0))
+	return combatant
+
+
+## Look up this NPC's prototype: pid first, then message id, then display name.
+func _resolve_critter_proto() -> Dictionary:
+	var table := _get_critter_proto_table()
+	if table.is_empty():
+		return {}
+	return table.find_proto(critter_pid, critter_msg_id, npc_name)
+
+
+static func _get_critter_proto_table() -> CritterProtoLoader:
+	if _critter_proto_table == null:
+		_critter_proto_table = CritterProtoLoader.new().load_from()
+	return _critter_proto_table
 
 func _on_interaction_started(interactor: Node) -> void:
 	print("NPC: _on_interaction_started CALLED! dialogue_id = ", dialogue_id, " is_merchant = ", is_merchant)

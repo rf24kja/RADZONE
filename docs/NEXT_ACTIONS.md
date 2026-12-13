@@ -322,7 +322,7 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | ID | Задача | Статус |
 |---|---|---|
 | C-1 | Атака NPC из мира (Attack вне боя) | DONE |
-| C-2 | Боевые статы NPC из прототипов криттеров Fallout 2 | PENDING — нужна привязка critter protos к мировым NPC |
+| C-2 | Боевые статы NPC из прототипов криттеров Fallout 2 | ✅ DONE (2026-12-14) — `scripts/tools/dat_extract.py` (DAT v1 reader) + `scripts/tools/proto_parser.py` (critter .pro, layout сверен с fallout2-ce) + `scripts/tools/gen_critter_protos.py` → `licensed_data/generated/critter_protos.json`: 483 прототипа из master.dat, 0 расхождений hp/ap/ac/carry_weight/sequence/healing_rate/critical_chance/melee_damage. Рантайм: `CritterProtoLoader` + `critter_pid`/`critter_msg_id` в `npc.gd::build_combatant()` (fail-soft: без JSON остаются export-фолбэки). `tests/test_critter_proto_loader.gd` 45/45. Осталось: проставить `critter_msg_id`/`critter_pid` в сценах/данных мира, чтобы соответствие реально срабатывало. |
 
 
 ## Mobile attack default target (2026-12-12)
