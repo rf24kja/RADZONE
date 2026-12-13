@@ -323,3 +323,11 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 |---|---|---|
 | C-1 | Атака NPC из мира (Attack вне боя) | DONE |
 | C-2 | Боевые статы NPC из прототипов криттеров Fallout 2 | PENDING — нужна привязка critter protos к мировым NPC |
+
+
+## Mobile attack default target (2026-12-12)
+
+| ID | Задача | Статус |
+|---|---|---|
+| C-3 | Attack без цели в бою (авто-ближайший враг) | DONE |
+| C-4 | Позиции бойцов в start_combat | DONE (default Vector2.ZERO) |

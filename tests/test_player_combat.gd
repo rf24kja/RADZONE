@@ -67,6 +67,19 @@ func _initialize() -> void:
 	_check("mapped ap_cost", int(mapped.get("ap_cost", -1)) == int(knife.get("ap_cost", 0)))
 	_check("empty weapon maps to empty", gm.build_combat_weapon({}).is_empty())
 
+	# Mobile attack path: no explicit target -> nearest enemy, player's turn.
+	var foe2 := {"id": "foe2", "name": "Foe2", "team": "enemy", "hp": 30, "max_hp": 30, "ap": 5, "max_ap": 5, "stats": {"might": 5, "awareness": 5, "vigor": 5, "presence": 5, "intellect": 5, "dexterity": 5, "fortune": 5}, "skills": {}}
+	gm.start_combat([foe2])
+	var me = cs._get_participant("player")
+	var other = cs._get_participant("foe2")
+	_check("participants get default positions", me != null and me.has("position") and other != null and other.has("position"))
+	me["weapon"] = {"damage_min": 5, "damage_max": 5, "damage_type": 0, "ap_cost": 3, "range": 100.0, "skill": "small_guns", "crit_chance": 0, "crit_multiplier": 1.0, "ammo_type": "", "caliber": "", "magazine_capacity": 0, "current_ammo": 0}
+	me["ap"] = 10
+	cs._current_turn_index = cs._turn_order.find("player")
+	_check("default attack target is nearest enemy", cs._find_nearest_enemy("player") == "foe2")
+	_check("mobile attack without target executes", cs.perform_player_action("attack") == true)
+	cs.force_end_combat()
+
 	# World attack: the mobile Attack button outside combat targets the nearest NPC.
 	var world = load("res://scenes/world/test_map.tscn").instantiate()
 	root.add_child(world)

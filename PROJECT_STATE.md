@@ -663,3 +663,11 @@ relative to the anchor and pushed the label outside the button. Now uses
 - `scripts/entities/player.gd`: кнопка Attack вне боя вызывает `_try_world_attack()` — ближайший NPC в радиусе `WORLD_ATTACK_RANGE` (100 px) становится целью боя через `GameManager.start_combat`; по `CombatSystem.combat_ended` при победе игрока NPC удаляется из мира (`_on_world_combat_ended`).
 - `tests/test_player_combat.gd`: 29/29 PASS, включая сквозной сценарий на реальной сцене `scenes/world/test_map.tscn` (атака → бой из 2 участников → смерть врага → victor "player" → NPC удалён).
 - Ограничение: боевые параметры NPC — явные дефолты (прототипные данные криттеров пока не подключены к мировым NPC).
+
+
+## Mobile attack without target (2026-12-12)
+
+- `CombatSystem._perform_player_action_internal`: если кнопка Attack шлёт `perform_player_action("attack")` без `target_id`, цель теперь берётся автоматически — ближайший живой враг `_find_nearest_enemy(actor_id)` (та же логика, что у AI). Аналогично для `called_shot`.
+- `start_combat()` гарантирует поле `position` (Vector2.ZERO по умолчанию) у каждого участника: `_find_nearest_enemy` и `_perform_move` больше не падают на бойцах без позиции.
+- `tests/test_player_combat.gd`: 32/32 PASS (включая «mobile attack without target executes»).
+- Регрессия: 13 Godot-скриптов ALL PASS, 2 Python-сьюта OK.

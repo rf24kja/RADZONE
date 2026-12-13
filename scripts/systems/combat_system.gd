@@ -166,6 +166,7 @@ func start_combat(participants: Array) -> Dictionary:
 		# Ensure required fields
 		participant.id = participant.get("id", "combatant_" + str(_participants.size()))
 		participant.team = participant.get("team", "enemy")
+		participant.position = participant.get("position", Vector2.ZERO)
 		participant.is_alive = true
 		participant.status_effects = []
 		participant.crippled_parts = []
@@ -287,11 +288,14 @@ func perform_called_shot_direct(attacker_id: String, target_id: String, body_par
 func _perform_player_action_internal(actor_id: String, action: String, target_id: String, extra: Dictionary) -> bool:
 	match action:
 		"attack":
-			if target_id:
-				return _perform_attack(actor_id, target_id, extra.get("aim_mode", "normal"))
+			# The mobile Attack button sends no target: default to the nearest enemy.
+			var attack_target := target_id if target_id else _find_nearest_enemy(actor_id)
+			if attack_target:
+				return _perform_attack(actor_id, attack_target, extra.get("aim_mode", "normal"))
 		"called_shot":
-			if target_id and extra.has("body_part"):
-				return _perform_called_shot(actor_id, target_id, extra.body_part)
+			var called_target := target_id if target_id else _find_nearest_enemy(actor_id)
+			if called_target and extra.has("body_part"):
+				return _perform_called_shot(actor_id, called_target, extra.body_part)
 		"reload":
 			return _perform_reload(actor_id)
 		"use_item":
