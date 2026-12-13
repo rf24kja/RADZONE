@@ -326,3 +326,4 @@ preview scene `scenes/art_preview/inventory_radzone_review.tscn`.
 - 2026-12-13: Экран level-up: очки навыков и выбор перков через CharacterSystem, GameManager-хук; level-up UI 15/15.
 - 2026-12-13: Пункт Level Up в пауза-меню: экран очков доступен в любой момент, LevelUpUI работает поверх паузы; level-up UI 19/19.
 - 2026-12-14: Android APK пересобран и подписан; mobile-рендерер переключён на gl_compatibility (Vulkan present error 5 на эмуляторе); проверено отображение меню и CharacterCreationUI на Android.
+- 2026-12-14: Бэклог сверен с фактическим состоянием: Android-QA строки (M4-5, M5-4, M5a-2, M5c-4, I7-4, R-1) обновлены после GL-фикса, закрыты C-7, M2-7, M5b-3, M4-7, D-3; исправлена ошибочная причина чёрного screencap.

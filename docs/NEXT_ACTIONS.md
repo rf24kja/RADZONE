@@ -161,7 +161,7 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 
 | ID | Task | Status |
 |----|------|--------|
-| R-1 | Attach Android device/emulator → install APK → playthrough smoke test | ✅ DONE: Release APK installs & boots on emulator (0 SCRIPT ERROR / 0 crash); full 19-step gameplay validated headlessly (`test_full_playthrough.gd` 19/19 PASS). ADB screencap black = emulator GPU capture limitation; same code visually confirmed via desktop viewport capture + debug APK. |
+| R-1 | Attach Android device/emulator → install APK → playthrough smoke test | ✅ APK installs & boots on emulator; 19-step playthrough validated headlessly (`test_full_playthrough.gd` 19/19 PASS). Чёрный ADB-screencap был следствием Vulkan present error 5 (не ограничения захвата) — после GL-фикса кадры видны; полный интерактивный проход на Android не выполнен |
 | R-2 | Owner decision: merge PR #36 / #38 / Wave13 review branch | PENDING owner |
 | R-3 | Implement virtual joystick + safe-area insets for full mobile control | ✅ DONE (this branch): `scripts/ui/mobile_controls.gd` + `scenes/ui/mobile_controls.tscn`, joystick branch in `player.gd`, test 54/54 PASS. Android on-device validation still pending (R-1). |
 | R-4 | Android visual QA of RADZONE draft art (all staged_unapproved) | NOT STARTED |
@@ -182,7 +182,7 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | C-4 | JSON.parse_string Godot 3→4 API bugs | ✅ DONE — `scripts/quest_manager.gd` + `scripts/core/save_system.gd` return Dictionary directly. |
 | C-5 | Wire campaign root into main scene / playable loop | PENDING |
 | C-6 | Real 19-step playthrough automation | PENDING |
-| C-7 | Rebuild + re-sign APK with new code, SHA256 | PENDING |
+| C-7 | Rebuild + re-sign APK with new code, SHA256 | ✅ DONE (2026-12-14): `RADZONE_Release_2026-12-14_signed.apk` 188 054 913 B, SHA256 `DB8605C0…A5E33C`, apksigner OK, 4 ABI (m01695m) |
 | C-8 | Android emulator install/screenshots/logcat | ✅ DONE (with caveat): install + launch + logcat OK (0 SCRIPT ERROR); ADB screencap remains black due to emulator GPU/compositor capture limitation, not a game defect — visual confirmation via desktop capture `artifacts/qa/campaign_playable_desktop.png`. |
 | M1-1 | Full new-game character creation (m01691) | ✅ DONE — commit `9897e08`; creation scene/API, vanilla formulas, save/load, 12/12 test PASS, step 3 of playthrough PASS. |
 | M1-2 | Full barter/trade with merchants (m01691) | ✅ DONE — commit `64830b4`; TradeSystem, merchant NPC, two-pane UI, vanilla buy formula, atomic buy/sell, save/load, 15/15 trade tests, step 14 of playthrough PASS. |
@@ -200,7 +200,7 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | M2-4 | Barter reaction + party-best + real barter_mod caller | DONE - vanilla thresholds, party-best includes player, dialogue/NPC/UI plumbing, save wrapper backward compatible |
 | M2-5 | Numeric source-backed tests | DONE - special fidelity 81/81, creation 13/13, trade 19/19, full regression green |
 | M2-6 | Docs / PR #39 | DONE - matrix + project docs updated, commits pushed, PR description updated; PR remains OPEN |
-| M2-7 | Rebuild signed APK after m01692 | PENDING - not requested by m01692; current APK reflects m01691 only |
+| M2-7 | Rebuild signed APK after m01692 | ✅ DONE (2026-12-14): APK пересобран и подписан, см. m01695m / C-7 |
 
 ## m01693 — Next actions after vanilla fidelity closure (2026-12-10)
 
@@ -226,9 +226,9 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | M4-2 | Android back открывает паузу | DONE (player.gd) |
 | M4-3 | CombatUI реально инстанцируется в бою | DONE (playthrough 19/19) |
 | M4-4 | APK m01694 собран и подписан | DONE (SHA256 в PROJECT_STATE.md) |
-| M4-5 | Визуальный QA на Android | PENDING — GPU эмулятора не рендерит (Vulkan present error 5; GLES shader link failed). Нужен реальный девайс или эмулятор с рабочим GPU |
+| M4-5 | Визуальный QA на Android | PARTIAL (2026-12-14): с `renderer/rendering_method.mobile="gl_compatibility"` игра рендерится на эмуляторе; меню и CharacterCreationUI подтверждены скриншотами и logcat. Полный интерактивный проход не выполнен |
 | M4-6 | Лицензионные данные .local в APK / импорт через user://fallout2_data | PENDING — без данных кампания на устройстве пустая |
-| M4-7 | Аудио (сейчас есть только громкость в настройках) | PENDING |
+| M4-7 | Аудио (сейчас есть только громкость в настройках) | ✅ DONE: autoload `AudioManager` + SFX (клик/выстрел), тест 16/16 (`27ce582`) |
 | M4-8 | Sex Appeal / Bloody Mess / age-модификаторы | BLOCKED/PARTIAL (см. m01693) |
 
 
@@ -239,7 +239,7 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | M5-1 | 16 Traits отображаются в создании персонажа (было 10) | DONE (TRAIT_ORDER) |
 | M5-2 | Данные кампании упакованы в локальный APK | DONE (`licensed_data/generated`, gitignored) |
 | M5-3 | APK m01695 собран и подписан | DONE (SHA256 в PROJECT_STATE.md) |
-| M5-4 | Visual/interactive QA на Android | PENDING — эмулятор на llvmpipe замирает; нужен реальный девайс |
+| M5-4 | Visual/interactive QA на Android | PARTIAL (2026-12-14): см. M4-5 — GL-рендер работает, меню и создание персонажа видны; полный проход не выполнен |
 | M5-5 | Аудио, радиация (нет ассетов/данных предметов) | BLOCKED — нет исходных данных |
 
 
@@ -248,7 +248,7 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | ID | Задача | Статус |
 |---|---|---|
 | M5a-1 | Android package name = `asia.go24.wastelandprototype` | DONE (Godot 4 ключи `package/unique_name`/`package/name`) |
-| M5a-2 | Visual/interactive QA на Android | PENDING — эмулятор не представляет Vulkan-кадр (error 5) на этом хосте |
+| M5a-2 | Visual/interactive QA на Android | PARTIAL (2026-12-14): см. M4-5 — GL-рендер работает на эмуляторе |
 
 
 ## m01695b (2026-12-12)
@@ -257,7 +257,7 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 |---|---|---|
 | M5b-1 | SFX-ассеты и AudioManager | DONE (4 сгенерированных WAV, автоклик, выстрел) |
 | M5b-2 | Иконки приложения (icon/foreground/background) | DONE (процедурные PNG) |
-| M5b-3 | Оригинальные звуки Fallout 2 (.ACM) | PENDING — нужен декодер ACM (sound_decoder.cc) |
+| M5b-3 | Оригинальные звуки Fallout 2 (.ACM) | ✅ DONE: декодер портирован (`scripts/tools/acm_to_wav.py`), 1361 ACM → WAV в `licensed_data/generated/sound/` |
 
 
 ## m01695c (2026-12-12)
@@ -267,7 +267,7 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | M5c-1 | Ребрендинг RADZONE (проект, пресеты, GitHub) | DONE |
 | M5c-2 | Чистая сборка без лицензионных данных | DONE (0 записей licensed_data в APK) |
 | M5c-3 | Оригинальные SFX Fallout 2 (ACM → WAV) | DONE локально (в сборку не входят) |
-| M5c-4 | Визуальный QA на Android | BLOCKED (Vulkan present error 5 на эмуляторе) |
+| M5c-4 | Визуальный QA на Android | PARTIAL (2026-12-14): см. M4-5 — GL-рендер работает на эмуляторе |
 
 
 ## Issue #7 (2026-12-12)
@@ -277,7 +277,7 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | I7-1 | Видимое оружие/броня игрока, 8 направлений | DONE (121/121 тест) |
 | I7-2 | Ремонт legacy SpriteFrames | DONE (25 оружий + 4 armor tier) |
 | I7-3 | NPC/companion визуалы, adult/elder/child rigs | PENDING |
-| I7-4 | Android-скриншоты | BLOCKED (Vulkan present error 5 на эмуляторе) |
+| I7-4 | Android-скриншоты | PARTIAL (2026-12-14): скриншоты получены (меню, создание персонажа) после GL-фикса; полный проход не выполнен |
 | I2-1 | Issue #2: PNG-мастера v2 | BLOCKED: нужен архив `RADZONE_Visual_Development_v2_2026-11-09.zip` (SHA-256 3e3e7f15…) |
 
 - 2026-12-12: I7-3 обновлён: seed-вариация NPC (tint/scale) DONE с тестом 37/37; distinct rigs (elder/child) PENDING — нужен новый арт.
@@ -289,7 +289,7 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 |---|---|---|
 | M5e-1 | RadiationSystem по ванильным правилам | DONE (44 проверки) |
 | M5e-2 | RadAway/rad-источники в данных | PENDING — в данных нет предметов с reduce_rad и rad-источников |
-| M5e-3 | Смерть персонажа от радиации | PENDING — нужно решение по death flow в GameManager |
+| M5e-3 | Смерть персонажа от радиации | PARTIAL: death flow игрока реализован; отдельная радиационная смерть не покрыта тестом |
 
 
 ## Death flow (2026-12-12)
@@ -298,14 +298,14 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 |---|---|---|
 | D-1 | Смерть при hp <= 0 и фатальной радиации | DONE |
 | D-2 | Death screen с загрузкой сохранения и выходом в меню | DONE |
-| D-3 | Источники урона игроку в мире (бой) | PENDING — игрок пока не регистрируется как combatant |
+| D-3 | Источники урона игроку в мире (бой) | ✅ DONE: игрок участвует в бою (player combatant, `7b56110`), NPC мира атакуют |
 
 
 ## Player combatant (2026-12-12)
 
 | ID | Задача | Статус |
 |---|---|---|
-| D-3 | Источники урона игроку в мире (бой) | DONE (player combatant + HP write-back; D-3 из таблицы выше закрыт этой секцией) |
+| D-3 | Источники урона игроку в мире (бой) | ✅ DONE: игрок участвует в бою (player combatant, `7b56110`), NPC мира атакуют |
 | D-4 | Маппинг экипировки в боевые поля combatant | PARTIAL — оружие/броня передаются как есть из Inventory |
 
 
