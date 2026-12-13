@@ -105,6 +105,35 @@ func _initialize() -> void:
 		_check("inventory ammo consumed", int(inv.get_item_count("10mm_standard")) == have_before - 2)
 	cs.force_end_combat()
 
+	# Burst fires every loaded round in one action (not one shot for the price of three).
+	var foe6 := {"id": "foe6", "name": "Foe6", "team": "enemy", "hp": 500, "max_hp": 500, "ap": 5, "max_ap": 5, "stats": {"might": 5, "awareness": 5, "vigor": 5, "presence": 5, "intellect": 5, "dexterity": 5, "fortune": 5}, "skills": {}}
+	gm.start_combat([foe6])
+	var burst_gunner = cs._get_participant("player")
+	burst_gunner["weapon"] = {"damage_min": 2, "damage_max": 2, "damage_type": 0, "ap_cost": 2, "range": 100.0, "skill": "small_guns", "crit_chance": 0, "crit_multiplier": 1.0, "ammo_type": "", "magazine_capacity": 10, "current_ammo": 5, "burst_shots": 3}
+	burst_gunner["ap"] = 10
+	cs._current_turn_index = cs._turn_order.find("player")
+	var burst_target = cs._get_participant("foe6")
+	var events: Array = []
+	var collect = func(_attacker_id: String, action: String, _target_id: String, data: Dictionary) -> void:
+		if action == "attack":
+			events.append(data)
+	cs.action_performed.connect(collect)
+	_check("burst attack executes", cs._perform_attack("player", "foe6", "burst") == true)
+	_check("burst consumed burst_shots rounds", int(burst_gunner["weapon"]["current_ammo"]) == 2)
+	var burst_damage := 0
+	for e in events:
+		burst_damage += int(e.get("damage", 0))
+	_check("burst damage is the sum of all resolved rounds", 500 - int(burst_target["hp"]) == burst_damage)
+	burst_gunner["weapon"]["current_ammo"] = 1
+	cs._perform_attack("player", "foe6", "burst")
+	_check("burst drains only loaded rounds", int(burst_gunner["weapon"]["current_ammo"]) == 0)
+	cs.action_performed.disconnect(collect)
+	cs.force_end_combat()
+	# Let any deferred _end_turn from the low-AP burst run while combat is
+	# inactive (its guard drops it) so it cannot advance the next combat.
+	await process_frame
+	await process_frame
+
 	# Unarmed fallback: a weaponless actor punches instead of failing.
 	var foe5 := {"id": "foe5", "name": "Foe5", "team": "enemy", "hp": 30, "max_hp": 30, "ap": 100, "max_ap": 100, "stats": {"might": 5, "awareness": 5, "vigor": 5, "presence": 5, "intellect": 5, "dexterity": 5, "fortune": 5}, "skills": {"unarmed": 300}}
 	gm.start_combat([foe5])

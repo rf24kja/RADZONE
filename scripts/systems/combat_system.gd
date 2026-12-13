@@ -1353,17 +1353,21 @@ func _perform_attack(attacker_id: String, target_id: String, aim_mode: String) -
 		return false
 	
 	attacker.ap -= ap_cost
-	# A fired round is consumed even on a miss; burst spends its burst rounds.
+	# Rounds are consumed even on a miss: a single shot fires one, a burst
+	# fires min(burst_shots, loaded) rounds, each resolved separately below.
+	var burst_rounds := 1
+	if aim_mode == "burst":
+		burst_rounds = int(weapon.get("burst_shots", 3))
+		if magazine > 0:
+			burst_rounds = min(burst_rounds, int(weapon.get("current_ammo", 0)))
 	if magazine > 0:
-		var rounds := int(weapon.get("burst_shots", 3)) if aim_mode == "burst" else 1
-		weapon.current_ammo = max(0, int(weapon.get("current_ammo", 0)) - rounds)
+		weapon.current_ammo = max(0, int(weapon.get("current_ammo", 0)) - burst_rounds)
 	var audio_manager = get_node_or_null("/root/AudioManager")
 	if audio_manager:
 		audio_manager.play("gunshot")
 	
 	# Calculate hit chance
 	var hit_chance = _calculate_hit_chance(attacker, target, weapon, aim_mode)
-	var roll = randi() % 100
 	# Vanilla jinxed is a PLAYER trait/perk that upgrades ANY attacker's failure,
 	# so it must be resolved from the player, never from the acting critter
 	# (combat.cc:3856-3862) - handled inside _resolve_miss_outcome().
@@ -1373,46 +1377,59 @@ func _perform_attack(attacker_id: String, target_id: String, aim_mode: String) -
 	var result_type = CombatResult.MISS
 	var critical_data = {}
 	var cf_effects: Array = []
-	
-	if roll < hit_chance:
-		# Hit!
-		result_type = CombatResult.HIT
-		damage = _calculate_damage(attacker, target, weapon, aim_mode)
-		var bypass_armor := false
-		
-		# Critical check
-		var crit_chance = weapon.get("crit_chance", 5) + int(_combat_derived(attacker).get("critical_chance", attacker.stats.get("fortune", 5)))
-		if roll < crit_chance:
-			result_type = CombatResult.CRITICAL
-			is_critical = true
-			# Use vanilla critical hit tables instead of simple multiplier
-			# For normal attacks, use UNCALLED hit location
-			var hit_location = BodyPart.TORSO  # Default torso for non-called shots
-			critical_data = _resolve_critical_hit(attacker, target, weapon, hit_location, damage)
-			damage = critical_data.damage
-			bypass_armor = bool(critical_data.get("bypass_armor", false))
-		
-		# Apply damage with ammo modifiers
-		var ammo_type = weapon.get("ammo_type", "")
-		actual_damage = _apply_damage(target, damage, weapon.get("damage_type", DamageType.NORMAL), ammo_type, weapon, attacker, bypass_armor)
-		target.hp = max(0, target.hp - actual_damage)
-		_sync_player_target_hp(target)
-		
-		if target.hp <= 0:
-			target.is_alive = false
-			_on_combatant_death(target_id, attacker_id)
-	
+	var any_hit := false
+	var any_crit := false
+	var miss_result := CombatResult.MISS
+	var roll := 0
+	for burst_index in range(burst_rounds):
+		if not target.is_alive:
+			break
+		roll = randi() % 100
+		if roll < hit_chance:
+			# Hit!
+			any_hit = true
+			var round_damage = _calculate_damage(attacker, target, weapon, aim_mode)
+			var bypass_armor := false
+			
+			# Critical check
+			var crit_chance = weapon.get("crit_chance", 5) + int(_combat_derived(attacker).get("critical_chance", attacker.stats.get("fortune", 5)))
+			if roll < crit_chance:
+				any_crit = true
+				is_critical = true
+				# Use vanilla critical hit tables instead of simple multiplier
+				# For normal attacks, use UNCALLED hit location
+				var hit_location = BodyPart.TORSO  # Default torso for non-called shots
+				critical_data = _resolve_critical_hit(attacker, target, weapon, hit_location, round_damage)
+				round_damage = critical_data.damage
+				bypass_armor = bool(critical_data.get("bypass_armor", false))
+			
+			# Apply damage with ammo modifiers
+			var ammo_type = weapon.get("ammo_type", "")
+			var round_actual = _apply_damage(target, round_damage, weapon.get("damage_type", DamageType.NORMAL), ammo_type, weapon, attacker, bypass_armor)
+			damage += round_damage
+			actual_damage += round_actual
+			target.hp = max(0, target.hp - round_actual)
+			_sync_player_target_hp(target)
+			
+			if target.hp <= 0:
+				target.is_alive = false
+				_on_combatant_death(target_id, attacker_id)
+				break
+		elif burst_index == 0:
+			# Vanilla miss handling: base critical-failure margin rule (random.cc:101-131)
+			# followed by the player-scoped jinxed upgrade (combat.cc:3856-3862).
+			var miss_outcome = _resolve_miss_outcome(hit_chance, roll)
+			miss_result = miss_outcome.result
+			if miss_result == CombatResult.CRITICAL_FAILURE:
+				critical_data = {
+					"critical_failure": true,
+					"source": miss_outcome.source
+				}
+				cf_effects = _apply_critical_failure(attacker, weapon)
+	if any_hit:
+		result_type = CombatResult.CRITICAL if any_crit else CombatResult.HIT
 	else:
-		# Vanilla miss handling: base critical-failure margin rule (random.cc:101-131)
-		# followed by the player-scoped jinxed upgrade (combat.cc:3856-3862).
-		var miss_outcome = _resolve_miss_outcome(hit_chance, roll)
-		result_type = miss_outcome.result
-		if result_type == CombatResult.CRITICAL_FAILURE:
-			critical_data = {
-				"critical_failure": true,
-				"source": miss_outcome.source
-			}
-			cf_effects = _apply_critical_failure(attacker, weapon)
+		result_type = miss_result
 	
 	var result = {
 		"attacker": attacker_id,

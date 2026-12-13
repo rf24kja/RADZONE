@@ -349,3 +349,11 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | M5h-1 | Безоружная атака (кулачный fallback) | DONE |
 | M5h-2 | Гарантированный конец хода ИИ | DONE |
 | M5h-3 | Оружие и инвентарь для NPC мира | PENDING |
+
+
+## m01695i (2026-12-13)
+
+| ID | Задача | Статус |
+|---|---|---|
+| M5i-1 | Реальный burst-огонь (несколько раундов за атаку) | DONE |
+| M5i-2 | Инвентарь NPC мира (патроны для перезарядки, лут) | PENDING |
