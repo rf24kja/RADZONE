@@ -324,3 +324,4 @@ preview scene `scenes/art_preview/inventory_radzone_review.tscn`.
 - 2026-12-13: Предметы в бою: лечение/химикаты через инвентарь с тратой AP, кнопка Use Item открывает инвентарь; player combat 51/51.
 - 2026-12-13: NPC-инвентарь в бою: перезарядка NPC из своего инвентаря, лут с побеждённых (предметы, патроны, оружие) через боевые награды, защита от повторной выдачи; npc.gd combat_inventory/combat_weapon_item, build_combat_weapon item_id; player combat 56/56.
 - 2026-12-13: Экран level-up: очки навыков и выбор перков через CharacterSystem, GameManager-хук; level-up UI 15/15.
+- 2026-12-13: Пункт Level Up в пауза-меню: экран очков доступен в любой момент, LevelUpUI работает поверх паузы; level-up UI 19/19.

@@ -18,6 +18,7 @@ var _prev_state: int = STATE_PLAYING
 var _resume_button
 var _save_button
 var _quest_log_button
+var _level_up_button: Button = null
 var _options_button
 var _main_menu_button
 var _status_label
@@ -40,6 +41,16 @@ func _ready() -> void:
 	_connect_button(_quest_log_button, "_on_quest_log_pressed")
 	_connect_button(_options_button, "_on_options_pressed")
 	_connect_button(_main_menu_button, "_on_main_menu_pressed")
+	# Level-up entry is added in code: it only exists when points are pending.
+	_level_up_button = Button.new()
+	_level_up_button.text = "Level Up"
+	_level_up_button.visible = false
+	var box := get_node_or_null("Center/Panel/Margin/Box")
+	if box != null:
+		box.add_child(_level_up_button)
+		if _quest_log_button != null:
+			box.move_child(_level_up_button, _quest_log_button.get_index() + 1)
+	_connect_button(_level_up_button, "_on_level_up_pressed")
 	hide()
 	if _status_label != null:
 		_status_label.text = ""
@@ -55,7 +66,28 @@ func show_menu() -> void:
 		gm.call("change_state", STATE_PAUSED)
 	if _status_label != null:
 		_status_label.text = ""
+	_update_level_up_button()
 	show()
+
+
+## Shows the level-up entry only while skill/perk points are pending, so
+## points can always be spent even after the screen was closed once.
+func _update_level_up_button() -> void:
+	if _level_up_button == null:
+		return
+	var pending := 0
+	var cs := get_node_or_null("/root/CharacterSystem")
+	if cs != null:
+		pending = int(cs.character_data.get("unspent_skill_points", 0)) + int(cs.character_data.get("unspent_perk_points", 0))
+	_level_up_button.visible = pending > 0
+	_level_up_button.text = "Level Up (%d)" % pending
+
+
+func _on_level_up_pressed() -> void:
+	var gm := _get_game_manager()
+	if gm != null and gm.has_method("_show_level_up_ui"):
+		gm.call("_show_level_up_ui")
+	_update_level_up_button()
 
 
 ## Closes the menu and restores the state that was active before pausing.

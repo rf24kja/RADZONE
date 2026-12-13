@@ -1,4 +1,4 @@
-extends Control
+extends CanvasLayer
 class_name LevelUpUI
 
 ## Level-up screen: spend skill points and pick perks.
@@ -37,6 +37,7 @@ const SKILL_LABELS := {
 const BUTTON_MIN_SIZE := Vector2(72, 56)
 const DONE_BUTTON_MIN_SIZE := Vector2(200, 64)
 
+var _content: Control = null
 var _title_label: Label = null
 var _points_label: Label = null
 var _skills_box: VBoxContainer = null
@@ -50,15 +51,20 @@ var skill_rows: Dictionary = {}
 var perk_rows: Dictionary = {}
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
-	visible = false
+	layer = 120
+	# Must keep working while the pause menu froze the tree.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_content = Control.new()
+	_content.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_content)
 	_build()
+	_content.visible = false
 
 func _build() -> void:
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.72)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(dim)
+	_content.add_child(dim)
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -66,7 +72,7 @@ func _build() -> void:
 	margin.add_theme_constant_override("margin_right", 32)
 	margin.add_theme_constant_override("margin_top", 20)
 	margin.add_theme_constant_override("margin_bottom", 20)
-	add_child(margin)
+	_content.add_child(margin)
 
 	var panel := PanelContainer.new()
 	margin.add_child(panel)
@@ -122,14 +128,14 @@ func _build() -> void:
 
 ## Opens the screen and refreshes it from CharacterSystem.
 func show_level_up() -> void:
-	visible = true
+	_content.visible = true
 	_refresh()
 
 func is_open() -> bool:
-	return visible
+	return _content != null and _content.visible
 
 func close() -> void:
-	visible = false
+	_content.visible = false
 	closed.emit()
 
 func _refresh() -> void:

@@ -95,6 +95,25 @@ func _run() -> void:
 	gm._on_level_up(2, 0, false)
 	_check("no screen without points", not gm._level_up_ui.is_open())
 
+	# --- pause menu entry ---------------------------------------------------
+	cs.character_data.unspent_skill_points = 2
+	var pause = load("res://scenes/ui/pause_menu.tscn").instantiate()
+	root.add_child(pause)
+	await process_frame
+	_check("pause menu has a level-up entry", pause._level_up_button != null)
+	pause._update_level_up_button()
+	_check("entry visible with pending points",
+		pause._level_up_button != null and pause._level_up_button.visible
+		and pause._level_up_button.text.contains("2"))
+	if pause._level_up_button != null:
+		pause._level_up_button.pressed.emit()
+	_check("pause entry opens the screen", gm._level_up_ui != null and gm._level_up_ui.is_open())
+	gm._level_up_ui.close()
+	cs.character_data.unspent_skill_points = 0
+	pause._update_level_up_button()
+	_check("entry hidden without points", not pause._level_up_button.visible)
+	pause.free()
+
 	ui.free()
 	if gm._level_up_ui != null:
 		gm._level_up_ui.free()
