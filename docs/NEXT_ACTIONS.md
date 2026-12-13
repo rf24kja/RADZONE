@@ -164,7 +164,7 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | R-1 | Attach Android device/emulator → install APK → playthrough smoke test | ✅ APK installs & boots on emulator; 19-step playthrough validated headlessly (`test_full_playthrough.gd` 19/19 PASS). Чёрный ADB-screencap был следствием Vulkan present error 5 (не ограничения захвата) — после GL-фикса кадры видны; полный интерактивный проход на Android не выполнен |
 | R-2 | Owner decision: merge PR #36 / #38 / Wave13 review branch | PENDING owner |
 | R-3 | Implement virtual joystick + safe-area insets for full mobile control | ✅ DONE (this branch): `scripts/ui/mobile_controls.gd` + `scenes/ui/mobile_controls.tscn`, joystick branch in `player.gd`, test 54/54 PASS. Android on-device validation still pending (R-1). |
-| R-4 | Android visual QA of RADZONE draft art (all staged_unapproved) | NOT STARTED |
+| R-4 | Android visual QA of RADZONE draft art (all staged_unapproved) | PARTIAL (2026-12-14): после GL-фикса скриншоты на Android снова возможны; проверены меню и CharacterCreationUI, арт-сцены ещё нет |
 | R-5 | Integrate remaining RADZONE categories after art approval | PENDING art approval |
 
 **Release 1.0 status**: integration branch `release/1.0-integration` pushed (`d5370f6`, `092b1ce`); signed APK built with SHA256 `61cca9564075d3cd00ffdc3c6e382804c305106a5530b3f8d814444680bb23ab`; 13 tests green. NOT a final release — runtime playthrough + owner PR decisions pending.
@@ -180,7 +180,7 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | C-2 | Write DAT/MSG/PRO/MAP importer | ✅ DONE — `tools/fallout2_import/` (dat_reader, msg_parser, pro_parser, map_parser, import_all). `--verify` OK: items 492 / critters 483 / quests 113 / locations 80 / maps 171 / dialogues 801. Output stays in gitignored `.local/generated/`. |
 | C-3 | Campaign engine layer (world map, locations, quests, dialogues) | ✅ DONE — `scripts/campaign/` (9 files), `scenes/campaign/campaign_root.tscn`, test 53 checks PASS. Consumes importer JSON via defensive adapter, graceful degradation without licensed data. |
 | C-4 | JSON.parse_string Godot 3→4 API bugs | ✅ DONE — `scripts/quest_manager.gd` + `scripts/core/save_system.gd` return Dictionary directly. |
-| C-5 | Wire campaign root into main scene / playable loop | PENDING |
+| C-5 | Wire campaign root into main scene / playable loop | ✅ DONE: `game_manager.gd:201` (`current_map = "campaign_root"`) и `game_manager.gd:465` загружают `res://scenes/campaign/campaign_root.tscn`; `campaign_root.gd` создаёт игрока и карту |
 | C-6 | Real 19-step playthrough automation | PENDING |
 | C-7 | Rebuild + re-sign APK with new code, SHA256 | ✅ DONE (2026-12-14): `RADZONE_Release_2026-12-14_signed.apk` 188 054 913 B, SHA256 `DB8605C0…A5E33C`, apksigner OK, 4 ABI (m01695m) |
 | C-8 | Android emulator install/screenshots/logcat | ✅ DONE (with caveat): install + launch + logcat OK (0 SCRIPT ERROR); ADB screencap remains black due to emulator GPU/compositor capture limitation, not a game defect — visual confirmation via desktop capture `artifacts/qa/campaign_playable_desktop.png`. |
