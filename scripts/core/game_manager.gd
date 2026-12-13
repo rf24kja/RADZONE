@@ -609,7 +609,22 @@ func _on_level_up(new_level: int, skill_points: int, perk_available: bool) -> vo
 	if cs:
 		player_data.xp_to_next = cs.xp_for_level(new_level + 1) - player_data.xp
 	_get_eventbus().emit("level_up", [new_level, skill_points, perk_available])
+	if skill_points > 0 or perk_available:
+		_show_level_up_ui()
 	print("Level up synced to GameManager: level ", new_level)
+
+var _level_up_ui = null
+
+## Opens the level-up screen (skill points + perk picks). The screen reads and
+## spends through CharacterSystem, so nothing is duplicated here.
+func _show_level_up_ui() -> void:
+	if _level_up_ui == null:
+		var ui_script = load("res://scripts/ui/level_up_ui.gd")
+		if ui_script == null:
+			return
+		_level_up_ui = ui_script.new()
+		add_child(_level_up_ui)
+	_level_up_ui.show_level_up()
 
 func _on_xp_gained(amount: int, total_xp: int) -> void:
 	player_data.xp = total_xp
