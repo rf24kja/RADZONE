@@ -727,3 +727,13 @@ relative to the anchor and pushed the label outside the button. Now uses
 - Причина долгого «чёрного экрана» на Android: в `project.godot` базовый рендерер `gl_compatibility`, но для feature-tag `mobile` действовало значение по умолчанию (Vulkan), а Vulkan-презентация на эмуляторе падает: `ERROR: Couldn't present to Vulkan queue (VkResult error 5)` (и с swiftshader, и с host GPU). Добавлен `renderer/rendering_method.mobile="gl_compatibility"` → игра рендерится на эмуляторе.
 - Проверено на эмуляторе (x86_64): главное меню отображается, тап по первому пункту открывает CharacterCreationUI (скриншоты + дерево узлов в logcat). Полный интерактивный проход на Android не выполнен.
 - Экспорт хранит проект loose-файлами в `assets/` (без .pck), поэтому renderer-настройку можно проверить прямо в APK (`assets/project.binary`).
+
+## m01695n Quick-Equip из инвентаря (2026-12-14)
+- Корневой дефект найден аудитом: `ItemDefinition.equipment_slot` — enum int (EquipmentSlot), но `Inventory.can_equip` сравнивал `str(def.equipment_slot)` ("0", "1", ...) со строковыми именами `EQUIPMENT_SLOT_TYPES` → экипировка всегда отклонялась. Хуже: `item_database.gd` маппил JSON-имена по устаревшей схеме (`WEAPON_RANGED_TWO_HAND`, `WEAPON_RANGED_ONE_HAND`, `ARMOR_HELMET`), поэтому все 46 оружий и 6 шлемов парсились как `WEAPON_MELEE`.
+- `item_definition.gd`: новый `static func equipment_slot_name(slot: int) -> String` (единственный правильный способ превратить enum в имя слота).
+- `item_database.gd`: маппинг приведён к реальному enum (`WEAPON_MELEE:0, WEAPON_PRIMARY:1, WEAPON_TWO_HANDED:2, ARMOR_BODY:3, ARMOR_HEAD:4`) с легаси-алиасами старых имён.
+- `inventory.gd`: `can_equip` использует name-хелпер; добавлены канонические аксессоры `get_equipped_weapon()` (weapon_primary → weapon_secondary) и `get_equipped_armor()` (body).
+- `game_manager.gd`: `build_player_combatant()` резолвит надетые инстансы в определения и передаёт оружие через `build_combat_weapon()`, броню — как DT/DR-словари; `build_combat_weapon(item)` принимает и `ItemDefinition`, и `Dictionary` (объект нормализуется через `get_property_list()`).
+- `combat_hud.gd` и `combat_ui.gd` больше не угадывают слоты (`weapon_right`, `right_hand`, ...), а читают канонический `get_equipped_weapon()`.
+- `inventory_ui.gd`: кнопка Equip/Unequip в DetailsPanel, надетые предметы видны в сетке с меткой «E», `static pick_equip_slot()` (одноручное → обе руки, двуручное → только основная рука, броня → body/head/eyes), экипируется ровно 1 единица из стака.
+- `tests/test_inventory_equipment.gd` (новый, 23 проверки): выбор слотов, equip/unequip, целостность стака, обмен оружия, weapon/armor в combatant, пустой combatant → 23/23 PASS. Регрессия: все Godot-тест-файлы зелёные.

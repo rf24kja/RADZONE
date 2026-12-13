@@ -137,6 +137,18 @@ func create_instance(amount: int = 1) -> Dictionary:
 		"instance_id": _generate_instance_id()
 	}
 
+## Human-readable name of an EquipmentSlot value. Inventory slot validation
+## (inventory.gd EQUIPMENT_SLOT_TYPES) is keyed by these names, so enum values
+## must go through here instead of str() (which yields "0", "1", ...).
+static func equipment_slot_name(slot: int) -> String:
+	match slot:
+		EquipmentSlot.WEAPON_MELEE: return "WEAPON_MELEE"
+		EquipmentSlot.WEAPON_PRIMARY: return "WEAPON_PRIMARY"
+		EquipmentSlot.WEAPON_TWO_HANDED: return "WEAPON_TWO_HANDED"
+		EquipmentSlot.ARMOR_BODY: return "ARMOR_BODY"
+		EquipmentSlot.ARMOR_HEAD: return "ARMOR_HEAD"
+	return ""
+
 func _generate_instance_id() -> String:
 	return item_id + "_" + str(Time.get_unix_time_from_system()) + "_" + str(randi())
 

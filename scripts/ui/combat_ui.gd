@@ -326,8 +326,8 @@ func _get_equipped_weapon(actor):
 	if not inventory:
 		return null
 	
-	var equipment = inventory.get_all_equipped()
-	var weapon_id = equipment.get("right_hand") or equipment.get("left_hand") or equipment.get("two_handed")
+	var weapon_instance: Dictionary = inventory.get_equipped_weapon() if inventory.has_method("get_equipped_weapon") else {}
+	var weapon_id := str(weapon_instance.get("item_id", ""))
 	
 	if weapon_id:
 		var item_db = get_node_or_null("/root/ItemDatabase")

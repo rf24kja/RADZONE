@@ -122,7 +122,8 @@ func _make_item_from_dict(data: Dictionary) -> ItemDefinition:
 	item.burst_accuracy_penalty = float(data.get("burst_accuracy_penalty", 0.0))
 	item.aimed_ap_multiplier = float(data.get("aimed_ap_multiplier", 1.5))
 	item.equipment_slot = _enum_from_string(data.get("equipment_slot", "WEAPON_MELEE"), {
-		"WEAPON_MELEE": 0, "WEAPON_RANGED_TWO_HAND": 1, "WEAPON_RANGED_ONE_HAND": 2, "ARMOR_BODY": 3, "ARMOR_HELMET": 4, "ACCESSORY": 5, "QUICK_ITEM": 6
+		"WEAPON_MELEE": 0, "WEAPON_PRIMARY": 1, "WEAPON_TWO_HANDED": 2, "ARMOR_BODY": 3, "ARMOR_HEAD": 4,
+		"WEAPON_RANGED_ONE_HAND": 1, "WEAPON_RANGED_TWO_HAND": 2, "ARMOR_HELMET": 4
 	})
 	item.visual_asset = data.get("visual_asset", "")
 	item.animation_set = data.get("animation_set", "")

@@ -395,8 +395,8 @@ func _on_use_item_pressed() -> void:
 
 func _get_equipped_weapon() -> Dictionary:
 	var inventory = get_node_or_null("/root/Inventory")
-	if inventory and inventory.has_method("get_equipped_item"):
-		return inventory.get_equipped_item("weapon_right") or inventory.get_equipped_item("weapon_left") or {}
+	if inventory and inventory.has_method("get_equipped_weapon"):
+		return inventory.get_equipped_weapon()
 	return {}
 
 func show_target_info(target_id: String, target_data: Dictionary) -> void:

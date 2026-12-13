@@ -15,6 +15,7 @@ var item_value_label: Label
 var item_amount_label: Label
 var use_button: Button
 var drop_button: Button
+var equip_button: Button
 var close_button: Button
 var weight_label: Label
 var caps_label: Label
@@ -45,6 +46,7 @@ func _ready() -> void:
 	item_amount_label = get_node_or_null("InventoryPanel/DetailsPanel/ItemAmount")
 	use_button = get_node_or_null("InventoryPanel/DetailsPanel/UseButton")
 	drop_button = get_node_or_null("InventoryPanel/DetailsPanel/DropButton")
+	equip_button = get_node_or_null("InventoryPanel/DetailsPanel/EquipButton")
 	close_button = get_node_or_null("InventoryPanel/CloseButton")
 	weight_label = get_node_or_null("InventoryPanel/WeightLabel")
 	caps_label = get_node_or_null("InventoryPanel/CapsLabel")
@@ -70,6 +72,14 @@ func _ready() -> void:
 		use_button = _find_node_by_name("UseButton")
 	if not drop_button:
 		drop_button = _find_node_by_name("DropButton")
+	if not equip_button and details_panel:
+		# The scene predates equipping; add the button in code so the inventory
+		# can actually put items into the equipment slots.
+		equip_button = Button.new()
+		equip_button.name = "EquipButton"
+		equip_button.text = "Equip"
+		equip_button.custom_minimum_size = Vector2(120, 56)
+		details_panel.add_child(equip_button)
 	if not close_button:
 		close_button = _find_node_by_name("CloseButton")
 	if not weight_label:
@@ -101,6 +111,8 @@ func _ready() -> void:
 		use_button.pressed.connect(_on_use_pressed.bind())
 	if drop_button:
 		drop_button.pressed.connect(_on_drop_pressed.bind())
+	if equip_button:
+		equip_button.pressed.connect(_on_equip_pressed.bind())
 
 func _find_node_by_name(target_name: String) -> Node:
 	for child in get_children():
@@ -171,7 +183,40 @@ func _refresh_inventory() -> void:
 				Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 4
 			)
 	
+	var all_equipped: Dictionary = _inventory.get_all_equipped()
+	for slot in all_equipped:
+		var equipped = all_equipped[slot]
+		if typeof(equipped) == TYPE_DICTIONARY and not (equipped as Dictionary).is_empty():
+			_add_equipped_entry(str(slot), equipped as Dictionary)
+	
 	_update_weight_display()
+
+func _add_equipped_entry(slot: String, instance: Dictionary) -> void:
+	# Equipped items are hidden from _inventory.items, so list them too (marked
+	# [E]) - otherwise an equipped weapon or armor could never be selected and
+	# unequipped again.
+	var def = _item_database.get_item(instance.item_id) if _item_database else null
+	if not def:
+		return
+	var btn = TextureButton.new()
+	btn.custom_minimum_size = Vector2(64, 64)
+	btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	btn.ignore_texture_size = true
+	if def.icon_path != "" and ResourceLoader.exists(def.icon_path):
+		btn.texture_normal = load(def.icon_path)
+	if not btn.texture_normal:
+		btn.texture_normal = _create_placeholder_texture(Color(0.5, 0.5, 0.8))
+	var entry: Dictionary = instance.duplicate(true)
+	entry["equipped_slot"] = slot
+	btn.tooltip_text = "[Equipped] " + def.display_name
+	btn.pressed.connect(_on_item_selected.bind(entry))
+	items_container.add_child(btn)
+	var eq_label = Label.new()
+	eq_label.text = "E"
+	eq_label.add_theme_font_size_override("font_size", 12)
+	eq_label.add_theme_color_override("font_color", Color(1, 0.85, 0.2))
+	btn.add_child(eq_label)
+	eq_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 2)
 
 func _create_placeholder_texture(color: Color) -> ImageTexture:
 	var img = Image.create(64, 64, false, Image.FORMAT_RGBA8)
@@ -207,6 +252,10 @@ func _on_item_selected(instance: Dictionary) -> void:
 	use_button.visible = def.is_usable
 	use_button.disabled = not def.is_usable
 	drop_button.visible = true
+	if equip_button:
+		var equipped_slot := str(instance.get("equipped_slot", ""))
+		equip_button.visible = equipped_slot != "" or str(def.equipment_slot) != ""
+		equip_button.text = "Unequip" if equipped_slot != "" else "Equip"
 	
 	details_panel.visible = true
 
@@ -260,6 +309,50 @@ func _apply_use_effect(effect: String) -> void:
 			var cs = get_node_or_null("/root/CharacterSystem")
 			if cs and cs.has_method("heal_radiation"):
 				cs.heal_radiation(amount)
+
+func _on_equip_pressed() -> void:
+	if not _inventory or _selected_item.is_empty():
+		return
+	var equipped_slot := str(_selected_item.get("equipped_slot", ""))
+	if equipped_slot != "":
+		_inventory.unequip_item(equipped_slot)
+		details_panel.visible = false
+		return
+	var def = _item_database.get_item(_selected_item.item_id) if _item_database else null
+	if not def:
+		return
+	var slot := pick_equip_slot(str(def.equipment_slot), _inventory.get_all_equipped())
+	if slot == "":
+		return
+	# Equip exactly one unit: _selected_item may be a stack, and a stack must
+	# not move into an equipment slot wholesale.
+	var one: Dictionary = _selected_item.duplicate(true)
+	one["amount"] = 1
+	if _inventory.equip_item(slot, one):
+		details_panel.visible = false
+
+## Chooses the equipment slot for an item type. Weapons prefer the primary
+## hand, then the secondary; two-handed weapons only fit the primary. Armor goes
+## to body/head/eyes in order of preference.
+static func pick_equip_slot(equipment_slot: String, equipment: Dictionary) -> String:
+	match equipment_slot:
+		"WEAPON_PRIMARY", "WEAPON_MELEE":
+			if not equipment.get("weapon_primary"):
+				return "weapon_primary"
+			if not equipment.get("weapon_secondary"):
+				return "weapon_secondary"
+			return "weapon_primary"
+		"WEAPON_TWO_HANDED":
+			return "weapon_primary"
+		"ARMOR_BODY":
+			return "body"
+		"ARMOR_HEAD":
+			if not equipment.get("head"):
+				return "head"
+			if not equipment.get("eyes"):
+				return "eyes"
+			return "head"
+	return ""
 
 func _on_drop_pressed() -> void:
 	if not _selected_item:

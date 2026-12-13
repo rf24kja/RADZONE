@@ -245,7 +245,7 @@ func can_equip(slot: String, item_instance: Dictionary) -> bool:
 	# Check slot compatibility
 	var allowed_types = EQUIPMENT_SLOT_TYPES.get(slot, [])
 	if allowed_types:
-		var item_slot = str(def.equipment_slot)
+		var item_slot = ItemDefinition.equipment_slot_name(int(def.equipment_slot))
 		if item_slot not in allowed_types:
 			return false
 	
@@ -306,6 +306,21 @@ func get_equipped(slot: String) -> Variant:
 
 func get_all_equipped() -> Dictionary:
 	return equipment.duplicate(true)
+
+## Canonical weapon slot accessor: primary hand first, then secondary.
+## Consumers (combat HUD/UI, player combatant) must use this instead of
+## guessing slot names like "weapon_right" or "weapon".
+func get_equipped_weapon() -> Dictionary:
+	for slot in ["weapon_primary", "weapon_secondary"]:
+		var item: Variant = equipment.get(slot)
+		if item is Dictionary:
+			return item
+	return {}
+
+## Canonical body-armor accessor (the "body" slot).
+func get_equipped_armor() -> Dictionary:
+	var item: Variant = equipment.get("body")
+	return item if item is Dictionary else {}
 
 func get_equipped_bonuses() -> Dictionary:
 	"""Calculate total stat bonuses from equipped items"""

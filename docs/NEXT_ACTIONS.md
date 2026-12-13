@@ -41,6 +41,7 @@
 | P2-3 | **NPC Schedules/Behavior** | Day/night cycles, faction AI, companion commands | P2-1 |
 | P2-4 | **Save/Load Migration** | Version handling, backward compatibility testing | P2-1 |
 | P2-5 | **Inventory Polish** | Stack splitting, quick-equip, compare tooltips | P2-1 |
+| P2-5a | Quick-equip из инвентаря | ✅ DONE: кнопка Equip/Unequip, показ надетого в сетке, канонические слоты в боевом UI/combatant (`m01695n`) | P2-5 |
 
 ---
 
@@ -306,7 +307,7 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | ID | Задача | Статус |
 |---|---|---|
 | D-3 | Источники урона игроку в мире (бой) | ✅ DONE: игрок участвует в бою (player combatant, `7b56110`), NPC мира атакуют |
-| D-4 | Маппинг экипировки в боевые поля combatant | PARTIAL — оружие/броня передаются как есть из Inventory |
+| D-4 | Маппинг экипировки в боевые поля combatant | ✅ DONE: Inventory-слоты → `build_player_combatant()` (оружие через `build_combat_weapon`, броня DT/DR), боевой UI читает канонические слоты (`m01695n`) |
 
 
 ## Weapon mapping (2026-12-12)

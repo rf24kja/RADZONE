@@ -676,16 +676,22 @@ func build_player_combatant() -> Dictionary:
 		"skills": (player_data.get("skills", {}) as Dictionary).duplicate(true),
 		"traits": (player_data.get("traits", []) as Array).duplicate(true)
 	}
-	var equipped := get_equipped_items()
-	var weapon = equipped.get("weapon")
-	if typeof(weapon) == TYPE_DICTIONARY and not (weapon as Dictionary).is_empty():
-		combatant["weapon"] = build_combat_weapon(weapon as Dictionary)
-	var armor = equipped.get("armor")
-	if typeof(armor) == TYPE_DICTIONARY and not (armor as Dictionary).is_empty():
-		combatant["armor"] = {
-			"damage_resistance": (armor as Dictionary).get("damage_resistance", {}),
-			"damage_threshold": (armor as Dictionary).get("damage_threshold", {})
-		}
+	var item_db = get_node_or_null("/root/ItemDatabase")
+	var inventory = get_node_or_null("/root/Inventory")
+	if inventory and item_db:
+		# Equipment lives in the Inventory's canonical slots (weapon_primary,
+		# body, ...) as instances; resolve them to definitions for combat data.
+		var weapon_instance: Dictionary = inventory.get_equipped_weapon()
+		var weapon_def = item_db.get_item(str(weapon_instance.get("item_id", ""))) if not weapon_instance.is_empty() else null
+		if weapon_def:
+			combatant["weapon"] = build_combat_weapon(weapon_def)
+		var armor_instance: Dictionary = inventory.get_equipped_armor()
+		var armor_def = item_db.get_item(str(armor_instance.get("item_id", ""))) if not armor_instance.is_empty() else null
+		if armor_def:
+			combatant["armor"] = {
+				"damage_resistance": armor_def.damage_resistance,
+				"damage_threshold": armor_def.damage_threshold
+			}
 	return combatant
 
 # DamageType enum values of CombatSystem (combat_system.gd:17-25), keyed by
@@ -697,33 +703,41 @@ const COMBAT_DAMAGE_TYPES := {
 
 ## Maps item-database weapon data onto the fields CombatSystem reads from a
 ## participant's weapon dictionary (skill_required -> skill, etc.).
-func build_combat_weapon(item: Dictionary) -> Dictionary:
-	if item.is_empty():
+## Accepts an ItemDefinition or a plain Dictionary with the same keys.
+func build_combat_weapon(item) -> Dictionary:
+	var data: Dictionary = {}
+	if item is Dictionary:
+		data = item
+	elif item is Object:
+		for prop in (item as Object).get_property_list():
+			if prop.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+				data[prop.name] = (item as Object).get(prop.name)
+	if data.is_empty():
 		return {}
-	var skill := str(item.get("skill_required", "small_guns"))
-	var magazine := int(item.get("magazine_capacity", 0))
+	var skill := str(data.get("skill_required", "small_guns"))
+	var magazine := int(data.get("magazine_capacity", 0))
 	return {
-		"item_id": str(item.get("item_id", "")),
-		"damage_min": int(item.get("damage_min", 0)),
-		"damage_max": int(item.get("damage_max", 0)),
-		"damage_type": COMBAT_DAMAGE_TYPES.get(str(item.get("damage_type", "NORMAL")).to_upper(), 0),
-		"ap_cost": int(item.get("ap_cost", 1)),
-		"range": float(item.get("range", 1.0)),
+		"item_id": str(data.get("item_id", "")),
+		"damage_min": int(data.get("damage_min", 0)),
+		"damage_max": int(data.get("damage_max", 0)),
+		"damage_type": COMBAT_DAMAGE_TYPES.get(str(data.get("damage_type", "NORMAL")).to_upper(), 0),
+		"ap_cost": int(data.get("ap_cost", 1)),
+		"range": float(data.get("range", 1.0)),
 		"skill": skill,
 		"skill_required": skill,
-		"crit_chance": int(item.get("crit_chance_bonus", 0)),
-		"crit_multiplier": float(item.get("crit_multiplier", 1.0)),
-		"ammo_type": str(item.get("default_ammo", "")),
+		"crit_chance": int(data.get("crit_chance_bonus", 0)),
+		"crit_multiplier": float(data.get("crit_multiplier", 1.0)),
+		"ammo_type": str(data.get("default_ammo", "")),
 		"caliber": "",
 		"ammo_count": magazine,
 		"current_ammo": magazine,
 		"magazine_capacity": magazine,
-		"reload_ap_cost": int(item.get("reload_ap_cost", 0)),
-		"burst_shots": int(item.get("burst_shots", 1)),
-		"burst_accuracy_penalty": int(item.get("burst_accuracy_penalty", 0)),
-		"weapon_class": str(item.get("weapon_class", "")),
-		"equipment_slot": str(item.get("equipment_slot", "weapon")),
-		"special_effects": item.get("special_effects", [])
+		"reload_ap_cost": int(data.get("reload_ap_cost", 0)),
+		"burst_shots": int(data.get("burst_shots", 1)),
+		"burst_accuracy_penalty": int(data.get("burst_accuracy_penalty", 0)),
+		"weapon_class": str(data.get("weapon_class", "")),
+		"equipment_slot": ItemDefinition.equipment_slot_name(int(data.get("equipment_slot", 0))),
+		"special_effects": data.get("special_effects", [])
 	}
 
 func get_character_sheet() -> Dictionary:
