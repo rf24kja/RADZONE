@@ -37,10 +37,14 @@ var last_summary: Dictionary = {}
 var current_location: Node = null
 var player: Node = null
 var _map_content = null
+var _locations: Array = []
+var _current_location_data: Dictionary = {}
+var _current_map_stem: String = ""
 
 
 func _ready() -> void:
 	last_summary = loader.load_all()
+	_locations = last_summary.get("locations", [])
 	_try_attach_mobile_controls()
 
 	var qm := get_node_or_null("/root/QuestManager")
@@ -84,6 +88,10 @@ func _enter_initial_location() -> void:
 		current_location.call("configure", loc_data, {})
 	if current_location.has_signal("exit_interacted") and not current_location.is_connected("exit_interacted", Callable(self, "_on_exit_interacted")):
 		current_location.connect("exit_interacted", Callable(self, "_on_exit_interacted"))
+	if current_location.has_signal("map_exit_interacted") and not current_location.is_connected("map_exit_interacted", Callable(self, "_on_map_exit_interacted")):
+		current_location.connect("map_exit_interacted", Callable(self, "_on_map_exit_interacted"))
+	_current_location_data = loc_data
+	_current_map_stem = _first_map_stem(loc_data)
 	_populate_location_content(loc_data)
 	print("CampaignRoot: location='%s' rendered children=%d" % [initial_id, current_location.get_child_count()])
 
@@ -113,6 +121,8 @@ func travel_to(to_id: String) -> bool:
 			loc_data = fetched
 	if current_location != null and is_instance_valid(current_location) and current_location.has_method("configure"):
 		current_location.call("configure", loc_data, {})
+	_current_location_data = loc_data
+	_current_map_stem = _first_map_stem(loc_data)
 	_populate_location_content(loc_data)
 	if player != null and is_instance_valid(player) and current_location != null and current_location.has_method("get_player_spawn"):
 		player.global_position = current_location.call("get_player_spawn")
@@ -209,10 +219,17 @@ func _clear_encounter_after_combat(group_node: Node) -> void:
 func _populate_location_content(loc_data: Dictionary) -> void:
 	if current_location == null or not is_instance_valid(current_location):
 		return
+	var existing := current_location.get_node_or_null("MapContent")
+	if existing != null:
+		existing.free()
 	if _map_content == null:
 		_map_content = MapWorldContent.new().load_from()
 	if _map_content.is_empty() or loc_data.is_empty():
 		return
+	if current_location.has_method("set_map_exits"):
+		var current_map: Dictionary = _map_content.get_map(_current_map_stem)
+		var map_exits: Variant = current_map.get("exits", [])
+		current_location.call("set_map_exits", map_exits if map_exits is Array else [])
 	var world_size := Vector2(1000.0, 1000.0)
 	if current_location.has_method("get_map_size"):
 		world_size = current_location.call("get_map_size")
@@ -243,12 +260,59 @@ func _spawn_map_critters(loc_data: Dictionary, container: Node2D, world_size: Ve
 			npc.npc_name = str(proto.get("name", "Critter"))
 			npc.critter_msg_id = int(proto.get("msg_id", 0))
 		_apply_map_inventory(npc, record.get("inventory", []))
-		npc.position = MapWorldContent.square_to_world(
+		npc.position = MapWorldContent.hex_to_world(
 			int(record.get("x", 0)), int(record.get("y", 0)), world_size)
 		container.add_child(npc)
 		spawned += 1
 	if spawned > 0:
 		print("CampaignRoot: spawned %d MAP critters" % spawned)
+
+
+## The MAP exit grids move the player between the maps of a location (or to
+## another location when the destination map belongs to it).
+func _on_map_exit_interacted(destination_stem: String, destination_tile: int) -> void:
+	if current_location == null or destination_stem.is_empty():
+		return
+	if destination_stem in _current_location_data.get("maps", []):
+		_switch_location_map(destination_stem, destination_tile)
+		return
+	var target_id := _find_location_for_map(destination_stem)
+	if target_id == "":
+		return
+	var current_id := ""
+	if world_map != null and world_map.has_method("get_current_id"):
+		current_id = str(world_map.call("get_current_id"))
+	if target_id != current_id:
+		travel_to(target_id)
+
+
+## Re-renders the location on another of its maps and drops the player on the
+## destination tile of the exit grid.
+func _switch_location_map(map_stem: String, destination_tile: int) -> void:
+	_current_map_stem = map_stem
+	_populate_location_content(_current_location_data)
+	if player != null and is_instance_valid(player) and current_location != null and current_location.has_method("get_map_size"):
+		var world_size: Vector2 = current_location.call("get_map_size")
+		var hex_x := destination_tile % MapWorldContent.HEX_GRID_WIDTH
+		var hex_y := floori(float(destination_tile) / float(MapWorldContent.HEX_GRID_WIDTH))
+		player.global_position = MapWorldContent.hex_to_world(hex_x, hex_y, world_size)
+	print("CampaignRoot: switched map to '%s'" % map_stem)
+
+
+func _find_location_for_map(map_stem: String) -> String:
+	for entry in _locations:
+		if entry is Dictionary:
+			var maps: Array = (entry as Dictionary).get("maps", [])
+			if map_stem in maps:
+				return str((entry as Dictionary).get("id", ""))
+	return ""
+
+
+func _first_map_stem(loc_data: Dictionary) -> String:
+	var maps: Array = loc_data.get("maps", [])
+	if maps.is_empty():
+		return ""
+	return str(maps[0])
 
 
 ## The MAP critter inventory holds the equipment Fallout placed on the
@@ -286,7 +350,7 @@ func _spawn_map_items(loc_data: Dictionary, container: Node2D, world_size: Vecto
 		if world_item == null or not world_item.has_method("set_item"):
 			continue
 		world_item.call("set_item", item_id, int(record.get("quantity", 1)))
-		world_item.position = MapWorldContent.square_to_world(
+		world_item.position = MapWorldContent.hex_to_world(
 			int(record.get("x", 0)), int(record.get("y", 0)), world_size)
 		container.add_child(world_item)
 		spawned += 1

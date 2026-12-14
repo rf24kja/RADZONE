@@ -18,14 +18,19 @@ extends Node2D
 ## the result is non-empty: ground + boundary + spawn + a fallback exit.
 
 signal exit_interacted(to_id: String)
+signal map_exit_interacted(destination_stem: String, destination_tile: int)
 
 const DEFAULT_WIDTH := 1280.0
 const DEFAULT_HEIGHT := 720.0
 const MAX_MARKERS := 256  # guard against bloated/garbage map data
+## map_defs.h HEX_GRID_WIDTH - MAP object coordinates run over 200x200 tiles.
+const HEX_GRID_WIDTH := 200
 
 var location: Dictionary = {}
 var map_data: Dictionary = {}
 var world_map: Node = null
+## MAP exit grids of the current map: [{x, y, destination_stem, destination_tile}].
+var map_exits: Array = []
 
 var _built: bool = false
 
@@ -155,6 +160,9 @@ func _build() -> void:
 	if exits.is_empty():
 		_make_exit("", "EXIT", Vector2(width - 60.0, height / 2.0), 0)
 
+	# 6. MAP exit grids of this map (hex tile positions from the MAP data).
+	_make_map_exit_markers(width, height)
+
 
 func _make_markers(group_name: String, entries: Variant, default_color: Color, width: float, height: float, use_tiles: bool) -> void:
 	if not (entries is Array):
@@ -238,6 +246,94 @@ func get_exit_ids() -> Array:
 	for child in get_children():
 		if child is Area2D and child.has_meta("to_id"):
 			result.append(str(child.get_meta("to_id")))
+	return result
+
+
+## Replaces the MAP exit grid markers (called by CampaignRoot with the exits
+## of the map currently shown).
+func set_map_exits(entries: Array) -> void:
+	map_exits = entries
+	if not _built:
+		return
+	var container := get_node_or_null("MapExits")
+	if container != null:
+		container.free()
+	_make_map_exit_markers(
+		maxf(1.0, _num(map_data.get("width", DEFAULT_WIDTH), DEFAULT_WIDTH)),
+		maxf(1.0, _num(map_data.get("height", DEFAULT_HEIGHT), DEFAULT_HEIGHT)))
+
+
+func _make_map_exit_markers(width: float, height: float) -> void:
+	var used := 0
+	for i in range(map_exits.size()):
+		if used >= MAX_MARKERS:
+			break
+		var entry: Variant = map_exits[i]
+		if not (entry is Dictionary):
+			continue
+		var ed: Dictionary = entry
+		var destination := _str(ed.get("destination_stem", ""))
+		if destination.is_empty():
+			continue
+		var pos := Vector2(
+			clampf(_num(ed.get("x", 0), 0.0) / float(HEX_GRID_WIDTH), 0.0, 1.0) * width,
+			clampf(_num(ed.get("y", 0), 0.0) / float(HEX_GRID_WIDTH), 0.0, 1.0) * height
+		)
+		_make_map_exit(destination, int(ed.get("destination_tile", 0)), pos, used)
+		used += 1
+
+
+func _make_map_exit(destination: String, destination_tile: int, pos: Vector2, index: int) -> void:
+	var container := get_node_or_null("MapExits")
+	if container == null:
+		container = Node2D.new()
+		container.name = "MapExits"
+		add_child(container)
+	var exit := Area2D.new()
+	exit.name = "MapExit_%d" % index
+	exit.position = pos
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(64.0, 64.0)
+	shape.shape = rect
+	exit.add_child(shape)
+	var label := Label.new()
+	label.name = "Label"
+	label.text = "-> " + destination
+	label.position = Vector2(-40.0, 32.0)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	exit.add_child(label)
+	exit.set_meta("destination_stem", destination)
+	exit.set_meta("destination_tile", destination_tile)
+	exit.connect("input_event", Callable(self, "_on_map_exit_input").bind(index))
+	container.add_child(exit)
+
+
+func _on_map_exit_input(_viewport: Object, _event: Object, _shape_idx: int, index: int) -> void:
+	interact_map_exit(index)
+
+
+## Programmatic interaction hook for MAP exit grids (mobile controls / tests).
+func interact_map_exit(index: int) -> void:
+	if index < 0 or index >= map_exits.size():
+		return
+	var entry: Variant = map_exits[index]
+	if not (entry is Dictionary):
+		return
+	var destination := _str((entry as Dictionary).get("destination_stem", ""))
+	if destination.is_empty():
+		return
+	map_exit_interacted.emit(destination, int((entry as Dictionary).get("destination_tile", 0)))
+
+
+func get_map_exit_destinations() -> Array:
+	var result: Array = []
+	var container := get_node_or_null("MapExits")
+	if container == null:
+		return result
+	for child in container.get_children():
+		if child is Area2D and child.has_meta("destination_stem"):
+			result.append(str(child.get_meta("destination_stem")))
 	return result
 
 

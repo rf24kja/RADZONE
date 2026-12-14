@@ -34,6 +34,8 @@ import map_parser  # noqa: E402
 MAP_GLOB = "maps"
 OBJ_TYPE_ITEM = 0
 OBJ_TYPE_CRITTER = 1
+# map_defs.h HEX_GRID_WIDTH: MAP object `tile` values run over the 200x200 hex grid.
+HEX_GRID_WIDTH = 200
 
 DEFAULT_OUT = os.path.join("licensed_data", "generated", "map_world_content.json")
 DEFAULT_PROTO_TYPES = os.path.join("licensed_data", "generated", "map_proto_types.json")
@@ -70,17 +72,27 @@ def inventory_pids(obj, item_messages=None, item_ids=None, item_types=None):
     return items
 
 
-def content_from_map(result, item_messages=None, item_ids=None, item_types=None):
+def content_from_map(result, item_messages=None, item_ids=None, item_types=None, map_indexes=None):
     item_messages = item_messages or {}
+    map_indexes = map_indexes or {}
     critters = []
     items = []
     exits = []
     for obj in result.get("objects", []):
         pid_type = int(obj.get("pid", 0)) >> 24
+        # MAP object x/y are pixel offsets inside the hex tile; the position is
+        # the hex tile index (tile_y * HEX_GRID_WIDTH + tile_x).
+        tile = int(obj.get("tile", -1))
+        if tile >= 0:
+            hex_x = tile % HEX_GRID_WIDTH
+            hex_y = tile // HEX_GRID_WIDTH
+        else:
+            hex_x = int(obj.get("x", 0))
+            hex_y = int(obj.get("y", 0))
         entry = {
             "pid": int(obj.get("pid", 0)),
-            "x": int(obj.get("x", 0)),
-            "y": int(obj.get("y", 0)),
+            "x": hex_x,
+            "y": hex_y,
             "elevation": int(obj.get("file_elevation", 0)),
             "rotation": int(obj.get("rotation", 0)),
         }
@@ -98,12 +110,16 @@ def content_from_map(result, item_messages=None, item_ids=None, item_types=None)
             items.append(entry)
         elif "exit" in obj:
             exit_data = obj["exit"]
+            destination_index = int(exit_data.get("map", -1))
             entry.update({
-                "destination_map": int(exit_data.get("map", -1)),
+                "destination_map": destination_index,
                 "destination_tile": int(exit_data.get("tile", 0)),
                 "destination_elevation": int(exit_data.get("elevation", 0)),
                 "destination_rotation": int(exit_data.get("rotation", 0)),
             })
+            destination_stem = map_indexes.get(destination_index, "")
+            if destination_stem:
+                entry["destination_stem"] = destination_stem
             exits.append(entry)
     return {"critters": critters, "items": items, "exits": exits}
 
@@ -129,6 +145,7 @@ def main(argv=None):
     tmp_path = os.path.join(os.path.dirname(os.path.abspath(args.out)) or ".", ".map_world_content.tmp")
     os.makedirs(os.path.dirname(os.path.abspath(args.out)) or ".", exist_ok=True)
     maps = {}
+    parsed = []
     try:
         for entry in dat.list():
             if entry.is_dir or not entry.name.lower().endswith(".map"):
@@ -142,11 +159,19 @@ def main(argv=None):
             except map_parser.MapFormatError as exc:
                 print("skip %s: %s" % (entry.name, exc), file=sys.stderr)
                 continue
-            maps[map_stem(entry.name)] = content_from_map(result, item_messages, item_ids, item_types)
+            parsed.append((map_stem(entry.name), result))
     finally:
         dat.close()
         if os.path.exists(tmp_path):
             os.remove(tmp_path)
+
+    map_indexes = {}
+    for stem, result in parsed:
+        index = int(result.get("header", {}).get("index", -1))
+        if index >= 0:
+            map_indexes.setdefault(index, stem)
+    for stem, result in parsed:
+        maps[stem] = content_from_map(result, item_messages, item_ids, item_types, map_indexes)
 
     payload = {"source": os.path.basename(args.dat), "maps": maps}
     with open(args.out, "w", encoding="utf-8") as handle:

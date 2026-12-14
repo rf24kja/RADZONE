@@ -103,13 +103,13 @@ func _initialize() -> void:
 	_check("collect_exits merges maps", content.collect_exits(location).size() == 1)
 	_check("collect on unknown map is empty", content.collect_critters({"id": "x", "maps": ["nowhere"]}).is_empty())
 
-	# --- square placement ---------------------------------------------------
+	# --- hex placement ------------------------------------------------------
 	var size := Vector2(1000.0, 500.0)
-	_check("square (0,0) is the origin", MapWorldContent.square_to_world(0, 0, size) == Vector2.ZERO)
-	_check("square (50,50) is the centre",
-		MapWorldContent.square_to_world(50, 50, size) == Vector2(500.0, 250.0))
-	var corner: Vector2 = MapWorldContent.square_to_world(99, 99, size)
-	_check("square (99,99) stays inside", corner.x < size.x and corner.y < size.y)
+	_check("hex (0,0) is the origin", MapWorldContent.hex_to_world(0, 0, size) == Vector2.ZERO)
+	_check("hex (100,100) is the centre",
+		MapWorldContent.hex_to_world(100, 100, size) == Vector2(500.0, 250.0))
+	var corner: Vector2 = MapWorldContent.hex_to_world(199, 199, size)
+	_check("hex (199,199) stays inside", corner.x < size.x and corner.y < size.y)
 
 	# --- fail-soft paths ----------------------------------------------------
 	var missing := MapWorldContent.new().load_from(MISSING_PATH)

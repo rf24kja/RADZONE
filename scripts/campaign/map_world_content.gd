@@ -32,6 +32,8 @@ const FALLBACK_USER_PATH := "user://fallout2_data/map_world_content.json"
 
 ## Squares per map axis (map_defs.h SQUARE_GRID_WIDTH/SQUARE_GRID_HEIGHT).
 const SQUARE_GRID_SIZE := 100
+## Hex tiles per map axis (map_defs.h HEX_GRID_WIDTH) - object positions.
+const HEX_GRID_WIDTH := 200
 
 ## Where the last successful load actually read from ("" when unavailable).
 var _source: String = ""
@@ -126,10 +128,10 @@ func collect_exits(location: Dictionary) -> Array:
 	return _collect(location, "exits", 0)
 
 
-## Square grid coordinates (0..99 on each axis) to a world-space position on
-## a playfield of `world_size` (centre of the square).
-static func square_to_world(x: int, y: int, world_size: Vector2) -> Vector2:
-	var cell := Vector2(float(x) / float(SQUARE_GRID_SIZE), float(y) / float(SQUARE_GRID_SIZE))
+## Hex-grid tile coordinates (0..199 on each axis, the MAP object `tile`
+## space) to a world-space position on a playfield of `world_size`.
+static func hex_to_world(x: int, y: int, world_size: Vector2) -> Vector2:
+	var cell := Vector2(float(x) / float(HEX_GRID_WIDTH), float(y) / float(HEX_GRID_WIDTH))
 	return Vector2(cell.x * world_size.x, cell.y * world_size.y)
 
 
