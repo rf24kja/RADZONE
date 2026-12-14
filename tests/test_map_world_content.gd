@@ -49,6 +49,11 @@ func _fixture_text() -> String:
 				"exits": [
 					{"pid": 83886097, "x": 50, "y": 50, "elevation": 0, "rotation": 0, "destination_map": 7,
 					"destination_tile": 12345, "destination_elevation": 0, "destination_rotation": 0}
+				],
+				"walls": [
+					{"elevation": 0, "y": 10, "x0": 20, "x1": 24},
+					{"elevation": 0, "y": 11, "x0": 0, "x1": 1},
+					{"elevation": 2, "y": 30, "x0": 5, "x1": 5}
 				]
 			},
 			"denbus2": {
@@ -56,7 +61,10 @@ func _fixture_text() -> String:
 					{"pid": 16777283, "x": 60, "y": 70, "elevation": 1, "rotation": 1, "inventory": []}
 				],
 				"items": [],
-				"exits": []
+				"exits": [],
+				"walls": [
+					{"elevation": 1, "y": 40, "x0": 7, "x1": 9}
+				]
 			}
 		}
 	}
@@ -107,6 +115,14 @@ func _initialize() -> void:
 	_check("collect_items merges maps", content.collect_items(location).size() == 1)
 	_check("collect_items keeps item_id", str(content.collect_items(location)[0].get("item_id", "")) == "item_msg_4100")
 	_check("collect_exits merges maps", content.collect_exits(location).size() == 1)
+	var walls: Array = content.collect_walls(location)
+	_check("collect_walls merges maps", walls.size() == 4)
+	_check("collect_walls tags the map", str(walls[0].get("map", "")) == "denbus1" and str(walls[3].get("map", "")) == "denbus2")
+	_check("collect_walls keeps runs", int(walls[0].get("x0", -1)) == 20 and int(walls[0].get("x1", -1)) == 24)
+	_check("collect_walls elevation filter", content.collect_walls(location, 0).size() == 2)
+	_check("collect_walls elevation 1", content.collect_walls(location, 1).size() == 1)
+	_check("collect_walls elevation 2", content.collect_walls(location, 2).size() == 1)
+	_check("collect_walls elevation without runs", content.collect_walls(location, 3).is_empty())
 	_check("collect on unknown map is empty", content.collect_critters({"id": "x", "maps": ["nowhere"]}).is_empty())
 
 	# --- hex placement ------------------------------------------------------

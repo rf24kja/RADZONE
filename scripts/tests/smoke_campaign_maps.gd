@@ -25,7 +25,11 @@ func _counts(inst: Node) -> String:
 	var map_exits := inst.get_node_or_null("CurrentLocation/MapExits")
 	if map_exits != null:
 		exits = map_exits.get_child_count()
-	return "critters=%d items=%d map_exits=%d" % [critters, items, exits]
+	var walls := 0
+	var wall_root := inst.get_node_or_null("CurrentLocation/MapWalls")
+	if wall_root != null:
+		walls = wall_root.get_child_count()
+	return "critters=%d items=%d map_exits=%d walls=%d" % [critters, items, exits, walls]
 
 
 func _run() -> void:

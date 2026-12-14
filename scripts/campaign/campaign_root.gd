@@ -238,6 +238,8 @@ func _populate_location_content(loc_data: Dictionary) -> void:
 		var current_map: Dictionary = _map_content.get_map(_current_map_stem)
 		var map_exits: Variant = current_map.get("exits", [])
 		current_location.call("set_map_exits", map_exits if map_exits is Array else [])
+	if current_location.has_method("set_map_walls"):
+		current_location.call("set_map_walls", _map_content.collect_walls(loc_data, _current_elevation))
 	var world_size := Vector2(1000.0, 1000.0)
 	if current_location.has_method("get_map_size"):
 		world_size = current_location.call("get_map_size")

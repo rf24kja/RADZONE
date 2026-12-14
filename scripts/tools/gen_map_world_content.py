@@ -35,6 +35,7 @@ MAP_GLOB = "maps"
 OBJ_TYPE_ITEM = 0
 OBJ_TYPE_CRITTER = 1
 OBJ_TYPE_SCENERY = 2
+OBJ_TYPE_WALL = 3
 # map_defs.h HEX_GRID_WIDTH: MAP object `tile` values run over the 200x200 hex grid.
 HEX_GRID_WIDTH = 200
 
@@ -73,12 +74,32 @@ def inventory_pids(obj, item_messages=None, item_ids=None, item_types=None):
     return items
 
 
+def wall_runs(walls):
+    """Merge wall hexes into horizontal runs per elevation and row."""
+    by_row = {}
+    for wall in walls:
+        by_row.setdefault((wall["elevation"], wall["y"]), []).append(wall["x"])
+    runs = []
+    for (elevation, y), xs in sorted(by_row.items()):
+        xs.sort()
+        start = prev = xs[0]
+        for x in xs[1:]:
+            if x == prev + 1:
+                prev = x
+                continue
+            runs.append({"elevation": elevation, "y": y, "x0": start, "x1": prev})
+            start = prev = x
+        runs.append({"elevation": elevation, "y": y, "x0": start, "x1": prev})
+    return runs
+
+
 def content_from_map(result, item_messages=None, item_ids=None, item_types=None, map_indexes=None, map_stem_name=""):
     item_messages = item_messages or {}
     map_indexes = map_indexes or {}
     critters = []
     items = []
     exits = []
+    walls = []
     for obj in result.get("objects", []):
         pid_type = int(obj.get("pid", 0)) >> 24
         # MAP object x/y are pixel offsets inside the hex tile; the position is
@@ -97,7 +118,9 @@ def content_from_map(result, item_messages=None, item_ids=None, item_types=None,
             "elevation": int(obj.get("file_elevation", 0)),
             "rotation": int(obj.get("rotation", 0)),
         }
-        if pid_type == OBJ_TYPE_CRITTER:
+        if pid_type == OBJ_TYPE_WALL:
+            walls.append({"x": hex_x, "y": hex_y, "elevation": entry["elevation"]})
+        elif pid_type == OBJ_TYPE_CRITTER:
             entry["inventory"] = inventory_pids(obj, item_messages, item_ids, item_types)
             critters.append(entry)
         elif pid_type == OBJ_TYPE_ITEM:
@@ -139,7 +162,7 @@ def content_from_map(result, item_messages=None, item_ids=None, item_types=None,
             if destination_stem:
                 entry["destination_stem"] = destination_stem
             exits.append(entry)
-    return {"critters": critters, "items": items, "exits": exits}
+    return {"critters": critters, "items": items, "exits": exits, "walls": wall_runs(walls)}
 
 
 def main(argv=None):
@@ -207,10 +230,12 @@ def main(argv=None):
         critters = sum(len(m["critters"]) for m in maps.values())
         items = sum(len(m["items"]) for m in maps.values())
         exits = sum(len(m["exits"]) for m in maps.values())
+        walls = sum(len(m.get("walls", [])) for m in maps.values())
         print("maps     : %d" % len(maps))
         print("critters : %d" % critters)
         print("items    : %d" % items)
         print("exits    : %d" % exits)
+        print("walls    : %d" % walls)
         print("written  : %s" % args.out)
     return 0
 

@@ -793,3 +793,12 @@ relative to the anchor and pushed the label outside the button. Now uses
 - tests/test_world_map_panel.gd создан: 13/13 (старт скрытой, список, disabled текущей/недостижимых, emit travel_requested, пересборка после перехода, close).
 - test_campaign_playable_scene: 28 проверок ALL PASS (панель в кампании, кнопка открывает/закрывает, список не пуст).
 - Полный прогон: 35 файлов, FAILED: 0.
+
+## m01695i Стены MAP-карт в локациях (2026-12-14)
+- scripts/tools/gen_map_world_content.py: WALL-объекты (pid type 3) собираются и сливаются в горизонтальные ряды (wall_runs: {elevation, y, x0, x1}) на карту; статистика "walls" в выводе.
+- Регенерация: 155 карт, 60948 wall-рядов, map_world_content.json 6.2 MB.
+- scripts/campaign/map_world_content.gd: collect_walls(location, elevation=-1) через общий _collect.
+- scripts/campaign/location_scene.gd: set_map_walls(entries) рисует тёмные ColorRect поверх Ground (контейнер "MapWalls", лимит MAX_WALLS 4096), wall_rect(entry, world_size) - геометрия hex-сетки, get_wall_count(). Только визуал: свободный 2D-игрок больше одного гекса, сплошные стены на гекс-сетке потребовали бы по-гексового движения.
+- scripts/campaign/campaign_root.gd: set_map_walls(_map_content.collect_walls(loc_data, _current_elevation)) в _populate_location_content.
+- Тесты: tests/test_location_walls.gd новый (11/11), test_map_world_content 42/42 (collect_walls + elevation-фильтр), полный прогон 36 файлов FAILED: 0, Python 13 тестов OK.
+- Smoke на реальных данных: denbus1 - 12 critters, 20 items, 36 map exits, 1148 wall-рядов (elevation 0).

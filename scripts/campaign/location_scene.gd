@@ -23,6 +23,8 @@ signal map_exit_interacted(destination_stem: String, destination_tile: int, dest
 const DEFAULT_WIDTH := 1280.0
 const DEFAULT_HEIGHT := 720.0
 const MAX_MARKERS := 256  # guard against bloated/garbage map data
+const MAX_WALLS := 4096
+const WALL_COLOR := Color(0.13, 0.13, 0.16, 0.92)
 ## map_defs.h HEX_GRID_WIDTH - MAP object coordinates run over 200x200 tiles.
 const HEX_GRID_WIDTH := 200
 
@@ -31,6 +33,8 @@ var map_data: Dictionary = {}
 var world_map: Node = null
 ## MAP exit grids of the current map: [{x, y, destination_stem, destination_tile}].
 var map_exits: Array = []
+## MAP wall runs of the current map: [{y, x0, x1, elevation}].
+var map_walls: Array = []
 
 var _built: bool = false
 
@@ -339,6 +343,59 @@ func get_map_exit_destinations() -> Array:
 		if child is Area2D and child.has_meta("destination_stem"):
 			result.append(str(child.get_meta("destination_stem")))
 	return result
+
+
+## Wall runs (merged hex rows from the MAP wall objects): each entry is
+## { y, x0, x1, elevation } in hex-grid coordinates. Draws dark rectangles so
+## buildings read like a floor plan. Visual only: the free 2D player is far
+## larger than one hex, so hex-thin solid walls would trap it (solid walls
+## need hex-locked movement first).
+func set_map_walls(entries: Array) -> void:
+	map_walls = entries
+	if not _built:
+		return
+	var container := get_node_or_null("MapWalls")
+	if container != null:
+		container.free()
+	var width := maxf(1.0, _num(map_data.get("width", DEFAULT_WIDTH), DEFAULT_WIDTH))
+	var height := maxf(1.0, _num(map_data.get("height", DEFAULT_HEIGHT), DEFAULT_HEIGHT))
+	var root := Node2D.new()
+	root.name = "MapWalls"
+	add_child(root)
+	var used := 0
+	for entry in map_walls:
+		if used >= MAX_WALLS:
+			break
+		if not (entry is Dictionary):
+			continue
+		if int((entry as Dictionary).get("x1", (entry as Dictionary).get("x0", 0))) < int((entry as Dictionary).get("x0", 0)):
+			continue
+		var rect := wall_rect(entry, Vector2(width, height))
+		if rect.size.x <= 0.0 or rect.size.y <= 0.0:
+			continue
+		var visual := ColorRect.new()
+		visual.name = "Wall_%d" % used
+		visual.color = WALL_COLOR
+		visual.position = rect.position
+		visual.size = rect.size
+		visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(visual)
+		used += 1
+
+
+## World-space rectangle of one wall run on a playfield of `world_size`.
+static func wall_rect(entry: Dictionary, world_size: Vector2) -> Rect2:
+	var hex_w := world_size.x / float(HEX_GRID_WIDTH)
+	var hex_h := world_size.y / float(HEX_GRID_WIDTH)
+	var y := float(int(entry.get("y", 0)))
+	var x0 := float(int(entry.get("x0", 0)))
+	var x1 := float(int(entry.get("x1", entry.get("x0", 0))))
+	return Rect2(Vector2(x0 * hex_w, y * hex_h), Vector2(maxf(1.0, x1 - x0 + 1.0) * hex_w, hex_h))
+
+
+func get_wall_count() -> int:
+	var root := get_node_or_null("MapWalls")
+	return root.get_child_count() if root != null else 0
 
 
 ## World-space player spawn, used by the campaign root when creating the Player.

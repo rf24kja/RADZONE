@@ -129,6 +129,12 @@ func collect_exits(location: Dictionary) -> Array:
 	return _collect(location, "exits", 0)
 
 
+## All wall runs of a location's maps, tagged with their map id. `elevation`
+## >= 0 keeps only runs on that MAP elevation (0..2).
+func collect_walls(location: Dictionary, elevation: int = -1) -> Array:
+	return _collect(location, "walls", 0, elevation)
+
+
 ## Hex-grid tile coordinates (0..199 on each axis, the MAP object `tile`
 ## space) to a world-space position on a playfield of `world_size`.
 static func hex_to_world(x: int, y: int, world_size: Vector2) -> Vector2:
