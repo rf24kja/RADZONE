@@ -113,14 +113,15 @@ func get_location_maps(location: Dictionary) -> Array:
 
 
 ## All critter records of a location's maps, tagged with their map id.
-## `limit` > 0 caps the result (a town map can hold dozens of critters).
-func collect_critters(location: Dictionary, limit: int = 0) -> Array:
-	return _collect(location, "critters", limit)
+## `limit` > 0 caps the result and `elevation` >= 0 keeps only records on
+## that MAP elevation (0..2).
+func collect_critters(location: Dictionary, limit: int = 0, elevation: int = -1) -> Array:
+	return _collect(location, "critters", limit, elevation)
 
 
 ## All ground item records of a location's maps, tagged with their map id.
-func collect_items(location: Dictionary, limit: int = 0) -> Array:
-	return _collect(location, "items", limit)
+func collect_items(location: Dictionary, limit: int = 0, elevation: int = -1) -> Array:
+	return _collect(location, "items", limit, elevation)
 
 
 ## All exit grid records of a location's maps, tagged with their map id.
@@ -135,7 +136,7 @@ static func hex_to_world(x: int, y: int, world_size: Vector2) -> Vector2:
 	return Vector2(cell.x * world_size.x, cell.y * world_size.y)
 
 
-func _collect(location: Dictionary, key: String, limit: int) -> Array:
+func _collect(location: Dictionary, key: String, limit: int, elevation: int = -1) -> Array:
 	var result: Array = []
 	for map_id in get_location_maps(location):
 		var entry: Variant = _maps.get(map_id, null)
@@ -146,6 +147,8 @@ func _collect(location: Dictionary, key: String, limit: int) -> Array:
 			continue
 		for record in records:
 			if not (record is Dictionary):
+				continue
+			if elevation >= 0 and int((record as Dictionary).get("elevation", 0)) != elevation:
 				continue
 			var tagged: Dictionary = (record as Dictionary).duplicate(true)
 			tagged["map"] = map_id

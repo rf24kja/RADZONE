@@ -18,7 +18,7 @@ extends Node2D
 ## the result is non-empty: ground + boundary + spawn + a fallback exit.
 
 signal exit_interacted(to_id: String)
-signal map_exit_interacted(destination_stem: String, destination_tile: int)
+signal map_exit_interacted(destination_stem: String, destination_tile: int, destination_elevation: int)
 
 const DEFAULT_WIDTH := 1280.0
 const DEFAULT_HEIGHT := 720.0
@@ -279,11 +279,12 @@ func _make_map_exit_markers(width: float, height: float) -> void:
 			clampf(_num(ed.get("x", 0), 0.0) / float(HEX_GRID_WIDTH), 0.0, 1.0) * width,
 			clampf(_num(ed.get("y", 0), 0.0) / float(HEX_GRID_WIDTH), 0.0, 1.0) * height
 		)
-		_make_map_exit(destination, int(ed.get("destination_tile", 0)), pos, used)
+		_make_map_exit(destination, int(ed.get("destination_tile", 0)),
+			int(ed.get("destination_elevation", 0)), pos, used)
 		used += 1
 
 
-func _make_map_exit(destination: String, destination_tile: int, pos: Vector2, index: int) -> void:
+func _make_map_exit(destination: String, destination_tile: int, destination_elevation: int, pos: Vector2, index: int) -> void:
 	var container := get_node_or_null("MapExits")
 	if container == null:
 		container = Node2D.new()
@@ -305,6 +306,7 @@ func _make_map_exit(destination: String, destination_tile: int, pos: Vector2, in
 	exit.add_child(label)
 	exit.set_meta("destination_stem", destination)
 	exit.set_meta("destination_tile", destination_tile)
+	exit.set_meta("destination_elevation", destination_elevation)
 	exit.connect("input_event", Callable(self, "_on_map_exit_input").bind(index))
 	container.add_child(exit)
 
@@ -323,7 +325,9 @@ func interact_map_exit(index: int) -> void:
 	var destination := _str((entry as Dictionary).get("destination_stem", ""))
 	if destination.is_empty():
 		return
-	map_exit_interacted.emit(destination, int((entry as Dictionary).get("destination_tile", 0)))
+	map_exit_interacted.emit(destination,
+		int((entry as Dictionary).get("destination_tile", 0)),
+		int((entry as Dictionary).get("destination_elevation", 0)))
 
 
 func get_map_exit_destinations() -> Array:

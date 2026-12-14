@@ -40,6 +40,8 @@ var _map_content = null
 var _locations: Array = []
 var _current_location_data: Dictionary = {}
 var _current_map_stem: String = ""
+## MAP elevation (0..2) the player is on; only content of this floor spawns.
+var _current_elevation: int = 0
 
 
 func _ready() -> void:
@@ -93,6 +95,7 @@ func _enter_initial_location() -> void:
 		current_location.connect("map_exit_interacted", Callable(self, "_on_map_exit_interacted"))
 	_current_location_data = loc_data
 	_current_map_stem = _first_map_stem(loc_data)
+	_current_elevation = _entering_elevation(_current_map_stem)
 	_populate_location_content(loc_data)
 	print("CampaignRoot: location='%s' rendered children=%d" % [initial_id, current_location.get_child_count()])
 
@@ -124,6 +127,7 @@ func travel_to(to_id: String) -> bool:
 		current_location.call("configure", loc_data, {})
 	_current_location_data = loc_data
 	_current_map_stem = _first_map_stem(loc_data)
+	_current_elevation = _entering_elevation(_current_map_stem)
 	_populate_location_content(loc_data)
 	if player != null and is_instance_valid(player) and current_location != null:
 		player.global_position = _player_spawn_position()
@@ -242,7 +246,7 @@ func _populate_location_content(loc_data: Dictionary) -> void:
 
 
 func _spawn_map_critters(loc_data: Dictionary, container: Node2D, world_size: Vector2) -> void:
-	var records: Array = _map_content.collect_critters(loc_data, MAX_LOCATION_CRITTERS)
+	var records: Array = _map_content.collect_critters(loc_data, MAX_LOCATION_CRITTERS, _current_elevation)
 	if records.is_empty():
 		return
 	var npc_scene: PackedScene = load(NPC_SCENE_PATH)
@@ -271,11 +275,11 @@ func _spawn_map_critters(loc_data: Dictionary, container: Node2D, world_size: Ve
 
 ## The MAP exit grids move the player between the maps of a location (or to
 ## another location when the destination map belongs to it).
-func _on_map_exit_interacted(destination_stem: String, destination_tile: int) -> void:
+func _on_map_exit_interacted(destination_stem: String, destination_tile: int, destination_elevation: int = 0) -> void:
 	if current_location == null or destination_stem.is_empty():
 		return
 	if destination_stem in _current_location_data.get("maps", []):
-		_switch_location_map(destination_stem, destination_tile)
+		_switch_location_map(destination_stem, destination_tile, destination_elevation)
 		return
 	var target_id := _find_location_for_map(destination_stem)
 	if target_id == "":
@@ -289,8 +293,9 @@ func _on_map_exit_interacted(destination_stem: String, destination_tile: int) ->
 
 ## Re-renders the location on another of its maps and drops the player on the
 ## destination tile of the exit grid.
-func _switch_location_map(map_stem: String, destination_tile: int) -> void:
+func _switch_location_map(map_stem: String, destination_tile: int, destination_elevation: int = 0) -> void:
 	_current_map_stem = map_stem
+	_current_elevation = maxi(0, mini(2, destination_elevation))
 	_populate_location_content(_current_location_data)
 	if player != null and is_instance_valid(player) and current_location != null and current_location.has_method("get_map_size"):
 		var world_size: Vector2 = current_location.call("get_map_size")
@@ -330,6 +335,21 @@ func _player_spawn_position() -> Vector2:
 	return Vector2.ZERO
 
 
+## Entering elevation of a map (MapHeader.enteringElevation), 0 when unknown.
+func _entering_elevation(map_stem: String) -> int:
+	if _map_content == null or map_stem.is_empty():
+		return 0
+	var entering: Variant = _map_content.get_map(map_stem).get("entering", {})
+	if entering is Dictionary:
+		return maxi(0, mini(2, int((entering as Dictionary).get("elevation", 0))))
+	return 0
+
+
+## Current MAP elevation the player stands on (0..2), for the UI/tests.
+func get_current_elevation() -> int:
+	return _current_elevation
+
+
 func _first_map_stem(loc_data: Dictionary) -> String:
 	var maps: Array = loc_data.get("maps", [])
 	if maps.is_empty():
@@ -357,7 +377,7 @@ func _apply_map_inventory(npc, inventory: Array) -> void:
 ## Ground items come from the same MAP data; their pids resolve to ItemDatabase
 ## ids through the messageId mapping (proto 0x04 -> "item_msg_<msg>").
 func _spawn_map_items(loc_data: Dictionary, container: Node2D, world_size: Vector2) -> void:
-	var records: Array = _map_content.collect_items(loc_data, MAX_LOCATION_ITEMS)
+	var records: Array = _map_content.collect_items(loc_data, MAX_LOCATION_ITEMS, _current_elevation)
 	if records.is_empty():
 		return
 	var item_scene: PackedScene = load(WORLD_ITEM_SCENE_PATH)

@@ -98,6 +98,12 @@ func _initialize() -> void:
 	_check("collect_critters keeps inventory item_id",
 		str(((critters[1].get("inventory", []) as Array)[0] as Dictionary).get("item_id", "")) == "item_msg_4100")
 	_check("collect_critters limit", content.collect_critters(location, 2).size() == 2)
+	_check("collect_critters elevation filter", content.collect_critters(location, 0, 0).size() == 2)
+	_check("collect_critters elevation 1", content.collect_critters(location, 0, 1).size() == 1)
+	_check("collect_critters elevation without records", content.collect_critters(location, 0, 2).is_empty())
+	_check("collect_items elevation filter keeps ground items",
+		content.collect_items(location, 0, 0).size() == content.collect_items(location).size())
+	_check("collect_items elevation 1 is empty", content.collect_items(location, 0, 1).is_empty())
 	_check("collect_items merges maps", content.collect_items(location).size() == 1)
 	_check("collect_items keeps item_id", str(content.collect_items(location)[0].get("item_id", "")) == "item_msg_4100")
 	_check("collect_exits merges maps", content.collect_exits(location).size() == 1)

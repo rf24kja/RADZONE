@@ -26,7 +26,7 @@ func _init() -> void:
 
 	scene.configure({"id": "denbus", "maps": ["denbus1", "denbus2"]}, {})
 	scene.set_map_exits([
-		{"x": 0, "y": 0, "destination_stem": "denbus2", "destination_tile": 12345},
+		{"x": 0, "y": 0, "destination_stem": "denbus2", "destination_tile": 12345, "destination_elevation": 1},
 		{"x": 100, "y": 100, "destination_stem": "denbus1", "destination_tile": 0},
 		{"x": 5, "y": 5, "destination_stem": "", "destination_tile": 0},
 	])
@@ -36,16 +36,20 @@ func _init() -> void:
 	_check("destinations kept in order", destinations == ["denbus2", "denbus1"])
 
 	var received: Array = []
-	scene.map_exit_interacted.connect(func(stem: String, tile: int) -> void: received.append([stem, tile]))
+	scene.map_exit_interacted.connect(func(stem: String, tile: int, elevation: int) -> void: received.append([stem, tile, elevation]))
 	scene.interact_map_exit(0)
 	_check("interaction emits destination",
 		received.size() == 1 and received[0][0] == "denbus2" and received[0][1] == 12345)
+	_check("interaction emits destination elevation", received.size() == 1 and received[0][2] == 1)
+
+	scene.interact_map_exit(1)
+	_check("missing elevation defaults to 0", received.size() == 2 and received[1][2] == 0)
 
 	scene.interact_map_exit(2)
-	_check("empty destination does not emit", received.size() == 1)
+	_check("empty destination does not emit", received.size() == 2)
 	scene.interact_map_exit(-1)
 	scene.interact_map_exit(99)
-	_check("out of range is ignored", received.size() == 1)
+	_check("out of range is ignored", received.size() == 2)
 
 	var marker := scene.get_node_or_null("MapExits/MapExit_1")
 	_check("marker placed on the hex grid",
