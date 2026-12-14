@@ -69,11 +69,12 @@
 - **Runtime**: Main menu → tap → gameplay functional
 - **Recovery Test**: ✅ Fresh clone `C:\Code\Fallout2_Reborn_Mobile_RecoveryTest` opens in Godot 4.7.2 without parse errors
 
-**Release APK**: `builds/android/Fallout2_Reborn_Mobile_Release_signed.apk`
-- **Signed**: `apksigner` with release keystore (CN=Fallout 2 Reborn, OU=Development, O=RF24KJA)
-- **Size**: ~125MB (all 4 architectures: ARM64, ARMv7, x86, x86_64)
-- **Signature**: Release keystore verified ✅
-- **Verified**: `apksigner verify --print-certs` passes
+**Release APK**: `builds/android/RADZONE_Release_2026-12-14_signed.apk`
+- **Size**: 188,054,913 B · package `asia.go24.radzone` · version 1.0.0 · 4 ABIs (arm64-v8a, armeabi-v7a, x86, x86_64)
+- **SHA256**: `DB8605C02F828E800A91F386F168B4BE0F10055A616B55A9453AB4EE56A5E33C`
+- **Signed**: release keystore via env vars (see `scripts/tools/export_android_release.ps1`)
+- **Verified**: `apksigner verify --print-certs` passes; installed and launched on emulator-5554
+- **Renderer**: `gl_compatibility` on Android (Vulkan surface present fails on the SwiftShader emulator)
 
 ---
 
@@ -81,9 +82,9 @@
 
 | Priority | Issue | Status |
 |----------|-------|--------|
-| P0 | Release keystore not configured | Local only — documented in RECOVERY_GUIDE |
+| P1 | Emulator only: CharacterCreation UI рисует пустой экран — GLES3 canvas shader: "Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)" на SwiftShader; главное меню и тапы работают | Environment (SwiftShader); нужен реальный GPU/устройство |
 | P1 | `FALLOUT2_FIDELITY_MATRIX.md` needs current verification data | Pending update |
-| P1 | `DEVELOPMENT_HISTORY.md` needs milestone log | Pending update |
+| P1 | Android Debug APK требует resources.arsc stored + zipalign (иначе INSTALL_PARSE_FAILED) — см. `scripts/tools/fix_apk_arsc.py` | Workaround documented |
 | P2 | Quest system — partial implementation | In progress |
 | P2 | World map locations — partial | In progress |
 | P3 | Production graphics assets — placeholders | Planned |
