@@ -73,6 +73,16 @@ func get_layout() -> Dictionary:
 	return _layout.duplicate()
 
 
+## Worldmap size in original pixels, from the tile grid (e.g. 1400x1500 for
+## the retail data: 4x5 tiles of 350x300).
+func world_size() -> Vector2:
+	if _layout.is_empty():
+		return Vector2.ZERO
+	return Vector2(
+		float(_layout.get("tile_columns", 0)) * float(_layout.get("tile_width", 0)),
+		float(_layout.get("tile_rows", 0)) * float(_layout.get("tile_height", 0)))
+
+
 ## Encounter frequency percentages from the [Data] section
 ## (Frequent=38, Common=22, Uncommon=12, Rare=4, ...).
 func chance_percent(category: String) -> int:

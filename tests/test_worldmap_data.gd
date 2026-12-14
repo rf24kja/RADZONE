@@ -91,6 +91,7 @@ func _initialize() -> void:
 	var wm := WorldmapDataScript.new().load_from(FIXTURE_PATH)
 	_check("fixture loads", wm.has_data())
 	_check("layout exposed", int(wm.get_layout().get("tile_width", 0)) == 100)
+	_check("world size from tile grid", wm.world_size() == Vector2(200, 200))
 
 	# Area positions: the entry with start_state On wins over earlier records.
 	_check("area position prefers On record", wm.area_position("Alpha") == Vector2(30, 40))
@@ -162,6 +163,7 @@ func _initialize() -> void:
 		_check("real areas >= 13", real.area_names().size() >= 13)
 		var layout := real.get_layout()
 		_check("real tile grid 4x5", int(layout.get("tile_columns", 0)) == 4 and int(layout.get("tile_rows", 0)) == 5)
+		_check("real world size 1400x1500", real.world_size() == Vector2(1400, 1500))
 		_check("real position for Den", real.area_position("Den") != null)
 		var arroyo: Variant = real.area_position("Arroyo")
 		_check("real position for Arroyo", arroyo != null)

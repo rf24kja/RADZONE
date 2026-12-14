@@ -5,6 +5,7 @@ extends CanvasLayer
 ## CampaignRoot is present. No fast travel, no gameplay/state changes.
 
 const CampaignLoader = preload("res://scripts/campaign/campaign_loader.gd")
+const WorldmapDataScript = preload("res://scripts/campaign/worldmap_data.gd")
 
 const TITLE_TEXT := "Карта мира"
 const EMPTY_TEXT := "Данные карты недоступны (нет .local/generated)"
@@ -20,6 +21,7 @@ const KEY_DESC := ["description", "desc", "text", "notes"]
 var _list
 var _current_label
 var _close_button
+var _worldmap: Variant = null
 
 
 func _ready() -> void:
@@ -55,6 +57,7 @@ func _build_entries() -> void:
 		_list.remove_child(child)
 		child.queue_free()
 	_update_current_location()
+	_build_map_canvas()
 	var locations: Array = _load_locations()
 	if locations.is_empty():
 		_list.add_child(_make_label(EMPTY_TEXT, 26, false))
@@ -74,12 +77,104 @@ func _build_entries() -> void:
 		var header: String = display_name
 		if not entry_id.is_empty() and entry_id != display_name:
 			header = "%s — %s" % [display_name, entry_id]
+		var position: Variant = _area_position_for(display_name)
+		if position != null:
+			header = "%s  (%d, %d)" % [header, int(position.x), int(position.y)]
 		_list.add_child(_make_label(header, 28, true))
 		if not description.is_empty():
 			_list.add_child(_make_label(description, 22, false))
 		shown += 1
 	if shown == 0:
 		_list.add_child(_make_label(EMPTY_TEXT, 26, false))
+
+
+## Returns the WorldmapData instance (loaded on first use, may be empty).
+func _get_worldmap() -> Variant:
+	if _worldmap == null:
+		_worldmap = WorldmapDataScript.new().load_from()
+	return _worldmap
+
+
+## Worldmap position for a location display name, or null.
+func _area_position_for(display_name: String) -> Variant:
+	if display_name.is_empty():
+		return null
+	var wm: Variant = _get_worldmap()
+	if wm == null or not wm.has_data():
+		return null
+	return wm.area_position(display_name)
+
+
+## Layout for the schematic map: every area with a known position, scaled from
+## the original worldmap pixels into `area_size` (dots keep an 8 px margin).
+## Entries: { name: String, point: Vector2, current: bool }.
+static func build_marker_layout(wm: Variant, area_size: Vector2, current_name: String = "") -> Array:
+	var result: Array = []
+	if wm == null or not wm.has_data() or area_size.x <= 16.0 or area_size.y <= 16.0:
+		return result
+	var world: Vector2 = wm.world_size()
+	if world.x <= 0.0 or world.y <= 0.0:
+		return result
+	for name in wm.area_names():
+		var position: Variant = wm.area_position(String(name))
+		if position == null:
+			continue
+		var scaled := Vector2(
+			(position.x / world.x) * area_size.x,
+			(position.y / world.y) * area_size.y)
+		scaled.x = clampf(scaled.x, 8.0, area_size.x - 8.0)
+		scaled.y = clampf(scaled.y, 8.0, area_size.y - 8.0)
+		result.append({
+			"name": String(name),
+			"point": scaled,
+			"current": not current_name.is_empty() and String(name) == current_name,
+		})
+	return result
+
+
+## Draws (or refreshes) the schematic map canvas above the location list.
+func _build_map_canvas() -> void:
+	var box := get_node_or_null("Center/Panel/Margin/Box")
+	if box == null:
+		return
+	var canvas := box.get_node_or_null("MapCanvas") as Control
+	if canvas == null:
+		canvas = Control.new()
+		canvas.name = "MapCanvas"
+		canvas.custom_minimum_size = Vector2(0, 240)
+		canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var background := ColorRect.new()
+		background.name = "Background"
+		background.color = Color(0.08, 0.09, 0.07, 1.0)
+		background.set_anchors_preset(Control.PRESET_FULL_RECT)
+		background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		canvas.add_child(background)
+		box.add_child(canvas)
+		var scroll := box.get_node_or_null("Scroll")
+		if scroll != null:
+			box.move_child(canvas, scroll.get_index())
+	for child in canvas.get_children():
+		if child.name.begins_with("CityDot_"):
+			canvas.remove_child(child)
+			child.queue_free()
+	var current_name := _resolve_current_location_text()
+	var layout: Array = build_marker_layout(_get_worldmap(), Vector2(704, 240), current_name)
+	for marker in layout:
+		var dot := ColorRect.new()
+		dot.name = "CityDot_" + _sanitize_node_name(String(marker.get("name", "")))
+		dot.color = Color(1.0, 0.85, 0.3) if bool(marker.get("current", false)) else Color(0.85, 0.55, 0.25)
+		dot.size = Vector2(10, 10)
+		dot.position = (marker.get("point", Vector2.ZERO) as Vector2) - Vector2(5, 5)
+		dot.tooltip_text = String(marker.get("name", ""))
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		canvas.add_child(dot)
+
+
+static func _sanitize_node_name(text: String) -> String:
+	var sanitized := text
+	for bad in [":", ".", "@", "/", "\"", "%"]:
+		sanitized = sanitized.replace(bad, "_")
+	return sanitized
 
 
 func _load_locations() -> Array:
