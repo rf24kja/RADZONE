@@ -242,12 +242,30 @@ func _spawn_map_critters(loc_data: Dictionary, container: Node2D, world_size: Ve
 			var proto: Dictionary = protos.find_proto(pid)
 			npc.npc_name = str(proto.get("name", "Critter"))
 			npc.critter_msg_id = int(proto.get("msg_id", 0))
+		_apply_map_inventory(npc, record.get("inventory", []))
 		npc.position = MapWorldContent.square_to_world(
 			int(record.get("x", 0)), int(record.get("y", 0)), world_size)
 		container.add_child(npc)
 		spawned += 1
 	if spawned > 0:
 		print("CampaignRoot: spawned %d MAP critters" % spawned)
+
+
+## The MAP critter inventory holds the equipment Fallout placed on the
+## critter: carried items feed reloading/looting, the first weapon is equipped.
+func _apply_map_inventory(npc, inventory: Array) -> void:
+	var carried: Dictionary = {}
+	var weapon_id := ""
+	for entry in inventory:
+		var item_id := str(entry.get("item_id", ""))
+		if item_id == "":
+			continue
+		carried[item_id] = int(carried.get(item_id, 0)) + int(entry.get("quantity", 1))
+		if weapon_id == "" and int(entry.get("type", -1)) == 3:
+			weapon_id = item_id
+	npc.combat_inventory = carried
+	if weapon_id != "":
+		npc.combat_weapon_item = weapon_id
 
 
 ## Ground items come from the same MAP data; their pids resolve to ItemDatabase

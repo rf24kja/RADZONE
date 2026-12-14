@@ -41,7 +41,7 @@ func _fixture_text() -> String:
 			"denbus1": {
 				"critters": [
 					{"pid": 16777281, "x": 10, "y": 20, "elevation": 0, "rotation": 3, "inventory": []},
-					{"pid": 16777282, "x": 30, "y": 40, "elevation": 0, "rotation": 0, "inventory": [{"pid": 41, "quantity": 1}]}
+					{"pid": 16777282, "x": 30, "y": 40, "elevation": 0, "rotation": 0, "inventory": [{"pid": 41, "quantity": 1, "msg_id": 4100, "item_id": "item_msg_4100", "type": 3}]}
 				],
 				"items": [
 					{"pid": 41, "x": 5, "y": 5, "elevation": 0, "rotation": 0, "quantity": 1, "msg_id": 4100, "item_id": "item_msg_4100"}
@@ -95,6 +95,8 @@ func _initialize() -> void:
 	_check("collect_critters merges maps", critters.size() == 3)
 	_check("collect_critters tags the map", str(critters[0].get("map", "")) == "denbus1" and str(critters[2].get("map", "")) == "denbus2")
 	_check("collect_critters keeps inventory", int((critters[1].get("inventory", []) as Array).size()) == 1)
+	_check("collect_critters keeps inventory item_id",
+		str(((critters[1].get("inventory", []) as Array)[0] as Dictionary).get("item_id", "")) == "item_msg_4100")
 	_check("collect_critters limit", content.collect_critters(location, 2).size() == 2)
 	_check("collect_items merges maps", content.collect_items(location).size() == 1)
 	_check("collect_items keeps item_id", str(content.collect_items(location)[0].get("item_id", "")) == "item_msg_4100")

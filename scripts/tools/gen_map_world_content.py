@@ -48,18 +48,29 @@ def map_stem(name):
     return base.lower()
 
 
-def inventory_pids(obj):
+def inventory_pids(obj, item_messages=None, item_ids=None, item_types=None):
+    item_messages = item_messages or {}
+    item_types = item_types or {}
     items = []
     for entry in obj.get("inventory", []):
         child = entry.get("item", {})
         pid = int(child.get("pid", 0))
         if pid == 0:
             continue
-        items.append({"pid": pid, "quantity": int(entry.get("quantity", 1))})
+        item = {"pid": pid, "quantity": int(entry.get("quantity", 1))}
+        msg_id = int(item_messages.get(pid, 0))
+        if msg_id:
+            item["msg_id"] = msg_id
+            item_id = "item_msg_%d" % msg_id
+            if item_ids is None or item_id in item_ids:
+                item["item_id"] = item_id
+        if pid in item_types:
+            item["type"] = int(item_types[pid])
+        items.append(item)
     return items
 
 
-def content_from_map(result, item_messages=None, item_ids=None):
+def content_from_map(result, item_messages=None, item_ids=None, item_types=None):
     item_messages = item_messages or {}
     critters = []
     items = []
@@ -74,7 +85,7 @@ def content_from_map(result, item_messages=None, item_ids=None):
             "rotation": int(obj.get("rotation", 0)),
         }
         if pid_type == OBJ_TYPE_CRITTER:
-            entry["inventory"] = inventory_pids(obj)
+            entry["inventory"] = inventory_pids(obj, item_messages, item_ids, item_types)
             critters.append(entry)
         elif pid_type == OBJ_TYPE_ITEM:
             entry["quantity"] = 1
@@ -131,7 +142,7 @@ def main(argv=None):
             except map_parser.MapFormatError as exc:
                 print("skip %s: %s" % (entry.name, exc), file=sys.stderr)
                 continue
-            maps[map_stem(entry.name)] = content_from_map(result, item_messages, item_ids)
+            maps[map_stem(entry.name)] = content_from_map(result, item_messages, item_ids, item_types)
     finally:
         dat.close()
         if os.path.exists(tmp_path):
