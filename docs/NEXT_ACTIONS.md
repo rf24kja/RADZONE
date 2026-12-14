@@ -376,3 +376,11 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | M5q-1 | Автосейв при переходе между локациями | DONE |
 | M5q-2 | Подключение кнопок death screen (load/autosave/menu) | DONE |
 | M5q-3 | Удаление сохранений в user:// (DirAccess) | DONE |
+
+## m01695r (2026-12-14)
+
+| ID | Задача | Статус |
+|---|---|---|
+| M5r-1 | Данные мировой карты (города, плитки, встречи) из CITY.TXT + WORLDMAP.TXT | ✅ DONE — `scripts/tools/gen_worldmap_data.py` → 49 areas / 20 tiles / 76 tables / 110 groups |
+| M5r-2 | Рантайм-адаптер `WorldmapData` + тесты | ✅ DONE — `scripts/campaign/worldmap_data.gd`, `tests/test_worldmap_data.gd` 42/42 |
+| M5r-3 | Экран мировой карты: маркеры городов по реальным координатам, переход по графу, случайные встречи | NEXT |
