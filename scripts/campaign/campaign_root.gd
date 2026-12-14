@@ -9,6 +9,10 @@ extends Node
 const MOBILE_CONTROLS_PATH := "res://scenes/ui/mobile_controls.tscn"
 const PLAYER_SCRIPT_PATH := "res://scripts/entities/player.gd"
 const CHARACTER_VISUAL_PATH := "res://scripts/entities/character_visual.gd"
+const NPC_SCENE_PATH := "res://scenes/entities/npc.tscn"
+## Encounter critters shown in the world (the combat roster can be larger).
+const MAX_ENCOUNTER_NPCS := 6
+const ENCOUNTER_RADIUS := 140.0
 const CampaignLoader = preload("res://scripts/campaign/campaign_loader.gd")
 const CampaignQuests = preload("res://scripts/campaign/campaign_quests.gd")
 const CampaignDialogues = preload("res://scripts/campaign/campaign_dialogues.gd")
@@ -142,9 +146,52 @@ func _roll_travel_encounter(from_id: String, to_id: String) -> void:
 	var combatants: Array = WorldmapEncounters.build_combatants(encounter.get("pids", []), table)
 	if combatants.is_empty():
 		return
+	var group_node := _spawn_encounter_npcs(combatants)
 	print("CampaignRoot: encounter '%s' (%s) with %d critters" % [
 		str(encounter.get("group", "")), WorldmapEncounters.time_of_day(hour), combatants.size()])
 	gm.start_combat(combatants)
+	_clear_encounter_after_combat(group_node)
+
+## Visible critter nodes around the player for an encounter. The combat roster
+## is the same data, so the sprites match the fight. Returns the container.
+func _spawn_encounter_npcs(combatants: Array) -> Node:
+	if current_location == null or not is_instance_valid(current_location):
+		return null
+	var npc_scene: PackedScene = load(NPC_SCENE_PATH)
+	if npc_scene == null:
+		return null
+	var origin := Vector2.ZERO
+	if player != null and is_instance_valid(player):
+		origin = player.global_position
+	var group_node := Node2D.new()
+	group_node.name = "EncounterGroup"
+	group_node.position = origin
+	current_location.add_child(group_node)
+	var shown := mini(combatants.size(), MAX_ENCOUNTER_NPCS)
+	for i in range(shown):
+		var entry: Dictionary = combatants[i]
+		var npc = npc_scene.instantiate()
+		if npc == null:
+			continue
+		npc.npc_name = str(entry.get("name", "Critter"))
+		npc.critter_pid = int(entry.get("critter_pid", 0))
+		npc.character_visual = "hostile"
+		var angle := TAU * float(i) / float(maxi(1, shown))
+		npc.position = Vector2(cos(angle), sin(angle)) * ENCOUNTER_RADIUS
+		group_node.add_child(npc)
+	return group_node
+
+## The encounter sprites only live for the fight; remove them when it ends.
+func _clear_encounter_after_combat(group_node: Node) -> void:
+	if group_node == null:
+		return
+	var cs = get_node_or_null("/root/CombatSystem")
+	if cs == null or not cs.has_signal("combat_ended"):
+		return
+	cs.combat_ended.connect(func(_victor: String, _rewards: Dictionary) -> void:
+		if is_instance_valid(group_node):
+			group_node.queue_free()
+	, CONNECT_ONE_SHOT)
 
 ## Fallout 2 autosaves when entering a new map; here that is a location change.
 ## The autosave file is separate from the ten manual slots.

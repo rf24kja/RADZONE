@@ -97,6 +97,10 @@ static func build_combatant(proto: Dictionary, overrides: Dictionary, pid: int, 
 		"inventory": {},
 		"critter_pid": pid,
 	}
+	var experience := int(proto.get("experience", 0))
+	if experience > 0:
+		# CombatSystem pays this out as XP when the critter dies.
+		combatant["xp_value"] = experience
 	var ac := int(overrides.get("ac", proto.get("ac", 0)))
 	if ac > 0:
 		combatant["ac"] = ac

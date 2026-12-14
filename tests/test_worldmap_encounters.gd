@@ -81,10 +81,12 @@ func _run() -> void:
 	_check("stats default kept", int((raider.get("stats") as Dictionary).get("awareness", 0)) == 5)
 	_check("skill from proto", int((raider.get("skills") as Dictionary).get("small_guns", 0)) == 60)
 	_check("critter pid kept", int(raider.get("critter_pid", 0)) == 16)
+	_check("xp from proto", int(raider.get("xp_value", 0)) == 130)
 	var unknown: Dictionary = combatants[1]
 	_check("unknown fallback hp", int(unknown.get("hp", 0)) == 10)
 	_check("unknown fallback ap", int(unknown.get("ap", 0)) == 5)
 	_check("unknown has no ac", not unknown.has("ac"))
+	_check("unknown has no xp", not unknown.has("xp_value"))
 	_check("unknown named", String(unknown.get("name", "")) == "Critter 999")
 	_check("unknown defaults stats", int((unknown.get("stats") as Dictionary).get("fortune", 0)) == 5)
 
@@ -117,7 +119,7 @@ class StubWorldMap:
 class StubProtoTable:
 	func find_proto(pid: int = 0, _msg_id: int = 0, _display_name: String = "") -> Dictionary:
 		if pid == 16:
-			return {"pid": 16, "name": "Raider", "hp": 22, "ap": 8, "ac": 5}
+			return {"pid": 16, "name": "Raider", "hp": 22, "ap": 8, "ac": 5, "experience": 130}
 		return {}
 
 	func build_combat_overrides(proto: Dictionary) -> Dictionary:
