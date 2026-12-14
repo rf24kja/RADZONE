@@ -10,3 +10,20 @@ script = ExtResource("1_campaign_root")
 
 [node name="WorldMap" type="Node" parent="."]
 script = ExtResource("2_world_map")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="InteractButton" type="Button" parent="HUD"]
+visible = false
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -216.0
+offset_top = -168.0
+offset_right = -48.0
+offset_bottom = -72.0
+grow_horizontal = 0
+grow_vertical = 0
+focus_mode = 0
+text = "ВЗАИМОДЕЙСТВИЕ"

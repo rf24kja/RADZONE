@@ -411,7 +411,12 @@ func _on_interactable_nearby(interactable: Node) -> void:
 	print("Player._on_interactable_nearby: ", interactable, " is nearby")
 	if _interaction_button:
 		_interaction_button.visible = true
-		_interaction_button.text = "ВЗАИМОДЕЙСТВИЕ"
+		var label := "ВЗАИМОДЕЙСТВИЕ"
+		if interactable != null and "interaction_name" in interactable:
+			var custom := str(interactable.interaction_name)
+			if not custom.is_empty():
+				label = custom
+		_interaction_button.text = label
 
 func _on_interactable_far(interactable: Node) -> void:
 	print("Player._on_interactable_far: ", interactable, " is far")

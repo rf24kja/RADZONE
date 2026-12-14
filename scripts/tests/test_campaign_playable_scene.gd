@@ -60,6 +60,17 @@ func _run() -> void:
 			_check("Player camera is current", bool(cam.call("is_current")) if cam.has_method("is_current") else true)
 		_check("Player has CharacterVisual", player.get_node_or_null("CharacterVisual") != null)
 
+	# 2b. Mobile interaction button exists and is wired to the player.
+	var hud_button := inst.get_node_or_null("HUD/InteractButton")
+	_check("HUD/InteractButton exists", hud_button != null)
+	if hud_button != null:
+		_check("InteractButton starts hidden", not hud_button.visible)
+		var wired := false
+		for conn in hud_button.pressed.get_connections():
+			if conn["callable"] != null and conn["callable"].get_object() == player:
+				wired = true
+		_check("InteractButton is wired to the player", wired)
+
 	# 3. Initial location populated.
 	_check("WorldMap exists", wm != null)
 	var start_id := ""
