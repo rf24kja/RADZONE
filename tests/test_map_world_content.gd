@@ -1,0 +1,125 @@
+extends SceneTree
+
+## Verifies MapWorldContent end to end: map indexing, location map de-duplication,
+## critter/item/exit collection with limits, square-to-world placement and the
+## fail-soft paths (missing file, malformed JSON, wrong shape).
+##
+## The fixture is written to user:// so the test never depends on the licensed
+## generated data being present (licensed_data/ is gitignored and CI will not
+## have it).
+
+const FIXTURE_PATH := "user://test_map_world_content_fixture.json"
+const BROKEN_PATH := "user://test_map_world_content_broken.json"
+const WRONG_SHAPE_PATH := "user://test_map_world_content_shape.json"
+const MISSING_PATH := "user://test_map_world_content_absent_%d.json" % 987654322
+## preload avoids depending on a rebuilt global class cache.
+const MapWorldContent = preload("res://scripts/campaign/map_world_content.gd")
+
+var _passed := 0
+var _failed := 0
+
+func _check(label: String, ok: bool) -> void:
+	if ok:
+		_passed += 1
+		print("PASS: ", label)
+	else:
+		_failed += 1
+		print("FAIL: ", label)
+
+func _write(path: String, text: String) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		print("FAIL: cannot write ", path)
+		return
+	file.store_string(text)
+	file.close()
+
+func _fixture_text() -> String:
+	var doc := {
+		"source": "fixture.dat",
+		"maps": {
+			"denbus1": {
+				"critters": [
+					{"pid": 16777281, "x": 10, "y": 20, "elevation": 0, "rotation": 3, "inventory": []},
+					{"pid": 16777282, "x": 30, "y": 40, "elevation": 0, "rotation": 0, "inventory": [{"pid": 41, "quantity": 1}]}
+				],
+				"items": [
+					{"pid": 41, "x": 5, "y": 5, "elevation": 0, "rotation": 0, "quantity": 1}
+				],
+				"exits": [
+					{"pid": 83886097, "x": 50, "y": 50, "elevation": 0, "rotation": 0, "destination_map": 7,
+					"destination_tile": 12345, "destination_elevation": 0, "destination_rotation": 0}
+				]
+			},
+			"denbus2": {
+				"critters": [
+					{"pid": 16777283, "x": 60, "y": 70, "elevation": 1, "rotation": 1, "inventory": []}
+				],
+				"items": [],
+				"exits": []
+			}
+		}
+	}
+	return JSON.stringify(doc)
+
+func _initialize() -> void:
+	await process_frame
+
+	_write(FIXTURE_PATH, _fixture_text())
+	_write(BROKEN_PATH, "{\"maps\": { \"denbus1\": ")
+	_write(WRONG_SHAPE_PATH, "{\"unrelated\": 1}")
+
+	# --- happy path ---------------------------------------------------------
+	var content := MapWorldContent.new().load_from(FIXTURE_PATH)
+	_check("fixture loaded", not content.is_empty())
+	_check("fixture count is 2", content.count() == 2)
+	_check("fixture source recorded", content.get_source() == FIXTURE_PATH)
+
+	_check("has_map is case-insensitive", content.has_map("DENBUS1"))
+	_check("unknown map is absent", not content.has_map("nowhere"))
+	var denbus1: Dictionary = content.get_map("denbus1")
+	_check("get_map returns critters", (denbus1.get("critters", []) as Array).size() == 2)
+	_check("get_map returns items", (denbus1.get("items", []) as Array).size() == 1)
+	_check("get_map returns exits", (denbus1.get("exits", []) as Array).size() == 1)
+	_check("unknown map returns {}", content.get_map("nowhere").is_empty())
+	(denbus1.get("critters") as Array).clear()
+	_check("get_map returns a copy", (content.get_map("denbus1").get("critters", []) as Array).size() == 2)
+
+	# --- location helpers ---------------------------------------------------
+	var location := {"id": "denbus", "maps": ["denbus1", "denbus2", "denbus1"]}
+	var maps: Array = content.get_location_maps(location)
+	_check("location maps de-duplicated", maps == ["denbus1", "denbus2"])
+	_check("location without maps yields none", content.get_location_maps({"id": "x"}).is_empty())
+
+	var critters: Array = content.collect_critters(location)
+	_check("collect_critters merges maps", critters.size() == 3)
+	_check("collect_critters tags the map", str(critters[0].get("map", "")) == "denbus1" and str(critters[2].get("map", "")) == "denbus2")
+	_check("collect_critters keeps inventory", int((critters[1].get("inventory", []) as Array).size()) == 1)
+	_check("collect_critters limit", content.collect_critters(location, 2).size() == 2)
+	_check("collect_items merges maps", content.collect_items(location).size() == 1)
+	_check("collect_exits merges maps", content.collect_exits(location).size() == 1)
+	_check("collect on unknown map is empty", content.collect_critters({"id": "x", "maps": ["nowhere"]}).is_empty())
+
+	# --- square placement ---------------------------------------------------
+	var size := Vector2(1000.0, 500.0)
+	_check("square (0,0) is the origin", MapWorldContent.square_to_world(0, 0, size) == Vector2.ZERO)
+	_check("square (50,50) is the centre",
+		MapWorldContent.square_to_world(50, 50, size) == Vector2(500.0, 250.0))
+	var corner: Vector2 = MapWorldContent.square_to_world(99, 99, size)
+	_check("square (99,99) stays inside", corner.x < size.x and corner.y < size.y)
+
+	# --- fail-soft paths ----------------------------------------------------
+	var missing := MapWorldContent.new().load_from(MISSING_PATH)
+	_check("missing file loads empty", missing.is_empty())
+	_check("missing file source is empty", missing.get_source() == "")
+	_check("missing file count is 0", missing.count() == 0)
+
+	var broken := MapWorldContent.new().load_from(BROKEN_PATH)
+	_check("malformed JSON loads empty", broken.is_empty())
+
+	var wrong := MapWorldContent.new().load_from(WRONG_SHAPE_PATH)
+	_check("wrong shape loads empty", wrong.is_empty())
+	_check("wrong shape does not crash lookups", wrong.get_map("denbus1").is_empty())
+
+	print("RESULT: passed=%d failed=%d" % [_passed, _failed])
+	quit(0 if _failed == 0 else 1)

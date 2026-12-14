@@ -13,6 +13,9 @@ const NPC_SCENE_PATH := "res://scenes/entities/npc.tscn"
 ## Encounter critters shown in the world (the combat roster can be larger).
 const MAX_ENCOUNTER_NPCS := 6
 const ENCOUNTER_RADIUS := 140.0
+## Real critters spawned from the location's MAP files (a town map can hold
+## dozens; the rest stay available through the world data).
+const MAX_LOCATION_CRITTERS := 12
 const CampaignLoader = preload("res://scripts/campaign/campaign_loader.gd")
 const CampaignQuests = preload("res://scripts/campaign/campaign_quests.gd")
 const CampaignDialogues = preload("res://scripts/campaign/campaign_dialogues.gd")
@@ -20,6 +23,7 @@ const LocationScene = preload("res://scripts/campaign/location_scene.gd")
 const WorldmapData = preload("res://scripts/campaign/worldmap_data.gd")
 const WorldmapEncounters = preload("res://scripts/campaign/worldmap_encounters.gd")
 const CritterProtoLoader = preload("res://scripts/campaign/critter_proto_loader.gd")
+const MapWorldContent = preload("res://scripts/campaign/map_world_content.gd")
 
 @onready var world_map: Node = get_node_or_null("WorldMap")
 
@@ -30,6 +34,7 @@ var dialogues = CampaignDialogues.new()
 var last_summary: Dictionary = {}
 var current_location: Node = null
 var player: Node = null
+var _map_content = null
 
 
 func _ready() -> void:
@@ -77,6 +82,7 @@ func _enter_initial_location() -> void:
 		current_location.call("configure", loc_data, {})
 	if current_location.has_signal("exit_interacted") and not current_location.is_connected("exit_interacted", Callable(self, "_on_exit_interacted")):
 		current_location.connect("exit_interacted", Callable(self, "_on_exit_interacted"))
+	_populate_location_content(loc_data)
 	print("CampaignRoot: location='%s' rendered children=%d" % [initial_id, current_location.get_child_count()])
 
 
@@ -105,6 +111,7 @@ func travel_to(to_id: String) -> bool:
 			loc_data = fetched
 	if current_location != null and is_instance_valid(current_location) and current_location.has_method("configure"):
 		current_location.call("configure", loc_data, {})
+	_populate_location_content(loc_data)
 	if player != null and is_instance_valid(player) and current_location != null and current_location.has_method("get_player_spawn"):
 		player.global_position = current_location.call("get_player_spawn")
 	print("CampaignRoot: travelled to '%s'" % new_id)
@@ -192,6 +199,48 @@ func _clear_encounter_after_combat(group_node: Node) -> void:
 		if is_instance_valid(group_node):
 			group_node.queue_free()
 	, CONNECT_ONE_SHOT)
+
+## Spawns the real critters of the location's MAP files. The records come from
+## licensed_data/generated/map_world_content.json (gitignored, written by
+## scripts/tools/gen_map_world_content.py), so this is fail-soft: without the
+## data the location keeps its marker-only view.
+func _populate_location_content(loc_data: Dictionary) -> void:
+	if current_location == null or not is_instance_valid(current_location):
+		return
+	if _map_content == null:
+		_map_content = MapWorldContent.new().load_from()
+	if _map_content.is_empty() or loc_data.is_empty():
+		return
+	var records: Array = _map_content.collect_critters(loc_data, MAX_LOCATION_CRITTERS)
+	if records.is_empty():
+		return
+	var npc_scene: PackedScene = load(NPC_SCENE_PATH)
+	if npc_scene == null:
+		return
+	var world_size := Vector2(1000.0, 1000.0)
+	if current_location.has_method("get_map_size"):
+		world_size = current_location.call("get_map_size")
+	var container := Node2D.new()
+	container.name = "MapContent"
+	current_location.add_child(container)
+	var protos = CritterProtoLoader.new().load_from()
+	var spawned := 0
+	for record in records:
+		var npc = npc_scene.instantiate()
+		if npc == null:
+			continue
+		var pid := int(record.get("pid", 0))
+		npc.critter_pid = pid
+		if not protos.is_empty():
+			var proto: Dictionary = protos.find_proto(pid)
+			npc.npc_name = str(proto.get("name", "Critter"))
+			npc.critter_msg_id = int(proto.get("msg_id", 0))
+		npc.position = MapWorldContent.square_to_world(
+			int(record.get("x", 0)), int(record.get("y", 0)), world_size)
+		container.add_child(npc)
+		spawned += 1
+	if spawned > 0:
+		print("CampaignRoot: spawned %d MAP critters" % spawned)
 
 ## Fallout 2 autosaves when entering a new map; here that is a location change.
 ## The autosave file is separate from the ten manual slots.

@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Build licensed_data/generated/map_world_content.json from a retail DAT archive.
+
+The MAP parser (scripts/tools/map_parser.py) reads each maps\\*.MAP entry of
+master.dat and this tool keeps only the content a playable location needs:
+
+  critters : every top-level critter (pid type 1) with its square position,
+             elevation and carried inventory [{pid, quantity}]
+  items    : every top-level item (pid type 0) lying on the ground
+  exits    : exit grid objects (pid 0x5000010-0x5000017) with their
+             destination map, tile, elevation and rotation
+
+Map names are the lower-cased file stem (maps\\DENBUS1.MAP -> "denbus1"),
+the same ids licensed_data/generated/locations.json uses in its "maps" lists.
+
+The licensed installation is only read; the generated file is gitignored.
+
+Usage:
+  python scripts/tools/gen_map_world_content.py \
+      --dat "C:\\Code\\REA_FALLOUT\\Fallout2\\master.dat" \
+      --out licensed_data/generated/map_world_content.json
+"""
+
+import argparse
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import dat_extract  # noqa: E402  (same directory)
+import map_parser  # noqa: E402
+
+MAP_GLOB = "maps"
+OBJ_TYPE_ITEM = 0
+OBJ_TYPE_CRITTER = 1
+
+DEFAULT_OUT = os.path.join("licensed_data", "generated", "map_world_content.json")
+DEFAULT_PROTO_TYPES = os.path.join("licensed_data", "generated", "map_proto_types.json")
+
+
+def map_stem(name):
+    """maps\\DENBUS1.MAP -> denbus1."""
+    base = name.replace("\\", "/").rsplit("/", 1)[-1]
+    if base.lower().endswith(".map"):
+        base = base[:-4]
+    return base.lower()
+
+
+def inventory_pids(obj):
+    items = []
+    for entry in obj.get("inventory", []):
+        child = entry.get("item", {})
+        pid = int(child.get("pid", 0))
+        if pid == 0:
+            continue
+        items.append({"pid": pid, "quantity": int(entry.get("quantity", 1))})
+    return items
+
+
+def content_from_map(result):
+    critters = []
+    items = []
+    exits = []
+    for obj in result.get("objects", []):
+        pid_type = int(obj.get("pid", 0)) >> 24
+        entry = {
+            "pid": int(obj.get("pid", 0)),
+            "x": int(obj.get("x", 0)),
+            "y": int(obj.get("y", 0)),
+            "elevation": int(obj.get("file_elevation", 0)),
+            "rotation": int(obj.get("rotation", 0)),
+        }
+        if pid_type == OBJ_TYPE_CRITTER:
+            entry["inventory"] = inventory_pids(obj)
+            critters.append(entry)
+        elif pid_type == OBJ_TYPE_ITEM:
+            entry["quantity"] = 1
+            items.append(entry)
+        elif "exit" in obj:
+            exit_data = obj["exit"]
+            entry.update({
+                "destination_map": int(exit_data.get("map", -1)),
+                "destination_tile": int(exit_data.get("tile", 0)),
+                "destination_elevation": int(exit_data.get("elevation", 0)),
+                "destination_rotation": int(exit_data.get("rotation", 0)),
+            })
+            exits.append(entry)
+    return {"critters": critters, "items": items, "exits": exits}
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Generate map_world_content.json from a Fallout 2 DAT archive")
+    parser.add_argument("--dat", default=r"C:\Code\REA_FALLOUT\Fallout2\master.dat", help="path to master.dat")
+    parser.add_argument("--proto-types", default=DEFAULT_PROTO_TYPES, help="path to map_proto_types.json")
+    parser.add_argument("--out", default=DEFAULT_OUT, help="output JSON path")
+    parser.add_argument("--quiet", action="store_true")
+    args = parser.parse_args(argv)
+
+    item_types, scenery_types = map_parser.load_proto_types(args.proto_types)
+
+    dat = dat_extract.DatArchive(args.dat)
+    tmp_path = os.path.join(os.path.dirname(os.path.abspath(args.out)) or ".", ".map_world_content.tmp")
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)) or ".", exist_ok=True)
+    maps = {}
+    try:
+        for entry in dat.list():
+            if entry.is_dir or not entry.name.lower().endswith(".map"):
+                continue
+            if not entry.name.lower().startswith(MAP_GLOB + "\\"):
+                continue
+            with open(tmp_path, "wb") as handle:
+                handle.write(dat.read(entry))
+            try:
+                result = map_parser.parse_map(tmp_path, item_types, scenery_types)
+            except map_parser.MapFormatError as exc:
+                print("skip %s: %s" % (entry.name, exc), file=sys.stderr)
+                continue
+            maps[map_stem(entry.name)] = content_from_map(result)
+    finally:
+        dat.close()
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
+
+    payload = {"source": os.path.basename(args.dat), "maps": maps}
+    with open(args.out, "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, separators=(",", ":"), sort_keys=True)
+        handle.write("\n")
+
+    if not args.quiet:
+        critters = sum(len(m["critters"]) for m in maps.values())
+        items = sum(len(m["items"]) for m in maps.values())
+        exits = sum(len(m["exits"]) for m in maps.values())
+        print("maps     : %d" % len(maps))
+        print("critters : %d" % critters)
+        print("items    : %d" % items)
+        print("exits    : %d" % exits)
+        print("written  : %s" % args.out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
