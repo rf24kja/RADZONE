@@ -373,6 +373,17 @@ func _toggle_inventory() -> void:
 	var inventory_ui = get_node_or_null("/root/InventoryUI")
 	if inventory_ui and inventory_ui.has_method("toggle"):
 		inventory_ui.toggle()
+		return
+	# Campaign scenes keep their InventoryUI as a scene child (no autoload).
+	var root = get_tree().get_root()
+	if root:
+		for i in range(root.get_child_count()):
+			var child = root.get_child(i)
+			if child.has_node("InventoryUI"):
+				var inv = child.get_node("InventoryUI")
+				if inv.has_method("toggle"):
+					inv.toggle()
+					return
 
 func _attempt_interaction() -> void:
 	print("Player._attempt_interaction: KEY_E pressed, attempting interaction")

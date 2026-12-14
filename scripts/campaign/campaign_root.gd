@@ -46,6 +46,7 @@ func _ready() -> void:
 	last_summary = loader.load_all()
 	_locations = last_summary.get("locations", [])
 	_try_attach_mobile_controls()
+	_connect_campaign_hud()
 
 	var qm := get_node_or_null("/root/QuestManager")
 	var dm := get_node_or_null("/root/DialogueManager")
@@ -449,6 +450,25 @@ func _create_player() -> void:
 	if current_location != null:
 		player.global_position = _player_spawn_position()
 	print("CampaignRoot: Player created at %s" % str(player.global_position))
+
+
+## Campaign HUD: the inventory button toggles the InventoryUI panel that is
+## part of the campaign scene (the player's "I" key path falls back to it too).
+func _connect_campaign_hud() -> void:
+	var inventory_ui := get_node_or_null("InventoryUI")
+	if inventory_ui != null:
+		var panel := inventory_ui.get_node_or_null("InventoryPanel")
+		if panel is CanvasItem:
+			(panel as CanvasItem).visible = false
+	var button := get_node_or_null("HUD/InventoryButton") as Button
+	if button != null and not button.pressed.is_connected(_on_inventory_button_pressed):
+		button.pressed.connect(_on_inventory_button_pressed)
+
+
+func _on_inventory_button_pressed() -> void:
+	var inventory_ui := get_node_or_null("InventoryUI")
+	if inventory_ui != null and inventory_ui.has_method("toggle"):
+		inventory_ui.call("toggle")
 
 
 func _finalize_player_camera(node: Node) -> void:

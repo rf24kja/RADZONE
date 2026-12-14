@@ -71,6 +71,21 @@ func _run() -> void:
 				wired = true
 		_check("InteractButton is wired to the player", wired)
 
+	# 2c. Inventory UI is reachable in the campaign.
+	var inv_ui := inst.get_node_or_null("InventoryUI")
+	var inv_panel: CanvasItem = null
+	if inv_ui != null:
+		inv_panel = inv_ui.get_node_or_null("InventoryPanel") as CanvasItem
+	_check("InventoryUI exists", inv_ui != null)
+	_check("Inventory panel starts hidden", inv_panel != null and not inv_panel.visible)
+	var inv_button := inst.get_node_or_null("HUD/InventoryButton") as Button
+	_check("HUD/InventoryButton exists", inv_button != null)
+	if inv_button != null and inv_panel != null:
+		inv_button.pressed.emit()
+		_check("InventoryButton opens the inventory", inv_panel.visible)
+		inv_button.pressed.emit()
+		_check("InventoryButton closes the inventory", not inv_panel.visible)
+
 	# 3. Initial location populated.
 	_check("WorldMap exists", wm != null)
 	var start_id := ""
