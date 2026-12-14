@@ -7,6 +7,8 @@ extends Node
 const SAVE_DIR = "user://saves/"
 const SAVE_EXTENSION = ".save"
 const MAX_SLOTS = 10
+## Autosave lives in its own file so travelling never overwrites a manual slot.
+const AUTOSAVE_FILE = "autosave" + SAVE_EXTENSION
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
@@ -107,8 +109,16 @@ func delete_save(slot: int) -> bool:
 		return false
 	var file_path = SAVE_DIR + "slot_" + str(slot) + SAVE_EXTENSION
 	if FileAccess.file_exists(file_path):
-		return DirAccess.remove_absolute(file_path)
+		return _remove_save_file("slot_" + str(slot) + SAVE_EXTENSION)
 	return false
+
+## DirAccess.remove_absolute does not resolve user://, so delete through the
+## opened save directory instead.
+func _remove_save_file(file_name: String) -> bool:
+	var dir = DirAccess.open(SAVE_DIR)
+	if dir == null:
+		return false
+	return dir.remove(file_name) == OK
 
 func quick_save() -> bool:
 	var gm = get_node("/root/GameManager")
@@ -129,3 +139,42 @@ func has_save(slot: int) -> bool:
 		return false
 	var file_path = SAVE_DIR + "slot_" + str(slot) + SAVE_EXTENSION
 	return FileAccess.file_exists(file_path)
+
+## Writes the autosave file. Pass the data explicitly (tests); otherwise the
+## current GameManager state is saved. Kept apart from the manual slots.
+func autosave(data: Dictionary = {}) -> bool:
+	if data.is_empty():
+		var gm = get_node_or_null("/root/GameManager")
+		if gm == null or not gm.has_method("get_save_data"):
+			return false
+		data = gm.get_save_data()
+	var file = FileAccess.open(SAVE_DIR + AUTOSAVE_FILE, FileAccess.WRITE)
+	if not file:
+		push_error("Failed to open autosave file for writing: ", SAVE_DIR + AUTOSAVE_FILE)
+		return false
+	file.store_string(JSON.stringify(data, "\t"))
+	file.close()
+	return true
+
+func has_autosave() -> bool:
+	return FileAccess.file_exists(SAVE_DIR + AUTOSAVE_FILE)
+
+func load_autosave():
+	if not has_autosave():
+		return null
+	var file = FileAccess.open(SAVE_DIR + AUTOSAVE_FILE, FileAccess.READ)
+	if not file:
+		return null
+	var json_str = file.get_as_text()
+	file.close()
+	if json_str.length() == 0:
+		return null
+	var parsed = JSON.parse_string(json_str)
+	if parsed is Dictionary and parsed.has("error"):
+		return null
+	return parsed
+
+func delete_autosave() -> bool:
+	if not has_autosave():
+		return false
+	return _remove_save_file(AUTOSAVE_FILE)

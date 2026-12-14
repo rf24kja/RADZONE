@@ -5,6 +5,7 @@ extends CanvasLayer
 ## or returns to the main menu.
 
 signal load_requested
+signal autosave_requested
 signal menu_requested
 
 const FALLOUT_RED := Color(0.72, 0.08, 0.06)
@@ -55,6 +56,10 @@ func _build_ui() -> void:
 	var load_button := _make_button("Load Last Save", "LoadButton")
 	load_button.pressed.connect(func() -> void: load_requested.emit())
 	box.add_child(load_button)
+
+	var autosave_button := _make_button("Load Autosave", "AutosaveButton")
+	autosave_button.pressed.connect(func() -> void: autosave_requested.emit())
+	box.add_child(autosave_button)
 
 	var menu_button := _make_button("Main Menu", "MenuButton")
 	menu_button.pressed.connect(func() -> void: menu_requested.emit())

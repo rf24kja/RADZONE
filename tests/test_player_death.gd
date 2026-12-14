@@ -50,6 +50,29 @@ func _initialize() -> void:
 		_check("menu button", overlay.find_child("MenuButton", true, false) != null)
 	_check("game paused on death", paused == true)
 
+	# --- death screen wiring + autosave file
+	var ss = root.get_node_or_null("SaveSystem")
+	_check("SaveSystem autoload exists", ss != null)
+	if overlay != null:
+		_check("autosave button", overlay.find_child("AutosaveButton", true, false) != null)
+		_check("death screen load wired", overlay.load_requested.get_connections().size() > 0)
+		_check("death screen autosave wired", overlay.autosave_requested.get_connections().size() > 0)
+		_check("death screen menu wired", overlay.menu_requested.get_connections().size() > 0)
+	_check("autosave handler exists", gm.has_method("_on_death_autosave_requested"))
+	if ss != null:
+		ss.delete_autosave()
+		_check("no autosave initially", ss.has_autosave() == false)
+		var payload := {"player": {"name": "Auto"}, "map": "test_map", "time": 12.5}
+		_check("autosave writes", ss.autosave(payload) == true)
+		_check("autosave exists", ss.has_autosave() == true)
+		var loaded = ss.load_autosave()
+		_check("autosave round-trip", loaded is Dictionary and str(loaded.get("map", "")) == "test_map" and float(loaded.get("time", 0.0)) == 12.5)
+		_check("autosave overwrites", ss.autosave({"map": "other"}) == true)
+		var reloaded = ss.load_autosave()
+		_check("autosave overwritten content", reloaded is Dictionary and str(reloaded.get("map", "")) == "other")
+		_check("autosave deletes", ss.delete_autosave() == true and ss.has_autosave() == false)
+		_check("load missing autosave", ss.load_autosave() == null)
+
 	# --- idempotent while dead
 	gm.apply_player_damage(5)
 	_check("no extra damage while dead", int(gm.player_data["hp"]) == 0)

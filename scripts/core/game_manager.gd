@@ -514,11 +514,29 @@ func _show_death_screen() -> void:
 	var screen := CanvasLayer.new()
 	screen.name = "DeathScreen"
 	screen.set_script(load("res://scripts/ui/death_screen.gd"))
+	# The buttons only emit signals: connect them here or they do nothing.
+	if screen.has_signal("load_requested"):
+		screen.connect("load_requested", _on_death_load_requested)
+	if screen.has_signal("autosave_requested"):
+		screen.connect("autosave_requested", _on_death_autosave_requested)
+	if screen.has_signal("menu_requested"):
+		screen.connect("menu_requested", _on_death_menu_requested)
 	get_tree().get_root().add_child(screen)
 	_death_overlay = screen
 	get_tree().paused = true
 
 func _on_death_load_requested() -> void:
+	load_last_save()
+
+## Prefers the autosave written on travel; falls back to the newest manual save.
+func _on_death_autosave_requested() -> void:
+	var ss = get_node_or_null("/root/SaveSystem")
+	if ss != null and ss.has_method("has_autosave") and bool(ss.call("has_autosave")):
+		var data = ss.call("load_autosave")
+		if data is Dictionary and not data.is_empty():
+			_clear_death_state()
+			load_save_data(data)
+			return
 	load_last_save()
 
 func _on_death_menu_requested() -> void:

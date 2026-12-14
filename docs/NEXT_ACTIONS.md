@@ -368,3 +368,11 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 |---|---|---|
 | M5j-1 | Использование предметов в бою (лечение, химикаты, AP) | DONE |
 | M5j-2 | Инвентарь NPC мира (патроны для перезарядки, лут) | ✅ DONE (m01695k) |
+
+## m01695q (2026-12-14)
+
+| ID | Задача | Статус |
+|---|---|---|
+| M5q-1 | Автосейв при переходе между локациями | DONE |
+| M5q-2 | Подключение кнопок death screen (load/autosave/menu) | DONE |
+| M5q-3 | Удаление сохранений в user:// (DirAccess) | DONE |

@@ -91,6 +91,16 @@ func _on_exit_interacted(to_id: String) -> void:
 	if player != null and is_instance_valid(player) and current_location != null and current_location.has_method("get_player_spawn"):
 		player.global_position = current_location.call("get_player_spawn")
 	print("CampaignRoot: travelled to '%s'" % new_id)
+	_autosave_after_travel()
+
+## Fallout 2 autosaves when entering a new map; here that is a location change.
+## The autosave file is separate from the ten manual slots.
+func _autosave_after_travel() -> void:
+	var save_system = get_node_or_null("/root/SaveSystem")
+	if save_system == null or not save_system.has_method("autosave"):
+		return
+	if bool(save_system.call("autosave")):
+		print("CampaignRoot: autosaved")
 
 
 func _create_player() -> void:
