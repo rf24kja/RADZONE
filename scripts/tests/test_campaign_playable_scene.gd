@@ -98,6 +98,15 @@ func _run() -> void:
 		_check("travel overlay lists locations", not wm_panel.get_entry_ids().is_empty())
 		map_button.pressed.emit()
 		_check("WorldMapButton closes the travel overlay", not wm_panel.visible)
+		# Exit grids to the world map (MAP destination -2) open the overlay.
+		inst._on_map_exit_interacted("", 0, 0, -2)
+		_check("world map exit grid opens the travel overlay", wm_panel.visible)
+		wm_panel.close()
+		# Town map exits (-1) fall back to the same overlay.
+		inst._on_map_exit_interacted("", 0, 0, -1)
+		_check("town map exit grid opens the travel overlay", wm_panel.visible)
+		wm_panel.close()
+		_check("travel overlay closed again", not wm_panel.visible)
 
 	# 3. Initial location populated.
 	_check("WorldMap exists", wm != null)

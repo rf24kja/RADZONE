@@ -802,3 +802,10 @@ relative to the anchor and pushed the label outside the button. Now uses
 - scripts/campaign/campaign_root.gd: set_map_walls(_map_content.collect_walls(loc_data, _current_elevation)) в _populate_location_content.
 - Тесты: tests/test_location_walls.gd новый (11/11), test_map_world_content 42/42 (collect_walls + elevation-фильтр), полный прогон 36 файлов FAILED: 0, Python 13 тестов OK.
 - Smoke на реальных данных: denbus1 - 12 critters, 20 items, 36 map exits, 1148 wall-рядов (elevation 0).
+
+## m01695j Мировая карта через exit-гриды (2026-12-14)
+- scripts/campaign/location_scene.gd: signal map_exit_interacted(..., destination_map: int); константы WORLD_MAP_EXIT (-2), TOWN_MAP_EXIT (-1), NO_MAP_EXIT (-3); is_special_exit(destination_map) (0 и -2 - мировая карта, -1 - городская по правилам map.cc); маркеры и взаимодействие для exit-гридов без резолва в карту, но с особым назначением (label "-> мир" / "-> город"); индекс маркера = индекс в map_exits (исправлен баг: клик по маркеру после пропусков вызывал не тот exit).
+- scripts/campaign/campaign_root.gd: _on_map_exit_interacted получает destination_map; _open_special_exit(destination_map) открывает WorldMapPanel для 0/-2 (мировая карта) и -1 (городская карта как fallback).
+- Данные: из 19800 exits - 15859 на мировую карту (-2), 1678 на городскую (-1), 2094 резолвятся в карту локации.
+- Тесты: tests/test_location_map_exits.gd 16/16 (маркеры особых выходов, метки, эмиссия map-индекса, unresolved 42 не эмитит), test_campaign_playable_scene проверяет открытие оверлея из exit-грида -2 и -1, полный прогон 36 файлов FAILED: 0.
+- Smoke: denbus1 - 88 маркеров выходов (было 36).

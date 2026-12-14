@@ -18,7 +18,7 @@ extends Node2D
 ## the result is non-empty: ground + boundary + spawn + a fallback exit.
 
 signal exit_interacted(to_id: String)
-signal map_exit_interacted(destination_stem: String, destination_tile: int, destination_elevation: int)
+signal map_exit_interacted(destination_stem: String, destination_tile: int, destination_elevation: int, destination_map: int)
 
 const DEFAULT_WIDTH := 1280.0
 const DEFAULT_HEIGHT := 720.0
@@ -267,6 +267,18 @@ func set_map_exits(entries: Array) -> void:
 		maxf(1.0, _num(map_data.get("height", DEFAULT_HEIGHT), DEFAULT_HEIGHT)))
 
 
+const WORLD_MAP_EXIT := -2
+const TOWN_MAP_EXIT := -1
+## Default when an exit entry carries no destination map index.
+const NO_MAP_EXIT := -3
+
+
+## Exit grids that leave the local maps: world map (-2, and 0 by the
+## original rules) and town map (-1).
+static func is_special_exit(destination_map: int) -> bool:
+	return destination_map == 0 or destination_map == TOWN_MAP_EXIT or destination_map == WORLD_MAP_EXIT
+
+
 func _make_map_exit_markers(width: float, height: float) -> void:
 	var used := 0
 	for i in range(map_exits.size()):
@@ -277,18 +289,21 @@ func _make_map_exit_markers(width: float, height: float) -> void:
 			continue
 		var ed: Dictionary = entry
 		var destination := _str(ed.get("destination_stem", ""))
-		if destination.is_empty():
+		var destination_map := int(ed.get("destination_map", NO_MAP_EXIT))
+		# Exit grids with a special destination (world map -2/0, town map -1)
+		# are worth a marker even when no map stem resolves.
+		if destination.is_empty() and not is_special_exit(destination_map):
 			continue
 		var pos := Vector2(
 			clampf(_num(ed.get("x", 0), 0.0) / float(HEX_GRID_WIDTH), 0.0, 1.0) * width,
 			clampf(_num(ed.get("y", 0), 0.0) / float(HEX_GRID_WIDTH), 0.0, 1.0) * height
 		)
 		_make_map_exit(destination, int(ed.get("destination_tile", 0)),
-			int(ed.get("destination_elevation", 0)), pos, used)
+			int(ed.get("destination_elevation", 0)), destination_map, pos, i)
 		used += 1
 
 
-func _make_map_exit(destination: String, destination_tile: int, destination_elevation: int, pos: Vector2, index: int) -> void:
+func _make_map_exit(destination: String, destination_tile: int, destination_elevation: int, destination_map: int, pos: Vector2, index: int) -> void:
 	var container := get_node_or_null("MapExits")
 	if container == null:
 		container = Node2D.new()
@@ -304,15 +319,26 @@ func _make_map_exit(destination: String, destination_tile: int, destination_elev
 	exit.add_child(shape)
 	var label := Label.new()
 	label.name = "Label"
-	label.text = "-> " + destination
+	label.text = "-> " + _map_exit_label(destination, destination_map)
 	label.position = Vector2(-40.0, 32.0)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	exit.add_child(label)
 	exit.set_meta("destination_stem", destination)
 	exit.set_meta("destination_tile", destination_tile)
 	exit.set_meta("destination_elevation", destination_elevation)
+	exit.set_meta("destination_map", destination_map)
 	exit.connect("input_event", Callable(self, "_on_map_exit_input").bind(index))
 	container.add_child(exit)
+
+
+func _map_exit_label(destination: String, destination_map: int) -> String:
+	if not destination.is_empty():
+		return destination
+	if destination_map == TOWN_MAP_EXIT:
+		return "город"
+	if destination_map == 0 or destination_map == WORLD_MAP_EXIT:
+		return "мир"
+	return "map %d" % destination_map
 
 
 func _on_map_exit_input(_viewport: Object, _event: Object, _shape_idx: int, index: int) -> void:
@@ -327,11 +353,13 @@ func interact_map_exit(index: int) -> void:
 	if not (entry is Dictionary):
 		return
 	var destination := _str((entry as Dictionary).get("destination_stem", ""))
-	if destination.is_empty():
+	var destination_map := int((entry as Dictionary).get("destination_map", NO_MAP_EXIT))
+	if destination.is_empty() and not is_special_exit(destination_map):
 		return
 	map_exit_interacted.emit(destination,
 		int((entry as Dictionary).get("destination_tile", 0)),
-		int((entry as Dictionary).get("destination_elevation", 0)))
+		int((entry as Dictionary).get("destination_elevation", 0)),
+		destination_map)
 
 
 func get_map_exit_destinations() -> Array:

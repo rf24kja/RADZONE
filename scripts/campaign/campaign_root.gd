@@ -280,8 +280,11 @@ func _spawn_map_critters(loc_data: Dictionary, container: Node2D, world_size: Ve
 
 ## The MAP exit grids move the player between the maps of a location (or to
 ## another location when the destination map belongs to it).
-func _on_map_exit_interacted(destination_stem: String, destination_tile: int, destination_elevation: int = 0) -> void:
-	if current_location == null or destination_stem.is_empty():
+func _on_map_exit_interacted(destination_stem: String, destination_tile: int, destination_elevation: int = 0, destination_map: int = -3) -> void:
+	if current_location == null:
+		return
+	if destination_stem.is_empty():
+		_open_special_exit(destination_map)
 		return
 	if destination_stem in _current_location_data.get("maps", []):
 		_switch_location_map(destination_stem, destination_tile, destination_elevation)
@@ -294,6 +297,17 @@ func _on_map_exit_interacted(destination_stem: String, destination_tile: int, de
 		current_id = str(world_map.call("get_current_id"))
 	if target_id != current_id:
 		travel_to(target_id)
+
+
+## Exit grids that leave the local maps: -2 (and 0 by the original rules)
+## lead to the world map, -1 to the town map. The town map has no UI here,
+## so it falls back to the world map panel.
+func _open_special_exit(destination_map: int) -> void:
+	if not (destination_map == 0 or destination_map == -1 or destination_map == -2):
+		return
+	if _world_map_panel == null:
+		return
+	_world_map_panel.open()
 
 
 ## Re-renders the location on another of its maps and drops the player on the
