@@ -240,5 +240,13 @@ func _initialize() -> void:
 	_check("defeated world NPC is removed", not is_instance_valid(world_npc) or world_npc.is_queued_for_deletion())
 	world.queue_free()
 
+	# Bloody Mess trait marks deaths as gory for the UI (visual only).
+	gm.player_data["traits"] = ["bloody_mess"]
+	cs._on_combatant_death("foe5", "player")
+	_check("Bloody Mess marks the death as gory", cs.last_death_gory)
+	gm.player_data["traits"] = []
+	cs._on_combatant_death("foe5", "player")
+	_check("no Bloody Mess means a normal death", not cs.last_death_gory)
+
 	print("RESULT: ", "ALL PASS" if _failed == 0 else "FAIL", " (", _passed, " passed, ", _failed, " failed)")
 	quit(0 if _failed == 0 else 1)

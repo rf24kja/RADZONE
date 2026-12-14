@@ -92,6 +92,8 @@ var _crit_tables: Dictionary = {}
 var _player_crit_table: Dictionary = {}
 var _critical_failure_table: Array = []
 var _kill_type_mapping: Dictionary = {}
+## True when the last combatant death was rendered as a gory (Bloody Mess) kill.
+var last_death_gory: bool = false
 
 @export var base_ap: int = 5
 
@@ -801,8 +803,23 @@ func _sync_player_target_hp(target: Dictionary) -> void:
 		gm.check_player_death()
 
 func _on_combatant_death(dead_id: String, killer_id: String) -> void:
-	print("Combatant died: ", dead_id, " killed by: ", killer_id)
+	last_death_gory = _player_has_bloody_mess()
+	if last_death_gory:
+		print("Combatant died (GORY): ", dead_id, " killed by: ", killer_id)
+	else:
+		print("Combatant died: ", dead_id, " killed by: ", killer_id)
 	_check_combat_end()
+
+## Bloody Mess is visual only (actions.cc:208-235): deaths are gorier, no
+## numeric bonus. The UI reads this flag to pick the gory death presentation.
+func _player_has_bloody_mess() -> bool:
+	var gm = get_node_or_null("/root/GameManager")
+	if gm == null or gm.get("player_data") == null:
+		return false
+	for trait_id in (gm.player_data.get("traits", []) as Array):
+		if str(trait_id).to_lower().replace(" ", "_") == "bloody_mess":
+			return true
+	return false
 
 func _check_combat_end() -> void:
 	# Guard: combat_ended fires once, so rewards (XP, loot) are never granted twice.

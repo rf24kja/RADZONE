@@ -216,7 +216,7 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 | M3-5 | Chems: addiction/duration/withdrawal + save-load | DONE (chems 10/10) |
 | M3-6 | UI QA усилен (1085 проверок), дефекты сцен/hud/quest_log исправлены | DONE (PASS=1068 FAIL=0 SKIP=17) |
 | M3-7 | Sex Appeal numeric effect | BLOCKED — нет источника (C++ только enum; 1443 .int пусто). Нужен мануал/скриптовый источник с числом |
-| M3-8 | Bloody Mess death animation | PARTIAL — нужен death-anim ассет/состояние в combat UI |
+| M3-8 | Bloody Mess death animation | DONE (2026-12-14) — `combat_system.gd::last_death_gory` + `_player_has_bloody_mess()`: смерть помечается как кровавая для UI; чисто визуально (vanilla: actions.cc:208-235, без числового бонуса); test_player_combat 58/58 |
 | M3-9 | Android visually-verified QA | см. отчёт m01693; install/launch ≠ visual PASS |
 | M3-10 | Следующий этап: полная кампания Fallout 2 | план — section I финального отчёта m01693 |
 
