@@ -74,10 +74,17 @@ func _enter_initial_location() -> void:
 
 
 func _on_exit_interacted(to_id: String) -> void:
+	travel_to(to_id)
+
+
+## Travels to `to_id` through the world map graph: reconfigures the current
+## location scene, moves the player to its spawn and autosaves.
+## Returns false when the move is not allowed.
+func travel_to(to_id: String) -> bool:
 	if world_map == null or not world_map.has_method("travel_to"):
-		return
+		return false
 	if not bool(world_map.call("travel_to", to_id)):
-		return
+		return false
 	var new_id: String = ""
 	if world_map.has_method("get_current_id"):
 		new_id = str(world_map.call("get_current_id"))
@@ -92,6 +99,7 @@ func _on_exit_interacted(to_id: String) -> void:
 		player.global_position = current_location.call("get_player_spawn")
 	print("CampaignRoot: travelled to '%s'" % new_id)
 	_autosave_after_travel()
+	return true
 
 ## Fallout 2 autosaves when entering a new map; here that is a location change.
 ## The autosave file is separate from the ten manual slots.

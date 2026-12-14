@@ -1,8 +1,10 @@
 extends CanvasLayer
 
-## Read-only world map overlay.
+## World map overlay.
 ## Lists the locations known to CampaignLoader plus the current location when a
-## CampaignRoot is present. No fast travel, no gameplay/state changes.
+## CampaignRoot is present, shows each city at its real worldmap position and
+## lets the player travel along the campaign world-map graph (the same
+## `can_travel`/`travel_to` rules as location exits).
 
 const CampaignLoader = preload("res://scripts/campaign/campaign_loader.gd")
 const WorldmapDataScript = preload("res://scripts/campaign/worldmap_data.gd")
@@ -83,6 +85,7 @@ func _build_entries() -> void:
 		_list.add_child(_make_label(header, 28, true))
 		if not description.is_empty():
 			_list.add_child(_make_label(description, 22, false))
+		_list.add_child(_make_travel_button(entry_id))
 		shown += 1
 	if shown == 0:
 		_list.add_child(_make_label(EMPTY_TEXT, 26, false))
@@ -204,16 +207,7 @@ func _update_current_location() -> void:
 
 
 func _resolve_current_location_text() -> String:
-	var tree := get_tree()
-	if tree == null:
-		return ""
-	var campaign: Node = tree.root.get_node_or_null("CampaignRoot")
-	if campaign == null:
-		return ""
-	var location_node: Variant = campaign.get("current_location")
-	if location_node == null or not is_instance_valid(location_node):
-		return ""
-	var location_data: Variant = location_node.get("location")
+	var location_data: Variant = _current_location_record()
 	if not (location_data is Dictionary):
 		return ""
 	var record: Dictionary = location_data
@@ -221,6 +215,71 @@ func _resolve_current_location_text() -> String:
 	if name_text.is_empty():
 		name_text = _first_string(record, KEY_ID)
 	return name_text
+
+
+## The location id the world map uses for the current location ("" if unknown).
+func _resolve_current_location_id() -> String:
+	var location_data: Variant = _current_location_record()
+	if not (location_data is Dictionary):
+		return ""
+	return _first_string(location_data as Dictionary, KEY_ID)
+
+
+func _current_location_record() -> Variant:
+	var campaign: Node = _get_campaign_root()
+	if campaign == null:
+		return null
+	var location_node: Variant = campaign.get("current_location")
+	if location_node == null or not is_instance_valid(location_node):
+		return null
+	return location_node.get("location")
+
+
+func _get_campaign_root() -> Node:
+	var tree := get_tree()
+	if tree == null:
+		return null
+	return tree.root.get_node_or_null("CampaignRoot")
+
+
+## Travel availability for a location row: { available: bool, reason: String }.
+## Pure decision helper so the rules are testable without a scene.
+static func travel_state(world_map: Variant, from_id: String, to_id: String) -> Dictionary:
+	if world_map == null or not world_map.has_method("can_travel"):
+		return {"available": false, "reason": "Карта путей недоступна"}
+	if from_id.is_empty():
+		return {"available": false, "reason": "Текущая локация неизвестна"}
+	if to_id.is_empty():
+		return {"available": false, "reason": "У локации нет id"}
+	if from_id == to_id:
+		return {"available": false, "reason": "Вы уже здесь"}
+	if bool(world_map.call("can_travel", from_id, to_id)):
+		return {"available": true, "reason": ""}
+	return {"available": false, "reason": "Нет пути отсюда"}
+
+
+func _make_travel_button(to_id: String) -> Button:
+	var campaign: Node = _get_campaign_root()
+	var world_map: Variant = null
+	if campaign != null:
+		world_map = campaign.get("world_map")
+	var state: Dictionary = travel_state(world_map, _resolve_current_location_id(), to_id)
+	var button := Button.new()
+	button.text = "Перейти"
+	button.disabled = not bool(state.get("available", false))
+	button.tooltip_text = String(state.get("reason", ""))
+	button.custom_minimum_size = Vector2(0, 56)
+	button.add_theme_font_size_override("font_size", 26)
+	button.pressed.connect(_on_travel_pressed.bind(to_id))
+	return button
+
+
+func _on_travel_pressed(to_id: String) -> void:
+	var campaign: Node = _get_campaign_root()
+	if campaign == null or not campaign.has_method("travel_to"):
+		return
+	if bool(campaign.call("travel_to", to_id)):
+		_build_entries()
 
 
 func _first_string(record: Dictionary, keys: Array) -> String:

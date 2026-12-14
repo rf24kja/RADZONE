@@ -14,6 +14,14 @@ var _passed := 0
 var _failed := 0
 
 
+## Minimal stand-in for the campaign WorldMap node.
+class StubWorldMap:
+	var links: Dictionary = {}
+
+	func can_travel(from_id: String, to_id: String) -> bool:
+		return bool(links.get(from_id + ">" + to_id, false))
+
+
 func _init() -> void:
 	_write_fixture()
 	var wm: Variant = WorldmapDataScript.new().load_from(FIXTURE_PATH)
@@ -49,6 +57,16 @@ func _init() -> void:
 	var empty: Variant = WorldmapDataScript.new()
 	_check("empty data gives no markers", MapOverlayScript.build_marker_layout(empty, Vector2(200, 200)).is_empty())
 	_check("tiny rect gives no markers", MapOverlayScript.build_marker_layout(wm, Vector2(10, 10)).is_empty())
+
+	var stub := StubWorldMap.new()
+	stub.links["Alpha>Beta"] = true
+	_check("travel allowed along a link", bool(MapOverlayScript.travel_state(stub, "Alpha", "Beta").get("available", false)))
+	_check("travel without a link blocked", not bool(MapOverlayScript.travel_state(stub, "Beta", "Alpha").get("available", false)))
+	_check("same location blocked", not bool(MapOverlayScript.travel_state(stub, "Alpha", "Alpha").get("available", false)))
+	_check("unknown current location blocked", not bool(MapOverlayScript.travel_state(stub, "", "Beta").get("available", false)))
+	_check("missing id blocked", not bool(MapOverlayScript.travel_state(stub, "Alpha", "").get("available", false)))
+	_check("no world map blocked", not bool(MapOverlayScript.travel_state(null, "Alpha", "Beta").get("available", false)))
+	_check("blocked reason shown", not String(MapOverlayScript.travel_state(stub, "Beta", "Alpha").get("reason", "")).is_empty())
 
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(FIXTURE_PATH))
 	print("RESULT: %s (%d passed, %d failed)" % ["ALL PASS" if _failed == 0 else "FAILURES", _passed, _failed])
