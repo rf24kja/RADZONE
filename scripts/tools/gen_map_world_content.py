@@ -34,6 +34,7 @@ import map_parser  # noqa: E402
 MAP_GLOB = "maps"
 OBJ_TYPE_ITEM = 0
 OBJ_TYPE_CRITTER = 1
+OBJ_TYPE_SCENERY = 2
 # map_defs.h HEX_GRID_WIDTH: MAP object `tile` values run over the 200x200 hex grid.
 HEX_GRID_WIDTH = 200
 
@@ -72,7 +73,7 @@ def inventory_pids(obj, item_messages=None, item_ids=None, item_types=None):
     return items
 
 
-def content_from_map(result, item_messages=None, item_ids=None, item_types=None, map_indexes=None):
+def content_from_map(result, item_messages=None, item_ids=None, item_types=None, map_indexes=None, map_stem_name=""):
     item_messages = item_messages or {}
     map_indexes = map_indexes or {}
     critters = []
@@ -108,6 +109,23 @@ def content_from_map(result, item_messages=None, item_ids=None, item_types=None,
                 if item_ids is None or item_id in item_ids:
                     entry["item_id"] = item_id
             items.append(entry)
+        elif pid_type == OBJ_TYPE_SCENERY and (
+            "destination_map" in obj or "destination_built_tile" in obj
+        ):
+            # Stairs/ladders: same destination fields as the MAP exit grids.
+            destination_index = int(obj.get("destination_map", -1))
+            destination_stem = map_indexes.get(destination_index, "")
+            if not destination_stem and destination_index < 0:
+                # Version 19 ladders only store the destination tile - same map.
+                destination_stem = map_stem_name
+            entry.update({
+                "kind": "stairs",
+                "destination_map": destination_index,
+                "destination_tile": int(obj.get("destination_built_tile", 0)),
+            })
+            if destination_stem:
+                entry["destination_stem"] = destination_stem
+            exits.append(entry)
         elif "exit" in obj:
             exit_data = obj["exit"]
             destination_index = int(exit_data.get("map", -1))
@@ -171,7 +189,14 @@ def main(argv=None):
         if index >= 0:
             map_indexes.setdefault(index, stem)
     for stem, result in parsed:
-        maps[stem] = content_from_map(result, item_messages, item_ids, item_types, map_indexes)
+        content = content_from_map(result, item_messages, item_ids, item_types, map_indexes, stem)
+        header = result.get("header", {})
+        content["entering"] = {
+            "tile": int(header.get("entering_tile", 0)),
+            "elevation": int(header.get("entering_elevation", 0)),
+            "rotation": int(header.get("entering_rotation", 0)),
+        }
+        maps[stem] = content
 
     payload = {"source": os.path.basename(args.dat), "maps": maps}
     with open(args.out, "w", encoding="utf-8") as handle:

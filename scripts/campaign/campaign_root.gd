@@ -124,8 +124,8 @@ func travel_to(to_id: String) -> bool:
 	_current_location_data = loc_data
 	_current_map_stem = _first_map_stem(loc_data)
 	_populate_location_content(loc_data)
-	if player != null and is_instance_valid(player) and current_location != null and current_location.has_method("get_player_spawn"):
-		player.global_position = current_location.call("get_player_spawn")
+	if player != null and is_instance_valid(player) and current_location != null:
+		player.global_position = _player_spawn_position()
 	print("CampaignRoot: travelled to '%s'" % new_id)
 	_autosave_after_travel()
 	_roll_travel_encounter(from_id, new_id)
@@ -308,6 +308,27 @@ func _find_location_for_map(map_stem: String) -> String:
 	return ""
 
 
+## Player position when a map is entered: the map's original entering tile
+## (MapHeader.enteringTile) when available, else the scene spawn point.
+func _player_spawn_position() -> Vector2:
+	if _map_content != null and not _current_map_stem.is_empty():
+		var map_data: Dictionary = _map_content.get_map(_current_map_stem)
+		var entering: Variant = map_data.get("entering", {})
+		if entering is Dictionary:
+			var tile := int((entering as Dictionary).get("tile", -1))
+			if tile >= 0:
+				var world_size := Vector2(1000.0, 1000.0)
+				if current_location != null and current_location.has_method("get_map_size"):
+					world_size = current_location.call("get_map_size")
+				return MapWorldContent.hex_to_world(
+					tile % MapWorldContent.HEX_GRID_WIDTH,
+					floori(float(tile) / float(MapWorldContent.HEX_GRID_WIDTH)),
+					world_size)
+	if current_location != null and current_location.has_method("get_player_spawn"):
+		return current_location.call("get_player_spawn")
+	return Vector2.ZERO
+
+
 func _first_map_stem(loc_data: Dictionary) -> String:
 	var maps: Array = loc_data.get("maps", [])
 	if maps.is_empty():
@@ -425,8 +446,8 @@ func _create_player() -> void:
 	# cam.current may only be set once the node is inside the active tree.
 	call_deferred("_finalize_player_camera", player)
 
-	if current_location != null and current_location.has_method("get_player_spawn"):
-		player.global_position = current_location.call("get_player_spawn")
+	if current_location != null:
+		player.global_position = _player_spawn_position()
 	print("CampaignRoot: Player created at %s" % str(player.global_position))
 
 
