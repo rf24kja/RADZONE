@@ -12,7 +12,7 @@ signal action_performed(actor_id: String, action: String, target_id: String, res
 signal combat_ended(victor: String, rewards: Dictionary)
 
 # Reference to cover system for line-of-fire checks
-@onready var _cover_system = get_node_or_null("/root/CoverSystem")
+@onready var _cover_system = _autoload("CoverSystem")
 
 enum DamageType {
 	NORMAL = 0,
@@ -108,7 +108,7 @@ var _item_database
 
 func _ready() -> void:
 	set_process(false)
-	_item_database = get_node_or_null("/root/ItemDatabase")
+	_item_database = _autoload("ItemDatabase")
 	_load_critical_tables()
 
 func _load_critical_tables() -> void:
@@ -495,7 +495,7 @@ func _player_traits() -> Array:
 				return list
 	var gm = null
 	if is_inside_tree():
-		gm = get_node_or_null("/root/GameManager")
+		gm = _autoload("GameManager")
 	if gm != null and gm.get("player_data") != null:
 		var t2 = gm.player_data.get("traits", [])
 		if typeof(t2) == TYPE_ARRAY:
@@ -527,7 +527,7 @@ func _player_has_jinxed() -> bool:
 				return true
 	var gm = null
 	if is_inside_tree():
-		gm = get_node_or_null("/root/GameManager")
+		gm = _autoload("GameManager")
 	if gm != null and gm.get("player_data") != null:
 		var derived = gm.player_data.get("derived", {})
 		if typeof(derived) == TYPE_DICTIONARY and bool(derived.get("jinxed", false)):
@@ -649,7 +649,7 @@ func _perform_reload(actor_id: String) -> bool:
 	var ammo_id := str(weapon.get("ammo_type", ""))
 	# The player reloads from the real inventory (rounds are consumed).
 	if actor_id == "player":
-		var inventory = get_node_or_null("/root/Inventory")
+		var inventory = _autoload("Inventory")
 		if ammo_id == "" or not inventory or not inventory.has_method("get_item_count"):
 			print("Reload: no ammo in inventory")
 			return false
@@ -691,7 +691,7 @@ func _perform_use_item(actor_id: String, item_id: String) -> bool:
 	# Only the player has a real item inventory to draw from.
 	if actor_id != "player":
 		return false
-	var inventory = get_node_or_null("/root/Inventory")
+	var inventory = _autoload("Inventory")
 	if not inventory or not inventory.has_method("get_item_count"):
 		return false
 	if item_id == "" or int(inventory.get_item_count(item_id)) <= 0:
@@ -703,7 +703,7 @@ func _perform_use_item(actor_id: String, item_id: String) -> bool:
 	if inventory.has_method("use_chem") and bool(inventory.call("is_chem", item_id)):
 		inventory.call("use_chem", item_id)
 	else:
-		var item_db = get_node_or_null("/root/ItemDatabase")
+		var item_db = _autoload("ItemDatabase")
 		var def = item_db.get_item(item_id) if item_db and item_db.has_method("get_item") else null
 		if not def or not def.is_usable:
 			print("Use item: item is not usable")
@@ -729,7 +729,7 @@ func _apply_item_use_effect(effect: String, actor: Dictionary) -> void:
 			actor.hp = min(int(actor.hp) + parts[1].to_int(), int(actor.max_hp))
 			_sync_player_target_hp(actor)
 		"reduce_rad":
-			var cs = get_node_or_null("/root/CharacterSystem")
+			var cs = _autoload("CharacterSystem")
 			if cs and cs.has_method("heal_radiation"):
 				cs.heal_radiation(parts[1].to_int())
 
@@ -792,10 +792,17 @@ func _end_turn() -> void:
 
 ## The player's live HP lives in GameManager.player_data; combat participants
 ## are copies, so damage dealt to the player team must be written back.
+## Returns an autoload node, or null when this instance is not inside the tree
+## (headless test harnesses instantiate CombatSystem without adding it).
+func _autoload(autoload_name: String) -> Node:
+	if not is_inside_tree():
+		return null
+	return get_node_or_null("/root/" + autoload_name)
+
 func _sync_player_target_hp(target: Dictionary) -> void:
 	if str(target.get("team", "")) != "player":
 		return
-	var gm = get_node_or_null("/root/GameManager")
+	var gm = _autoload("GameManager")
 	if gm == null or gm.get("player_data") == null:
 		return
 	gm.player_data["hp"] = maxi(int(target.get("hp", 0)), 0)
@@ -813,7 +820,7 @@ func _on_combatant_death(dead_id: String, killer_id: String) -> void:
 ## Bloody Mess is visual only (actions.cc:208-235): deaths are gorier, no
 ## numeric bonus. The UI reads this flag to pick the gory death presentation.
 func _player_has_bloody_mess() -> bool:
-	var gm = get_node_or_null("/root/GameManager")
+	var gm = _autoload("GameManager")
 	if gm == null or gm.get("player_data") == null:
 		return false
 	for trait_id in (gm.player_data.get("traits", []) as Array):
@@ -1450,7 +1457,7 @@ func _perform_attack(attacker_id: String, target_id: String, aim_mode: String) -
 			burst_rounds = min(burst_rounds, int(weapon.get("current_ammo", 0)))
 	if magazine > 0:
 		weapon.current_ammo = max(0, int(weapon.get("current_ammo", 0)) - burst_rounds)
-	var audio_manager = get_node_or_null("/root/AudioManager")
+	var audio_manager = _autoload("AudioManager") if is_inside_tree() else null
 	if audio_manager:
 		audio_manager.play("gunshot")
 	
@@ -1582,7 +1589,7 @@ func _perform_called_shot(attacker_id: String, target_id: String, body_part: int
 	attacker.ap -= ap_cost
 	if magazine > 0:
 		weapon.current_ammo = max(0, int(weapon.get("current_ammo", 0)) - 1)
-	var audio_manager = get_node_or_null("/root/AudioManager")
+	var audio_manager = _autoload("AudioManager") if is_inside_tree() else null
 	if audio_manager:
 		audio_manager.play("gunshot")
 	
