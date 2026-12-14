@@ -103,6 +103,13 @@ func area_names() -> Array[String]:
 ## with `start_state == "On"` wins, otherwise the first record with a position.
 func area_position(name: String) -> Variant:
 	var records: Array = _areas_by_name.get(name, [])
+	if records.is_empty() and not name.is_empty():
+		# Location ids and CITY.TXT area names may only differ in case.
+		var lowered := name.to_lower()
+		for key in _areas_by_name.keys():
+			if String(key).to_lower() == lowered:
+				records = _areas_by_name[key]
+				break
 	var first: Variant = null
 	for record in records:
 		var pos: Variant = (record as Dictionary).get("world_pos", null)

@@ -383,4 +383,4 @@ git add docs/ README.md AGENTS.md && git commit -m "docs: update project documen
 |---|---|---|
 | M5r-1 | Данные мировой карты (города, плитки, встречи) из CITY.TXT + WORLDMAP.TXT | ✅ DONE — `scripts/tools/gen_worldmap_data.py` → 49 areas / 20 tiles / 76 tables / 110 groups |
 | M5r-2 | Рантайм-адаптер `WorldmapData` + тесты | ✅ DONE — `scripts/campaign/worldmap_data.gd`, `tests/test_worldmap_data.gd` 42/42 |
-| M5r-3 | Экран мировой карты: маркеры городов по реальным координатам, переход по графу, случайные встречи | NEXT - частично: оверлей карты показывает координаты городов, схематичную карту-точки и переход по графу (`CampaignRoot.travel_to()`, кнопка «Перейти»; `tests/test_map_overlay_positions.gd` 21/21); случайные встречи остаются |
+| M5r-3 | Экран мировой карты: маркеры городов по реальным координатам, переход по графу, случайные встречи | DONE - оверлей карты: координаты городов, схематичная карта-точки, переход по графу и случайные встречи при переходе (`WorldmapEncounters`: ролл по WORLDMAP.TXT на середине отрезка, бой с криттерами по прототипам; `tests/test_worldmap_encounters.gd` 43/43, `tests/test_map_overlay_positions.gd` 21/21) |

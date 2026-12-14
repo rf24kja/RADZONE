@@ -13,6 +13,9 @@ const CampaignLoader = preload("res://scripts/campaign/campaign_loader.gd")
 const CampaignQuests = preload("res://scripts/campaign/campaign_quests.gd")
 const CampaignDialogues = preload("res://scripts/campaign/campaign_dialogues.gd")
 const LocationScene = preload("res://scripts/campaign/location_scene.gd")
+const WorldmapData = preload("res://scripts/campaign/worldmap_data.gd")
+const WorldmapEncounters = preload("res://scripts/campaign/worldmap_encounters.gd")
+const CritterProtoLoader = preload("res://scripts/campaign/critter_proto_loader.gd")
 
 @onready var world_map: Node = get_node_or_null("WorldMap")
 
@@ -83,6 +86,9 @@ func _on_exit_interacted(to_id: String) -> void:
 func travel_to(to_id: String) -> bool:
 	if world_map == null or not world_map.has_method("travel_to"):
 		return false
+	var from_id: String = ""
+	if world_map.has_method("get_current_id"):
+		from_id = str(world_map.call("get_current_id"))
 	if not bool(world_map.call("travel_to", to_id)):
 		return false
 	var new_id: String = ""
@@ -99,7 +105,46 @@ func travel_to(to_id: String) -> bool:
 		player.global_position = current_location.call("get_player_spawn")
 	print("CampaignRoot: travelled to '%s'" % new_id)
 	_autosave_after_travel()
+	_roll_travel_encounter(from_id, new_id)
 	return true
+
+## Rolls a WORLDMAP encounter for the leg just travelled and starts combat
+## with the original critter prototypes. Does nothing without worldmap data,
+## when combat is already running, or when the leg has no positions.
+func _roll_travel_encounter(from_id: String, to_id: String) -> void:
+	if from_id.is_empty() or to_id.is_empty() or from_id == to_id:
+		return
+	var gm = get_node_or_null("/root/GameManager")
+	var cs = get_node_or_null("/root/CombatSystem")
+	if gm == null or cs == null or not gm.has_method("start_combat"):
+		return
+	if cs.has_method("is_in_combat") and bool(cs.call("is_in_combat")):
+		return
+	var wm = WorldmapData.new().load_from()
+	if not wm.has_data():
+		return
+	var from_pos: Variant = wm.area_position(from_id)
+	var to_pos: Variant = wm.area_position(to_id)
+	if not (from_pos is Vector2) or not (to_pos is Vector2):
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var hour := WorldmapEncounters.hour_of_day(float(gm.game_time))
+	var context := {
+		"level": int((gm.player_data as Dictionary).get("level", 1)),
+		"globals": (gm.world_state as Dictionary).duplicate(),
+	}
+	var encounter: Dictionary = WorldmapEncounters.roll_travel_encounter(
+		wm, from_pos, to_pos, WorldmapEncounters.time_of_day(hour), context, rng)
+	if encounter.is_empty():
+		return
+	var table = CritterProtoLoader.new().load_from()
+	var combatants: Array = WorldmapEncounters.build_combatants(encounter.get("pids", []), table)
+	if combatants.is_empty():
+		return
+	print("CampaignRoot: encounter '%s' (%s) with %d critters" % [
+		str(encounter.get("group", "")), WorldmapEncounters.time_of_day(hour), combatants.size()])
+	gm.start_combat(combatants)
 
 ## Fallout 2 autosaves when entering a new map; here that is a location change.
 ## The autosave file is separate from the ten manual slots.
