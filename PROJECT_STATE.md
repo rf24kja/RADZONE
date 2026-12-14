@@ -784,3 +784,12 @@ relative to the anchor and pushed the label outside the button. Now uses
 - MapWorldContent: collect_critters/collect_items(location, limit, elevation) - фильтр по этажу MAP (0..2, -1 = все).
 - CampaignRoot: _current_elevation (вход по entering.elevation карты, смена по exit grid), спавн криттеров/предметов только текущего этажа; get_current_elevation().
 - Тесты: test_map_world_content 35/35, test_location_map_exits 10/10, полный прогон 34 файла FAILED 0.
+
+## m01695h Оверлей мировой карты для переходов между локациями (2026-12-14)
+- UPD: у locations.json нет ни одного exit между локациями (exits пустые у всех 80) - без UI игрок не мог покинуть стартовый город.
+- scripts/ui/world_map_panel.gd создан (CanvasLayer 118, строится в коде): список всех локаций мирового карты, текущая помечена "◆" и заблокирована, недостижимые disabled с пометкой "далеко"; кнопки высотой 64 px, ScrollContainer, крупная кнопка ЗАКРЫТЬ; сигналы travel_requested(to_id)/closed; API для тестов get_entry_ids()/get_entry_button()/press_entry().
+- scenes/campaign/campaign_root.tscn: HUD/WorldMapButton ("КАРТА", над InventoryButton).
+- scripts/campaign/campaign_root.gd: панель создаётся в _setup_world_map_panel(), кнопка открывает/закрывает, выбор локации -> travel_to(id) (переход, пересборка сцены, автосейв).
+- tests/test_world_map_panel.gd создан: 13/13 (старт скрытой, список, disabled текущей/недостижимых, emit travel_requested, пересборка после перехода, close).
+- test_campaign_playable_scene: 28 проверок ALL PASS (панель в кампании, кнопка открывает/закрывает, список не пуст).
+- Полный прогон: 35 файлов, FAILED: 0.

@@ -26,6 +26,7 @@ const WorldmapData = preload("res://scripts/campaign/worldmap_data.gd")
 const WorldmapEncounters = preload("res://scripts/campaign/worldmap_encounters.gd")
 const CritterProtoLoader = preload("res://scripts/campaign/critter_proto_loader.gd")
 const MapWorldContent = preload("res://scripts/campaign/map_world_content.gd")
+const WorldMapPanelScript = preload("res://scripts/ui/world_map_panel.gd")
 
 @onready var world_map: Node = get_node_or_null("WorldMap")
 
@@ -42,6 +43,8 @@ var _current_location_data: Dictionary = {}
 var _current_map_stem: String = ""
 ## MAP elevation (0..2) the player is on; only content of this floor spawns.
 var _current_elevation: int = 0
+## Travel overlay (WorldMapPanelScript), created lazily by the HUD setup.
+var _world_map_panel: CanvasLayer = null
 
 
 func _ready() -> void:
@@ -483,6 +486,40 @@ func _connect_campaign_hud() -> void:
 	var button := get_node_or_null("HUD/InventoryButton") as Button
 	if button != null and not button.pressed.is_connected(_on_inventory_button_pressed):
 		button.pressed.connect(_on_inventory_button_pressed)
+	_setup_world_map_panel()
+	var map_button := get_node_or_null("HUD/WorldMapButton") as Button
+	if map_button != null and not map_button.pressed.is_connected(_on_world_map_button_pressed):
+		map_button.pressed.connect(_on_world_map_button_pressed)
+
+
+## Travel overlay: lists known locations and fast-travels to reachable ones.
+func _setup_world_map_panel() -> void:
+	if _world_map_panel != null or world_map == null:
+		return
+	_world_map_panel = WorldMapPanelScript.new()
+	add_child(_world_map_panel)
+	_world_map_panel.configure(world_map)
+	_world_map_panel.travel_requested.connect(_on_world_map_travel_requested)
+
+
+func _on_world_map_button_pressed() -> void:
+	if _world_map_panel == null:
+		return
+	if _world_map_panel.is_open():
+		_world_map_panel.close()
+	else:
+		_world_map_panel.open()
+
+
+func _on_world_map_travel_requested(to_id: String) -> void:
+	if _world_map_panel != null:
+		_world_map_panel.close()
+	travel_to(to_id)
+
+
+## The travel overlay (created in code), for the HUD/tests.
+func get_world_map_panel() -> CanvasLayer:
+	return _world_map_panel
 
 
 func _on_inventory_button_pressed() -> void:

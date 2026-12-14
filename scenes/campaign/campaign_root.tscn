@@ -14,6 +14,20 @@ script = ExtResource("2_world_map")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
+[node name="WorldMapButton" type="Button" parent="HUD"]
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -216.0
+offset_top = -376.0
+offset_right = -48.0
+offset_bottom = -280.0
+grow_horizontal = 0
+grow_vertical = 0
+focus_mode = 0
+text = "КАРТА"
+
 [node name="InventoryButton" type="Button" parent="HUD"]
 anchor_left = 1.0
 anchor_top = 1.0

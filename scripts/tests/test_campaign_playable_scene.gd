@@ -86,6 +86,19 @@ func _run() -> void:
 		inv_button.pressed.emit()
 		_check("InventoryButton closes the inventory", not inv_panel.visible)
 
+	# 2d. World map travel overlay is reachable in the campaign.
+	var wm_panel = inst.get_world_map_panel() if inst.has_method("get_world_map_panel") else null
+	_check("WorldMapPanel exists", wm_panel != null)
+	var map_button := inst.get_node_or_null("HUD/WorldMapButton") as Button
+	_check("HUD/WorldMapButton exists", map_button != null)
+	if wm_panel != null and map_button != null:
+		_check("WorldMapPanel starts hidden", not wm_panel.visible)
+		map_button.pressed.emit()
+		_check("WorldMapButton opens the travel overlay", wm_panel.visible)
+		_check("travel overlay lists locations", not wm_panel.get_entry_ids().is_empty())
+		map_button.pressed.emit()
+		_check("WorldMapButton closes the travel overlay", not wm_panel.visible)
+
 	# 3. Initial location populated.
 	_check("WorldMap exists", wm != null)
 	var start_id := ""
