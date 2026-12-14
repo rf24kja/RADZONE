@@ -34,6 +34,8 @@ ITEM_PROTO_GLOB = "proto\\items\\*"
 SCENERY_PROTO_GLOB = "proto\\scenery\\*"
 ITEM_TYPE_OFFSET = 0x20
 SCENERY_TYPE_OFFSET = 0x20
+## messageId: the display-name id the engine uses (item_id * 100).
+MSG_ID_OFFSET = 0x04
 DEFAULT_OUT = os.path.join("licensed_data", "generated", "map_proto_types.json")
 
 
@@ -52,6 +54,20 @@ def collect_types(dat, pattern, type_offset):
     return result
 
 
+def collect_msg_ids(dat, pattern, msg_offset):
+    """proto_id -> messageId for every .pro matching pattern."""
+    result = {}
+    for entry in dat.list(pattern):
+        if entry.is_dir or not entry.name.lower().endswith(".pro"):
+            continue
+        data = dat.read(entry)
+        if len(data) < msg_offset + 4:
+            continue
+        pid = struct.unpack_from(">i", data, 0)[0]
+        result[pid & 0xFFFFFF] = struct.unpack_from(">i", data, msg_offset)[0]
+    return result
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Generate map_proto_types.json from a Fallout 2 DAT archive")
     parser.add_argument("--dat", default=r"C:\Code\REA_FALLOUT\Fallout2\master.dat", help="path to master.dat")
@@ -63,6 +79,7 @@ def main(argv=None):
     try:
         items = collect_types(dat, ITEM_PROTO_GLOB, ITEM_TYPE_OFFSET)
         scenery = collect_types(dat, SCENERY_PROTO_GLOB, SCENERY_TYPE_OFFSET)
+        item_messages = collect_msg_ids(dat, ITEM_PROTO_GLOB, MSG_ID_OFFSET)
     finally:
         dat.close()
 
@@ -74,6 +91,7 @@ def main(argv=None):
         "source": os.path.basename(args.dat),
         "items": {str(pid): kind for pid, kind in sorted(items.items())},
         "scenery": {str(pid): kind for pid, kind in sorted(scenery.items())},
+        "item_messages": {str(pid): msg for pid, msg in sorted(item_messages.items())},
     }
     out_dir = os.path.dirname(os.path.abspath(args.out))
     os.makedirs(out_dir, exist_ok=True)

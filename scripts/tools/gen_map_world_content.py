@@ -37,6 +37,7 @@ OBJ_TYPE_CRITTER = 1
 
 DEFAULT_OUT = os.path.join("licensed_data", "generated", "map_world_content.json")
 DEFAULT_PROTO_TYPES = os.path.join("licensed_data", "generated", "map_proto_types.json")
+DEFAULT_ITEM_IDS = os.path.join("licensed_data", "generated", "items.json")
 
 
 def map_stem(name):
@@ -58,7 +59,8 @@ def inventory_pids(obj):
     return items
 
 
-def content_from_map(result):
+def content_from_map(result, item_messages=None, item_ids=None):
+    item_messages = item_messages or {}
     critters = []
     items = []
     exits = []
@@ -76,6 +78,12 @@ def content_from_map(result):
             critters.append(entry)
         elif pid_type == OBJ_TYPE_ITEM:
             entry["quantity"] = 1
+            msg_id = int(item_messages.get(entry["pid"], 0))
+            if msg_id:
+                entry["msg_id"] = msg_id
+                item_id = "item_msg_%d" % msg_id
+                if item_ids is None or item_id in item_ids:
+                    entry["item_id"] = item_id
             items.append(entry)
         elif "exit" in obj:
             exit_data = obj["exit"]
@@ -93,11 +101,18 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Generate map_world_content.json from a Fallout 2 DAT archive")
     parser.add_argument("--dat", default=r"C:\Code\REA_FALLOUT\Fallout2\master.dat", help="path to master.dat")
     parser.add_argument("--proto-types", default=DEFAULT_PROTO_TYPES, help="path to map_proto_types.json")
+    parser.add_argument("--item-ids", default=DEFAULT_ITEM_IDS, help="path to items.json (validates item_msg_<msg> ids)")
     parser.add_argument("--out", default=DEFAULT_OUT, help="output JSON path")
     parser.add_argument("--quiet", action="store_true")
     args = parser.parse_args(argv)
 
     item_types, scenery_types = map_parser.load_proto_types(args.proto_types)
+    item_messages = map_parser.load_proto_messages(args.proto_types)
+    item_ids = None
+    if os.path.exists(args.item_ids):
+        with open(args.item_ids, "r", encoding="utf-8") as handle:
+            item_ids = {str(entry.get("id", "")) for entry in json.load(handle)}
+        item_ids.discard("")
 
     dat = dat_extract.DatArchive(args.dat)
     tmp_path = os.path.join(os.path.dirname(os.path.abspath(args.out)) or ".", ".map_world_content.tmp")
@@ -116,7 +131,7 @@ def main(argv=None):
             except map_parser.MapFormatError as exc:
                 print("skip %s: %s" % (entry.name, exc), file=sys.stderr)
                 continue
-            maps[map_stem(entry.name)] = content_from_map(result)
+            maps[map_stem(entry.name)] = content_from_map(result, item_messages, item_ids)
     finally:
         dat.close()
         if os.path.exists(tmp_path):

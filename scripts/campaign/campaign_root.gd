@@ -16,6 +16,8 @@ const ENCOUNTER_RADIUS := 140.0
 ## Real critters spawned from the location's MAP files (a town map can hold
 ## dozens; the rest stay available through the world data).
 const MAX_LOCATION_CRITTERS := 12
+const MAX_LOCATION_ITEMS := 20
+const WORLD_ITEM_SCENE_PATH := "res://scenes/entities/world_item.tscn"
 const CampaignLoader = preload("res://scripts/campaign/campaign_loader.gd")
 const CampaignQuests = preload("res://scripts/campaign/campaign_quests.gd")
 const CampaignDialogues = preload("res://scripts/campaign/campaign_dialogues.gd")
@@ -211,18 +213,23 @@ func _populate_location_content(loc_data: Dictionary) -> void:
 		_map_content = MapWorldContent.new().load_from()
 	if _map_content.is_empty() or loc_data.is_empty():
 		return
-	var records: Array = _map_content.collect_critters(loc_data, MAX_LOCATION_CRITTERS)
-	if records.is_empty():
-		return
-	var npc_scene: PackedScene = load(NPC_SCENE_PATH)
-	if npc_scene == null:
-		return
 	var world_size := Vector2(1000.0, 1000.0)
 	if current_location.has_method("get_map_size"):
 		world_size = current_location.call("get_map_size")
 	var container := Node2D.new()
 	container.name = "MapContent"
 	current_location.add_child(container)
+	_spawn_map_critters(loc_data, container, world_size)
+	_spawn_map_items(loc_data, container, world_size)
+
+
+func _spawn_map_critters(loc_data: Dictionary, container: Node2D, world_size: Vector2) -> void:
+	var records: Array = _map_content.collect_critters(loc_data, MAX_LOCATION_CRITTERS)
+	if records.is_empty():
+		return
+	var npc_scene: PackedScene = load(NPC_SCENE_PATH)
+	if npc_scene == null:
+		return
 	var protos = CritterProtoLoader.new().load_from()
 	var spawned := 0
 	for record in records:
@@ -241,6 +248,32 @@ func _populate_location_content(loc_data: Dictionary) -> void:
 		spawned += 1
 	if spawned > 0:
 		print("CampaignRoot: spawned %d MAP critters" % spawned)
+
+
+## Ground items come from the same MAP data; their pids resolve to ItemDatabase
+## ids through the messageId mapping (proto 0x04 -> "item_msg_<msg>").
+func _spawn_map_items(loc_data: Dictionary, container: Node2D, world_size: Vector2) -> void:
+	var records: Array = _map_content.collect_items(loc_data, MAX_LOCATION_ITEMS)
+	if records.is_empty():
+		return
+	var item_scene: PackedScene = load(WORLD_ITEM_SCENE_PATH)
+	if item_scene == null:
+		return
+	var spawned := 0
+	for record in records:
+		var item_id := str(record.get("item_id", ""))
+		if item_id == "":
+			continue
+		var world_item = item_scene.instantiate()
+		if world_item == null or not world_item.has_method("set_item"):
+			continue
+		world_item.call("set_item", item_id, int(record.get("quantity", 1)))
+		world_item.position = MapWorldContent.square_to_world(
+			int(record.get("x", 0)), int(record.get("y", 0)), world_size)
+		container.add_child(world_item)
+		spawned += 1
+	if spawned > 0:
+		print("CampaignRoot: spawned %d MAP items" % spawned)
 
 ## Fallout 2 autosaves when entering a new map; here that is a location change.
 ## The autosave file is separate from the ten manual slots.

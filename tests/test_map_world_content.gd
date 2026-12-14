@@ -44,7 +44,7 @@ func _fixture_text() -> String:
 					{"pid": 16777282, "x": 30, "y": 40, "elevation": 0, "rotation": 0, "inventory": [{"pid": 41, "quantity": 1}]}
 				],
 				"items": [
-					{"pid": 41, "x": 5, "y": 5, "elevation": 0, "rotation": 0, "quantity": 1}
+					{"pid": 41, "x": 5, "y": 5, "elevation": 0, "rotation": 0, "quantity": 1, "msg_id": 4100, "item_id": "item_msg_4100"}
 				],
 				"exits": [
 					{"pid": 83886097, "x": 50, "y": 50, "elevation": 0, "rotation": 0, "destination_map": 7,
@@ -97,6 +97,7 @@ func _initialize() -> void:
 	_check("collect_critters keeps inventory", int((critters[1].get("inventory", []) as Array).size()) == 1)
 	_check("collect_critters limit", content.collect_critters(location, 2).size() == 2)
 	_check("collect_items merges maps", content.collect_items(location).size() == 1)
+	_check("collect_items keeps item_id", str(content.collect_items(location)[0].get("item_id", "")) == "item_msg_4100")
 	_check("collect_exits merges maps", content.collect_exits(location).size() == 1)
 	_check("collect on unknown map is empty", content.collect_critters({"id": "x", "maps": ["nowhere"]}).is_empty())
 

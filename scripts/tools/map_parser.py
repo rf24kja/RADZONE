@@ -375,6 +375,13 @@ def load_proto_types(path):
     return items, scenery
 
 
+def load_proto_messages(path):
+    """Load {item_proto_id: messageId} written by gen_map_proto_types.py."""
+    with open(path, "r", encoding="utf-8") as handle:
+        payload = json.load(handle)
+    return {int(pid): msg for pid, msg in payload.get("item_messages", {}).items()}
+
+
 def _summarise(result):
     counts = {}
     for obj in result["objects"]:
