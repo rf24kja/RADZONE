@@ -845,3 +845,10 @@ relative to the anchor and pushed the label outside the button. Now uses
 - scripts/campaign/campaign_root.gd: StatsLabel в HUD (левый нижний угол, якорь PRESET_BOTTOM_LEFT): «HP x/y  Lv N» из GameManager.player_data (player_data - фактическое хранилище HP в кампании: бой и лечение пишут туда); обновление в _process с кэшем текста (у player_data нет сигнала изменений).
 - scripts/tests/test_campaign_playable_scene.gd: +2 проверки (HUD/StatsLabel существует, показывает HP) -> 35 проверок ALL PASS.
 - Полный прогон: 38 файлов, FAILED: 0.
+
+
+## m01695o Кампания: позиция восстанавливается после загрузки (2026-12-16)
+
+- scripts/campaign/campaign_root.gd: позиция кампании (локация, карта, высота, координаты игрока) пишется в GameManager.world_state под ключом campaign_position (раз в секунду в _process и перед автосейвом при переходе), а при старте кампании восстанавливается: загрузка сейва больше не возвращает игрока на стартовую карту.
+- Новый тест scripts/tests/test_campaign_position_restore.gd (9 проверок ALL PASS, включая save/load round-trip через GameManager).
+- Полный прогон: 39 файлов, FAILED: 0; Python 13 тестов OK.

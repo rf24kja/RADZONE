@@ -20,6 +20,7 @@ const MAX_LOCATION_ITEMS := 20
 const WORLD_ITEM_SCENE_PATH := "res://scenes/entities/world_item.tscn"
 const LOCATION_LABEL_NAME := "LocationLabel"
 const STATS_LABEL_NAME := "StatsLabel"
+const CAMPAIGN_POSITION_KEY := "campaign_position"
 const CAMPAIGN_MAP_STATE_KEY := "campaign_map_state"
 const CampaignLoader = preload("res://scripts/campaign/campaign_loader.gd")
 const CampaignQuests = preload("res://scripts/campaign/campaign_quests.gd")
@@ -52,6 +53,10 @@ var _world_map_panel: CanvasLayer = null
 ## persisted in GameManager.world_state so re-entering does not respawn them.
 var _map_state: Dictionary = {}
 var _stats_text: String = ""
+## Last campaign position persisted in GameManager.world_state; restored on
+## load so a saved game continues where it was left, not at the start map.
+var _restore_position: Dictionary = {}
+var _position_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -60,6 +65,7 @@ func _ready() -> void:
 	_try_attach_mobile_controls()
 	_connect_campaign_hud()
 	_load_map_state()
+	_load_campaign_position()
 
 	var qm := get_node_or_null("/root/QuestManager")
 	var dm := get_node_or_null("/root/DialogueManager")
@@ -81,7 +87,10 @@ func _enter_initial_location() -> void:
 	var initial_id := ""
 	if world_map != null and world_map.has_method("get_all_ids"):
 		var ids: Array = world_map.call("get_all_ids")
-		if not ids.is_empty():
+		var saved_id := str(_restore_position.get("location", ""))
+		if not saved_id.is_empty() and ids.has(saved_id):
+			initial_id = saved_id
+		elif not ids.is_empty():
 			initial_id = "arroyo" if ids.has("arroyo") else str(ids[0])
 	if not initial_id.is_empty() and world_map != null and world_map.has_method("travel_to"):
 		world_map.call("travel_to", initial_id)
@@ -107,6 +116,7 @@ func _enter_initial_location() -> void:
 	_current_location_data = loc_data
 	_current_map_stem = _first_map_stem(loc_data)
 	_current_elevation = _entering_elevation(_current_map_stem)
+	_apply_restored_map()
 	_populate_location_content(loc_data)
 	print("CampaignRoot: location='%s' rendered children=%d" % [initial_id, current_location.get_child_count()])
 
@@ -484,9 +494,66 @@ func _on_map_item_picked_up(_item_instance: Dictionary, _picker: Node, map_stem:
 func get_map_state() -> Dictionary:
 	return _map_state
 
+
+## Reads the persisted campaign position (location, map, elevation and player
+## coordinates) from GameManager.world_state. Present after loading a save.
+func _load_campaign_position() -> void:
+	var gm := get_node_or_null("/root/GameManager")
+	if gm == null or not gm.has_method("get_world_state"):
+		return
+	var stored: Variant = gm.call("get_world_state", CAMPAIGN_POSITION_KEY, {})
+	if stored is Dictionary:
+		_restore_position = stored
+
+
+## Persists the current campaign position so any save (manual or autosave)
+## captures where the player actually is. Cheap: one dictionary write.
+func _persist_campaign_position() -> void:
+	if player == null or not is_instance_valid(player) or _current_location_data.is_empty():
+		return
+	var gm := get_node_or_null("/root/GameManager")
+	if gm == null or not gm.has_method("set_world_state"):
+		return
+	gm.call("set_world_state", CAMPAIGN_POSITION_KEY, {
+		"location": str(_current_location_data.get("id", "")),
+		"map": _current_map_stem,
+		"elevation": _current_elevation,
+		"player": [player.global_position.x, player.global_position.y],
+	})
+
+
+## Applies the restored map stem/elevation on top of the fresh location setup.
+func _apply_restored_map() -> void:
+	if _restore_position.is_empty():
+		return
+	var saved_map := str(_restore_position.get("map", ""))
+	var maps: Array = []
+	var raw_maps: Variant = _current_location_data.get("maps", [])
+	if raw_maps is Array:
+		maps = raw_maps
+	if not saved_map.is_empty() and maps.has(saved_map):
+		_current_map_stem = saved_map
+	_current_elevation = clampi(
+		int(_restore_position.get("elevation", _entering_elevation(_current_map_stem))), 0, 2)
+
+
+## Moves the freshly created player to the restored coordinates (then clears
+## the restore state so later spawns use the normal map spawn).
+func _apply_restored_player_position() -> void:
+	if _restore_position.is_empty():
+		return
+	var saved: Variant = _restore_position.get("player", null)
+	_restore_position = {}
+	if player == null or not is_instance_valid(player):
+		return
+	if not (saved is Array) or (saved as Array).size() < 2:
+		return
+	player.global_position = Vector2(float(saved[0]), float(saved[1]))
+
 ## Fallout 2 autosaves when entering a new map; here that is a location change.
 ## The autosave file is separate from the ten manual slots.
 func _autosave_after_travel() -> void:
+	_persist_campaign_position()
 	var save_system = get_node_or_null("/root/SaveSystem")
 	if save_system == null or not save_system.has_method("autosave"):
 		return
@@ -554,6 +621,7 @@ func _create_player() -> void:
 
 	if current_location != null:
 		player.global_position = _player_spawn_position()
+	_apply_restored_player_position()
 	print("CampaignRoot: Player created at %s" % str(player.global_position))
 
 
@@ -599,8 +667,12 @@ func _setup_stats_label() -> void:
 	hud.add_child(label)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_update_stats_label()
+	_position_timer += delta
+	if _position_timer >= 1.0:
+		_position_timer = 0.0
+		_persist_campaign_position()
 
 
 func _update_stats_label() -> void:
