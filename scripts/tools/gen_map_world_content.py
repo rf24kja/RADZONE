@@ -115,6 +115,7 @@ def content_from_map(result, item_messages=None, item_ids=None, item_types=None,
             hex_x = int(obj.get("x", 0))
             hex_y = int(obj.get("y", 0))
         entry = {
+            "id": int(obj.get("id", 0)),
             "pid": int(obj.get("pid", 0)),
             "x": hex_x,
             "y": hex_y,

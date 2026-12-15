@@ -19,6 +19,7 @@ const MAX_LOCATION_CRITTERS := 12
 const MAX_LOCATION_ITEMS := 20
 const WORLD_ITEM_SCENE_PATH := "res://scenes/entities/world_item.tscn"
 const LOCATION_LABEL_NAME := "LocationLabel"
+const CAMPAIGN_MAP_STATE_KEY := "campaign_map_state"
 const CampaignLoader = preload("res://scripts/campaign/campaign_loader.gd")
 const CampaignQuests = preload("res://scripts/campaign/campaign_quests.gd")
 const CampaignDialogues = preload("res://scripts/campaign/campaign_dialogues.gd")
@@ -46,6 +47,9 @@ var _current_map_stem: String = ""
 var _current_elevation: int = 0
 ## Travel overlay (WorldMapPanelScript), created lazily by the HUD setup.
 var _world_map_panel: CanvasLayer = null
+## Consumed MAP entities per map stem ({"looted": {"<object id>": true}}),
+## persisted in GameManager.world_state so re-entering does not respawn them.
+var _map_state: Dictionary = {}
 
 
 func _ready() -> void:
@@ -53,6 +57,7 @@ func _ready() -> void:
 	_locations = last_summary.get("locations", [])
 	_try_attach_mobile_controls()
 	_connect_campaign_hud()
+	_load_map_state()
 
 	var qm := get_node_or_null("/root/QuestManager")
 	var dm := get_node_or_null("/root/DialogueManager")
@@ -411,6 +416,9 @@ func _spawn_map_items(loc_data: Dictionary, container: Node2D, world_size: Vecto
 		var item_id := str(record.get("item_id", ""))
 		if item_id == "":
 			continue
+		var object_id := int(record.get("id", 0))
+		if _is_consumed(_current_map_stem, object_id):
+			continue
 		var world_item = item_scene.instantiate()
 		if world_item == null or not world_item.has_method("set_item"):
 			continue
@@ -418,9 +426,61 @@ func _spawn_map_items(loc_data: Dictionary, container: Node2D, world_size: Vecto
 		world_item.position = MapWorldContent.hex_to_world(
 			int(record.get("x", 0)), int(record.get("y", 0)), world_size)
 		container.add_child(world_item)
+		if object_id > 0 and world_item.has_signal("picked_up"):
+			world_item.connect("picked_up", _on_map_item_picked_up.bind(_current_map_stem, object_id))
 		spawned += 1
 	if spawned > 0:
 		print("CampaignRoot: spawned %d MAP items" % spawned)
+
+
+## Consumed MAP entities (looted items) are remembered per map so re-entering
+## a location does not respawn them. The state lives in GameManager.world_state
+## and therefore travels with every save.
+func _load_map_state() -> void:
+	var gm := get_node_or_null("/root/GameManager")
+	if gm == null or not gm.has_method("get_world_state"):
+		return
+	var stored: Variant = gm.call("get_world_state", CAMPAIGN_MAP_STATE_KEY, {})
+	if stored is Dictionary:
+		_map_state = stored
+
+
+func _is_consumed(map_stem: String, object_id: int) -> bool:
+	if object_id <= 0:
+		return false
+	var map_entry: Variant = _map_state.get(map_stem, {})
+	if map_entry is not Dictionary:
+		return false
+	var looted: Variant = (map_entry as Dictionary).get("looted", {})
+	return looted is Dictionary and (looted as Dictionary).has(str(object_id))
+
+
+func _mark_consumed(map_stem: String, object_id: int) -> void:
+	if object_id <= 0:
+		return
+	var map_entry: Dictionary = {}
+	var existing_map: Variant = _map_state.get(map_stem, null)
+	if existing_map is Dictionary:
+		map_entry = existing_map
+	var looted: Dictionary = {}
+	var existing_looted: Variant = map_entry.get("looted", null)
+	if existing_looted is Dictionary:
+		looted = existing_looted
+	looted[str(object_id)] = true
+	map_entry["looted"] = looted
+	_map_state[map_stem] = map_entry
+	var gm := get_node_or_null("/root/GameManager")
+	if gm != null and gm.has_method("set_world_state"):
+		gm.call("set_world_state", CAMPAIGN_MAP_STATE_KEY, _map_state)
+
+
+func _on_map_item_picked_up(_item_instance: Dictionary, _picker: Node, map_stem: String, object_id: int) -> void:
+	_mark_consumed(map_stem, object_id)
+
+
+## Consumed-entity state for tests/debug.
+func get_map_state() -> Dictionary:
+	return _map_state
 
 ## Fallout 2 autosaves when entering a new map; here that is a location change.
 ## The autosave file is separate from the ten manual slots.

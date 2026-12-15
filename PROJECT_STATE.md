@@ -830,3 +830,11 @@ relative to the anchor and pushed the label outside the button. Now uses
 - ?????? `3350115`, PR #39 issuecomment-7721713266.
 - ???????? ???????? ????????: `artifacts/screenshot_campaign_denbus1.png`.
 - ????????-?????????? ????? ? `user://` (?? ???????? ? ??????? APK); `artifacts/**` ???????? ? Android Release. APK ?????????? ?? `c432f16`: 187 516 713 B, SHA256 `519FEC82D5CE826DC2F849ED6B0AF008767A170BD799906205382FCB17E489D2`.
+
+
+## m01695m Состояние MAP-объектов: поднятые предметы не респавнятся (2026-12-15)
+
+- scripts/tools/gen_map_world_content.py: у записей critters/items/walls/exits появилось поле id (id MAP-объекта).
+- scripts/campaign/campaign_root.gd: _map_state ({'<map>': {'looted': {'<object id>': true}}}) живёт в GameManager.world_state (ключ campaign_map_state) - сохраняется и загружается вместе с игрой; _spawn_map_items() пропускает уже поднятые предметы и помечает новые по сигналу picked_up. Закрывает бесконечное дублирование предметов при повторном входе в локацию.
+- Новый тест scripts/tests/test_campaign_map_state.gd (8 проверок ALL PASS, включает save/load round-trip).
+- Полный прогон: 38 файлов, FAILED: 0; Python 13 тестов OK.
