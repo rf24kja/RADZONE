@@ -19,6 +19,7 @@ const MAX_LOCATION_CRITTERS := 12
 const MAX_LOCATION_ITEMS := 20
 const WORLD_ITEM_SCENE_PATH := "res://scenes/entities/world_item.tscn"
 const LOCATION_LABEL_NAME := "LocationLabel"
+const STATS_LABEL_NAME := "StatsLabel"
 const CAMPAIGN_MAP_STATE_KEY := "campaign_map_state"
 const CampaignLoader = preload("res://scripts/campaign/campaign_loader.gd")
 const CampaignQuests = preload("res://scripts/campaign/campaign_quests.gd")
@@ -50,6 +51,7 @@ var _world_map_panel: CanvasLayer = null
 ## Consumed MAP entities per map stem ({"looted": {"<object id>": true}}),
 ## persisted in GameManager.world_state so re-entering does not respawn them.
 var _map_state: Dictionary = {}
+var _stats_text: String = ""
 
 
 func _ready() -> void:
@@ -571,6 +573,53 @@ func _connect_campaign_hud() -> void:
 	if map_button != null and not map_button.pressed.is_connected(_on_world_map_button_pressed):
 		map_button.pressed.connect(_on_world_map_button_pressed)
 	_setup_location_label()
+	_setup_stats_label()
+
+
+## Bottom-left HUD caption with the live player HP and level. The values are
+## polled (cached by text) because player_data has no change signal and both
+## combat and item use write into it directly.
+func _setup_stats_label() -> void:
+	var hud := get_node_or_null("HUD")
+	if hud == null:
+		return
+	if hud.get_node_or_null(STATS_LABEL_NAME) != null:
+		return
+	var label := Label.new()
+	label.name = STATS_LABEL_NAME
+	label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	label.offset_left = 16.0
+	label.offset_top = -40.0
+	label.offset_right = 460.0
+	label.offset_bottom = -12.0
+	label.add_theme_font_size_override("font_size", 20)
+	label.add_theme_color_override("font_color", Color(0.95, 0.92, 0.78))
+	label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0))
+	label.add_theme_constant_override("outline_size", 4)
+	hud.add_child(label)
+
+
+func _process(_delta: float) -> void:
+	_update_stats_label()
+
+
+func _update_stats_label() -> void:
+	var hud := get_node_or_null("HUD")
+	if hud == null:
+		return
+	var label := hud.get_node_or_null(STATS_LABEL_NAME) as Label
+	if label == null:
+		return
+	var gm := get_node_or_null("/root/GameManager")
+	if gm == null or not (gm.get("player_data") is Dictionary):
+		return
+	var pd: Dictionary = gm.get("player_data")
+	var text := "HP %d/%d  Lv %d" % [
+		int(pd.get("hp", 0)), int(pd.get("max_hp", 0)), int(pd.get("level", 1))
+	]
+	if text != _stats_text:
+		_stats_text = text
+		label.text = text
 
 
 ## Top-left HUD caption with the current location, map and elevation.

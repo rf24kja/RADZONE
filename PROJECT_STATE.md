@@ -838,3 +838,10 @@ relative to the anchor and pushed the label outside the button. Now uses
 - scripts/campaign/campaign_root.gd: _map_state ({'<map>': {'looted': {'<object id>': true}}}) живёт в GameManager.world_state (ключ campaign_map_state) - сохраняется и загружается вместе с игрой; _spawn_map_items() пропускает уже поднятые предметы и помечает новые по сигналу picked_up. Закрывает бесконечное дублирование предметов при повторном входе в локацию.
 - Новый тест scripts/tests/test_campaign_map_state.gd (8 проверок ALL PASS, включает save/load round-trip).
 - Полный прогон: 38 файлов, FAILED: 0; Python 13 тестов OK.
+
+
+## m01695n HUD: HP и уровень игрока в кампании (2026-12-16)
+
+- scripts/campaign/campaign_root.gd: StatsLabel в HUD (левый нижний угол, якорь PRESET_BOTTOM_LEFT): «HP x/y  Lv N» из GameManager.player_data (player_data - фактическое хранилище HP в кампании: бой и лечение пишут туда); обновление в _process с кэшем текста (у player_data нет сигнала изменений).
+- scripts/tests/test_campaign_playable_scene.gd: +2 проверки (HUD/StatsLabel существует, показывает HP) -> 35 проверок ALL PASS.
+- Полный прогон: 38 файлов, FAILED: 0.

@@ -114,6 +114,13 @@ func _run() -> void:
 	_check("LocationLabel has text", location_label != null and not location_label.text.is_empty(),
 		"text='%s'" % (location_label.text if location_label != null else ""))
 
+	# 2f. The HUD shows live player stats (HP + level).
+	inst.call("_update_stats_label")
+	var stats_label := inst.get_node_or_null("HUD/StatsLabel") as Label
+	_check("HUD/StatsLabel exists", stats_label != null)
+	_check("StatsLabel shows HP", stats_label != null and stats_label.text.contains("HP"),
+		"text='%s'" % (stats_label.text if stats_label != null else ""))
+
 	# 3. Initial location populated.
 	_check("WorldMap exists", wm != null)
 	var start_id := ""
