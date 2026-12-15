@@ -27,6 +27,8 @@ const MAX_WALLS := 4096
 const WALL_COLOR := Color(0.13, 0.13, 0.16, 0.92)
 ## map_defs.h HEX_GRID_WIDTH - MAP object coordinates run over 200x200 tiles.
 const HEX_GRID_WIDTH := 200
+## map_defs.h SQUARE_GRID_WIDTH/HEIGHT - the floor square grid is 100x100.
+const SQUARE_GRID_SIZE := 100
 
 var location: Dictionary = {}
 var map_data: Dictionary = {}
@@ -35,6 +37,8 @@ var world_map: Node = null
 var map_exits: Array = []
 ## MAP wall runs of the current map: [{y, x0, x1, elevation}].
 var map_walls: Array = []
+## MAP floor tile ids of the current elevation (200x200 hexes), empty when unknown.
+var map_tiles: PackedInt32Array = PackedInt32Array()
 
 var _built: bool = false
 
@@ -99,6 +103,7 @@ func _build() -> void:
 	ground.position = Vector2.ZERO
 	ground.size = Vector2(width, height)
 	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ground.z_index = -2
 	add_child(ground)
 
 	# 2. Collision boundary — StaticBody2D with a rectangular shape.
@@ -424,6 +429,45 @@ static func wall_rect(entry: Dictionary, world_size: Vector2) -> Rect2:
 func get_wall_count() -> int:
 	var root := get_node_or_null("MapWalls")
 	return root.get_child_count() if root != null else 0
+
+
+## Floor tiles of the current elevation: one pixel per hex, coloured by the
+## original floor tile id, so building and street layout reads like a plan.
+func set_map_tiles(tile_ids: PackedInt32Array) -> void:
+	map_tiles = tile_ids
+	if not _built:
+		return
+	var old := get_node_or_null("MapTiles")
+	if old != null:
+		old.free()
+	if tile_ids.size() < SQUARE_GRID_SIZE * SQUARE_GRID_SIZE:
+		return
+	var image := Image.create(SQUARE_GRID_SIZE, SQUARE_GRID_SIZE, false, Image.FORMAT_RGBA8)
+	for y in range(SQUARE_GRID_SIZE):
+		for x in range(SQUARE_GRID_SIZE):
+			var tile_id := tile_ids[y * SQUARE_GRID_SIZE + x]
+			if tile_id > 0:
+				image.set_pixel(x, y, tile_color(tile_id))
+	var sprite := Sprite2D.new()
+	sprite.name = "MapTiles"
+	sprite.texture = ImageTexture.create_from_image(image)
+	sprite.centered = false
+	sprite.z_index = -1
+	var width := maxf(1.0, _num(map_data.get("width", DEFAULT_WIDTH), DEFAULT_WIDTH))
+	var height := maxf(1.0, _num(map_data.get("height", DEFAULT_HEIGHT), DEFAULT_HEIGHT))
+	sprite.scale = Vector2(width / float(SQUARE_GRID_SIZE), height / float(SQUARE_GRID_SIZE))
+	add_child(sprite)
+
+
+## Deterministic floor colour per original tile id (no FRM art available).
+static func tile_color(tile_id: int) -> Color:
+	var hue := fmod(float(tile_id) * 0.618034, 1.0)
+	var value := 0.42 + float((tile_id >> 3) % 4) * 0.06
+	return Color.from_hsv(hue, 0.32, value)
+
+
+func has_map_tiles() -> bool:
+	return get_node_or_null("MapTiles") != null
 
 
 ## World-space player spawn, used by the campaign root when creating the Player.

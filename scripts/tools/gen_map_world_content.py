@@ -22,8 +22,11 @@ Usage:
 """
 
 import argparse
+import base64
+import gzip
 import json
 import os
+import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -162,7 +165,21 @@ def content_from_map(result, item_messages=None, item_ids=None, item_types=None,
             if destination_stem:
                 entry["destination_stem"] = destination_stem
             exits.append(entry)
-    return {"critters": critters, "items": items, "exits": exits, "walls": wall_runs(walls)}
+    return {"critters": critters, "items": items, "exits": exits, "walls": wall_runs(walls),
+            "tiles": encode_squares(result.get("squares", {}))}
+
+
+## Floor tiles of a map: per elevation the 200x200 hex tile ids, packed as
+## big-endian uint16, gzip-compressed and base64-encoded (JSON friendly).
+## Gzip because Godot only decompresses gzip/deflate/zstd, not zlib wrappers.
+def encode_squares(squares):
+    encoded = {}
+    for elevation, tiles in sorted((squares or {}).items()):
+        if not tiles:
+            continue
+        raw = struct.pack(">%dH" % len(tiles), *[int(t) & 0xFFFF for t in tiles])
+        encoded[str(int(elevation))] = base64.b64encode(gzip.compress(raw, 9)).decode("ascii")
+    return encoded
 
 
 def main(argv=None):
@@ -196,7 +213,7 @@ def main(argv=None):
             with open(tmp_path, "wb") as handle:
                 handle.write(dat.read(entry))
             try:
-                result = map_parser.parse_map(tmp_path, item_types, scenery_types)
+                result = map_parser.parse_map(tmp_path, item_types, scenery_types, with_squares=True)
             except map_parser.MapFormatError as exc:
                 print("skip %s: %s" % (entry.name, exc), file=sys.stderr)
                 continue

@@ -29,7 +29,11 @@ func _counts(inst: Node) -> String:
 	var wall_root := inst.get_node_or_null("CurrentLocation/MapWalls")
 	if wall_root != null:
 		walls = wall_root.get_child_count()
-	return "critters=%d items=%d map_exits=%d walls=%d" % [critters, items, exits, walls]
+	var tiles := "none"
+	var tile_sprite := inst.get_node_or_null("CurrentLocation/MapTiles")
+	if tile_sprite != null and tile_sprite is Sprite2D and (tile_sprite as Sprite2D).texture != null:
+		tiles = "%dx%d" % [(tile_sprite as Sprite2D).texture.get_width(), (tile_sprite as Sprite2D).texture.get_height()]
+	return "critters=%d items=%d map_exits=%d walls=%d tiles=%s" % [critters, items, exits, walls, tiles]
 
 
 func _run() -> void:

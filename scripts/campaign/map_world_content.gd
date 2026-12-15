@@ -97,6 +97,33 @@ func get_map(map_name: String) -> Dictionary:
 	return {}
 
 
+## Floor tile ids of one map elevation (SQUARE_GRID_SIZE x SQUARE_GRID_SIZE,
+## row-major), decoded from the gzip-compressed base64 grid. Empty when the
+## map has no squares.
+func get_tile_ids(map_name: String, elevation: int) -> PackedInt32Array:
+	var entry: Variant = _maps.get(_normalize_map_id(map_name), null)
+	if not (entry is Dictionary):
+		return PackedInt32Array()
+	var tiles: Variant = (entry as Dictionary).get("tiles", {})
+	if not (tiles is Dictionary):
+		return PackedInt32Array()
+	var encoded := str((tiles as Dictionary).get(str(elevation), ""))
+	if encoded.is_empty():
+		return PackedInt32Array()
+	var raw := Marshalls.base64_to_raw(encoded)
+	if raw.is_empty():
+		return PackedInt32Array()
+	var expected := SQUARE_GRID_SIZE * SQUARE_GRID_SIZE * 2
+	var packed := raw.decompress_dynamic(expected, FileAccess.COMPRESSION_GZIP)
+	if packed.size() < expected:
+		return PackedInt32Array()
+	var result := PackedInt32Array()
+	result.resize(SQUARE_GRID_SIZE * SQUARE_GRID_SIZE)
+	for i in range(result.size()):
+		result[i] = (packed[i * 2] << 8) | packed[i * 2 + 1]
+	return result
+
+
 ## Unique, lower-cased map ids of a location, in their original order.
 ## locations.json repeats some maps ("denbus1", "denbus2", "denbus1", ...).
 func get_location_maps(location: Dictionary) -> Array:

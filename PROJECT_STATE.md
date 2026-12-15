@@ -809,3 +809,15 @@ relative to the anchor and pushed the label outside the button. Now uses
 - Данные: из 19800 exits - 15859 на мировую карту (-2), 1678 на городскую (-1), 2094 резолвятся в карту локации.
 - Тесты: tests/test_location_map_exits.gd 16/16 (маркеры особых выходов, метки, эмиссия map-индекса, unresolved 42 не эмитит), test_campaign_playable_scene проверяет открытие оверлея из exit-грида -2 и -1, полный прогон 36 файлов FAILED: 0.
 - Smoke: denbus1 - 88 маркеров выходов (было 36).
+
+
+## m01695k Плитки пола MAP-карт в локациях (2026-12-15)
+- scripts/tools/map_parser.py: parse_map/parse_map_bytes(+ with_squares) - сетка квадратов 100x100 читается в result["squares"] {elevation: [tile_id x 10000]}; по умолчанию пропускается как раньше.
+- scripts/tools/gen_map_world_content.py: encode_squares() - tile ids упаковываются как big-endian uint16, gzip (не zlib: Godot не умеет zlib-обёртку) и base64; у каждой карты ключ "tiles": {"0": "..."}; map_world_content.json 6.69 MB.
+- scripts/campaign/map_world_content.gd: get_tile_ids(map_name, elevation) - base64 -> gzip -> PackedInt32Array (10000), пусто при отсутствии данных.
+- scripts/campaign/location_scene.gd: set_map_tiles(tile_ids) - Sprite2D "MapTiles" (Image 100x100 -> ImageTexture, 1 пиксель = 1 гекс, масштаб к размеру карты, z_index -1 над Ground с z_index -2); tile_color(tile_id) - детерминированный цвет по id (FRM-арт недоступен); has_map_tiles().
+- scripts/campaign/campaign_root.gd: set_map_tiles(_map_content.get_tile_ids(_current_map_stem, _current_elevation)) в _populate_location_content.
+- Тесты: tests/test_location_tiles.gd новый 12/12; test_map_world_content 47/47 (+5 проверок декодирования); полный прогон 37 файлов FAILED: 0; Python 13 OK.
+- Smoke: denbus1 - tiles=100x100 из реальных данных.
+- Урок: сетка квадратов карты 100x100 (SQUARE_GRID_SIZE), а координаты объектов - 200 (HEX_GRID_WIDTH).
+- Коммит: release/1.0-integration (см. git log), PR #39.

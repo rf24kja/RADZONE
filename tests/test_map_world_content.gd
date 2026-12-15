@@ -34,6 +34,19 @@ func _write(path: String, text: String) -> void:
 	file.store_string(text)
 	file.close()
 
+## Floor tiles of denbus1 elevation 0: tile id = index % 7 over the 100x100
+## square grid, packed as big-endian uint16, gzip-compressed and
+## base64-encoded like the generator writes them.
+func _encoded_tiles() -> String:
+	var raw := PackedByteArray()
+	raw.resize(100 * 100 * 2)
+	for i in range(100 * 100):
+		var tile_id := i % 7
+		raw[i * 2] = (tile_id >> 8) & 0xFF
+		raw[i * 2 + 1] = tile_id & 0xFF
+	return Marshalls.raw_to_base64(raw.compress(FileAccess.COMPRESSION_GZIP))
+
+
 func _fixture_text() -> String:
 	var doc := {
 		"source": "fixture.dat",
@@ -54,7 +67,8 @@ func _fixture_text() -> String:
 					{"elevation": 0, "y": 10, "x0": 20, "x1": 24},
 					{"elevation": 0, "y": 11, "x0": 0, "x1": 1},
 					{"elevation": 2, "y": 30, "x0": 5, "x1": 5}
-				]
+				],
+				"tiles": {"0": _encoded_tiles()}
 			},
 			"denbus2": {
 				"critters": [
@@ -124,6 +138,14 @@ func _initialize() -> void:
 	_check("collect_walls elevation 2", content.collect_walls(location, 2).size() == 1)
 	_check("collect_walls elevation without runs", content.collect_walls(location, 3).is_empty())
 	_check("collect on unknown map is empty", content.collect_critters({"id": "x", "maps": ["nowhere"]}).is_empty())
+
+	# --- floor tiles --------------------------------------------------------
+	var tiles: PackedInt32Array = content.get_tile_ids("denbus1", 0)
+	_check("get_tile_ids decodes the grid", tiles.size() == 10000)
+	_check("get_tile_ids keeps ids", tiles[0] == 0 and tiles[5] == 5 and tiles[7] == 0 and tiles[10000 - 1] == 9999 % 7)
+	_check("get_tile_ids missing elevation", content.get_tile_ids("denbus1", 1).is_empty())
+	_check("get_tile_ids unknown map", content.get_tile_ids("nowhere", 0).is_empty())
+	_check("get_tile_ids without tiles", content.get_tile_ids("denbus2", 0).is_empty())
 
 	# --- hex placement ------------------------------------------------------
 	var size := Vector2(1000.0, 500.0)

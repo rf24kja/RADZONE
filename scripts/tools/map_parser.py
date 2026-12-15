@@ -323,14 +323,14 @@ def _parse_objects(reader, item_types, scenery_types):
     return declared_total, objects
 
 
-def parse_map(path, item_types=None, scenery_types=None):
+def parse_map(path, item_types=None, scenery_types=None, with_squares=False):
     """Parse one .map file and return a JSON-friendly dict."""
     with open(path, "rb") as handle:
         data = handle.read()
-    return parse_map_bytes(data, item_types, scenery_types, os.path.abspath(path))
+    return parse_map_bytes(data, item_types, scenery_types, os.path.abspath(path), with_squares)
 
 
-def parse_map_bytes(data, item_types=None, scenery_types=None, source="<memory>"):
+def parse_map_bytes(data, item_types=None, scenery_types=None, source="<memory>", with_squares=False):
     """Parse MAP file bytes and return a JSON-friendly dict."""
     reader = MapReader(data, detect_endian(data))
     header = _read_header(reader)
@@ -342,11 +342,15 @@ def parse_map_bytes(data, item_types=None, scenery_types=None, source="<memory>"
     local_vars = [reader.read_int() for _ in range(max(0, header["local_vars_count"]))]
 
     elevations_with_squares = []
+    squares = {}
     for elevation in range(MAP_ELEVATION_COUNT):
         if header["flags"] & MAP_ELEVATION_FLAGS[elevation]:
             continue
         elevations_with_squares.append(elevation)
-        reader.skip(SQUARE_GRID_SIZE * 4)
+        if with_squares:
+            squares[elevation] = [reader.read_int() for _ in range(SQUARE_GRID_SIZE)]
+        else:
+            reader.skip(SQUARE_GRID_SIZE * 4)
 
     scripts = _parse_scripts(reader)
     declared_total, objects = _parse_objects(reader, item_types or {}, scenery_types or {})
@@ -358,6 +362,7 @@ def parse_map_bytes(data, item_types=None, scenery_types=None, source="<memory>"
         "global_vars": global_vars,
         "local_vars": local_vars,
         "elevations_with_squares": elevations_with_squares,
+        "squares": squares,
         "scripts": scripts,
         "object_count_declared": declared_total,
         "object_count_parsed": len(objects),
