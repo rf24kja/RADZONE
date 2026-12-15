@@ -18,6 +18,7 @@ const ENCOUNTER_RADIUS := 140.0
 const MAX_LOCATION_CRITTERS := 12
 const MAX_LOCATION_ITEMS := 20
 const WORLD_ITEM_SCENE_PATH := "res://scenes/entities/world_item.tscn"
+const LOCATION_LABEL_NAME := "LocationLabel"
 const CampaignLoader = preload("res://scripts/campaign/campaign_loader.gd")
 const CampaignQuests = preload("res://scripts/campaign/campaign_quests.gd")
 const CampaignDialogues = preload("res://scripts/campaign/campaign_dialogues.gd")
@@ -230,6 +231,7 @@ func _populate_location_content(loc_data: Dictionary) -> void:
 	var existing := current_location.get_node_or_null("MapContent")
 	if existing != null:
 		existing.free()
+	_update_location_label(loc_data)
 	if _map_content == null:
 		_map_content = MapWorldContent.new().load_from()
 	if _map_content.is_empty() or loc_data.is_empty():
@@ -508,6 +510,40 @@ func _connect_campaign_hud() -> void:
 	var map_button := get_node_or_null("HUD/WorldMapButton") as Button
 	if map_button != null and not map_button.pressed.is_connected(_on_world_map_button_pressed):
 		map_button.pressed.connect(_on_world_map_button_pressed)
+	_setup_location_label()
+
+
+## Top-left HUD caption with the current location, map and elevation.
+func _setup_location_label() -> void:
+	var hud := get_node_or_null("HUD")
+	if hud == null:
+		return
+	if hud.get_node_or_null(LOCATION_LABEL_NAME) != null:
+		return
+	var label := Label.new()
+	label.name = LOCATION_LABEL_NAME
+	label.position = Vector2(16.0, 12.0)
+	label.add_theme_font_size_override("font_size", 22)
+	label.add_theme_color_override("font_color", Color(0.95, 0.92, 0.78))
+	label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0))
+	label.add_theme_constant_override("outline_size", 4)
+	hud.add_child(label)
+
+
+func _update_location_label(loc_data: Dictionary) -> void:
+	var hud := get_node_or_null("HUD")
+	if hud == null:
+		return
+	var label := hud.get_node_or_null(LOCATION_LABEL_NAME) as Label
+	if label == null:
+		return
+	var location_name := str(loc_data.get("name", loc_data.get("id", "")))
+	var text := location_name
+	if not _current_map_stem.is_empty():
+		text += " - " + _current_map_stem
+	if _current_elevation > 0:
+		text += " (высота %d)" % _current_elevation
+	label.text = text
 
 
 ## Travel overlay: lists known locations and fast-travels to reachable ones.

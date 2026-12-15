@@ -108,6 +108,12 @@ func _run() -> void:
 		wm_panel.close()
 		_check("travel overlay closed again", not wm_panel.visible)
 
+	# 2e. The HUD shows the current location caption.
+	var location_label := inst.get_node_or_null("HUD/LocationLabel") as Label
+	_check("HUD/LocationLabel exists", location_label != null)
+	_check("LocationLabel has text", location_label != null and not location_label.text.is_empty(),
+		"text='%s'" % (location_label.text if location_label != null else ""))
+
 	# 3. Initial location populated.
 	_check("WorldMap exists", wm != null)
 	var start_id := ""
