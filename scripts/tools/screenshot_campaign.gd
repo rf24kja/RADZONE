@@ -3,7 +3,7 @@ extends SceneTree
 ## Run windowed (needs a real renderer):
 ##   godot --path . --script res://scripts/tools/screenshot_campaign.gd
 
-const OUTPUT_PATH := "res://artifacts/screenshot_campaign_denbus1.png"
+const OUTPUT_PATH := "user://screenshot_campaign_denbus1.png"
 const MAP_STEM := "denbus1"
 
 
