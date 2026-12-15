@@ -852,3 +852,10 @@ relative to the anchor and pushed the label outside the button. Now uses
 - scripts/campaign/campaign_root.gd: позиция кампании (локация, карта, высота, координаты игрока) пишется в GameManager.world_state под ключом campaign_position (раз в секунду в _process и перед автосейвом при переходе), а при старте кампании восстанавливается: загрузка сейва больше не возвращает игрока на стартовую карту.
 - Новый тест scripts/tests/test_campaign_position_restore.gd (9 проверок ALL PASS, включая save/load round-trip через GameManager).
 - Полный прогон: 39 файлов, FAILED: 0; Python 13 тестов OK.
+
+
+## m01695p Плотность городов + стресс-тест всех локаций (2026-12-16)
+
+- scripts/campaign/campaign_root.gd: MAX_LOCATION_CRITTERS 12 -> 32, MAX_LOCATION_ITEMS 20 -> 64 - города населены заметно плотнее (Den: 32 NPC).
+- Новый scripts/tests/test_all_locations_stress.gd: каждая из 80 локаций прогоняется через собственный спавн-путь кампании (_populate_location_content) без встреч и автосейвов; все 67 карт-локаций разворачиваются без ошибок: 988 NPC и 841 предмет.
+- Полный прогон: 40 файлов, FAILED: 0; Python 13 тестов OK.

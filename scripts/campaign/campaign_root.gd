@@ -15,8 +15,8 @@ const MAX_ENCOUNTER_NPCS := 6
 const ENCOUNTER_RADIUS := 140.0
 ## Real critters spawned from the location's MAP files (a town map can hold
 ## dozens; the rest stay available through the world data).
-const MAX_LOCATION_CRITTERS := 12
-const MAX_LOCATION_ITEMS := 20
+const MAX_LOCATION_CRITTERS := 32
+const MAX_LOCATION_ITEMS := 64
 const WORLD_ITEM_SCENE_PATH := "res://scenes/entities/world_item.tscn"
 const LOCATION_LABEL_NAME := "LocationLabel"
 const STATS_LABEL_NAME := "StatsLabel"
