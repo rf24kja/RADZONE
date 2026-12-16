@@ -859,3 +859,12 @@ relative to the anchor and pushed the label outside the button. Now uses
 - scripts/campaign/campaign_root.gd: MAX_LOCATION_CRITTERS 12 -> 32, MAX_LOCATION_ITEMS 20 -> 64 - города населены заметно плотнее (Den: 32 NPC).
 - Новый scripts/tests/test_all_locations_stress.gd: каждая из 80 локаций прогоняется через собственный спавн-путь кампании (_populate_location_content) без встреч и автосейвов; все 67 карт-локаций разворачиваются без ошибок: 988 NPC и 841 предмет.
 - Полный прогон: 40 файлов, FAILED: 0; Python 13 тестов OK.
+
+
+## m01695q Живые города: NPC гуляют у своей точки (2026-12-16)
+
+- scripts/entities/npc.gd: idle-блуждание (wander_enabled/wander_radius 40/wander_speed 22, wander_step(delta) с детерминированным RNG, паузы, анимации walk/idle по направлению); по умолчанию выключено, пауза в бою (CombatSystem.is_in_combat).
+- Случайное начальное направление NPC по appearance_seed - толпа больше не смотрит в одну сторону.
+- scripts/campaign/campaign_root.gd: MAP-криттеры спавнятся с wander_enabled = true (NPC встреч не гуляют).
+- Новый scripts/tests/test_campaign_npc_wander.gd: 6 проверок ALL PASS (движение, радиус, конечность координат, включение в кампании).
+- Полный прогон: 41 файл, FAILED: 0; Python 13 тестов OK.

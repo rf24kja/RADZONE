@@ -291,6 +291,7 @@ func _spawn_map_critters(loc_data: Dictionary, container: Node2D, world_size: Ve
 			npc.npc_name = str(proto.get("name", "Critter"))
 			npc.critter_msg_id = int(proto.get("msg_id", 0))
 		_apply_map_inventory(npc, record.get("inventory", []))
+		npc.wander_enabled = true
 		npc.position = MapWorldContent.hex_to_world(
 			int(record.get("x", 0)), int(record.get("y", 0)), world_size)
 		container.add_child(npc)

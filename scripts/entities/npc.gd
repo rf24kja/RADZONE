@@ -66,6 +66,19 @@ var _appearance_seed_used: int = 0
 @export var critter_pid: int = 0
 @export var critter_msg_id: int = 0
 
+# --- Idle wandering ---
+## Town critters spawned from MAP data mill around their spawn point instead of
+## standing frozen. Off by default; the campaign enables it for MAP critters.
+@export var wander_enabled: bool = false
+@export var wander_radius: float = 40.0
+@export var wander_speed: float = 22.0
+
+var _wander_origin: Vector2 = Vector2.ZERO
+var _wander_target: Vector2 = Vector2.ZERO
+var _wander_pause: float = 0.0
+var _wander_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _wander_rng_ready: bool = false
+
 ## Shared, lazily loaded critter prototype table. Static so a scene full of NPCs
 ## parses the (optional, ~700 KB) generated JSON exactly once.
 static var _critter_proto_table: CritterProtoLoader = null
@@ -82,6 +95,7 @@ var _has_spoken: bool = false
 func _ready() -> void:
 	print("NPC _ready: name = ", name, " path = ", get_path())
 	add_to_group("npcs")
+	_wander_origin = global_position
 	# Use call_deferred to ensure autoloads are ready
 	call_deferred("_init_npc")
 	
@@ -289,6 +303,12 @@ func _apply_appearance() -> void:
 	rng.seed = _appearance_seed_used
 	_appearance_tint = APPEARANCE_TINTS[rng.randi_range(0, APPEARANCE_TINTS.size() - 1)]
 	_appearance_scale = rng.randf_range(0.94, 1.06)
+	# Deterministic facing variety so a crowd does not stare the same way.
+	var facings := ["S", "N", "E", "W"]
+	var facing: String = facings[rng.randi_range(0, facings.size() - 1)]
+	if animated_sprite and animated_sprite.sprite_frames \
+			and animated_sprite.sprite_frames.has_animation("idle_" + facing):
+		animated_sprite.play("idle_" + facing)
 	if animated_sprite:
 		animated_sprite.modulate = _appearance_tint
 		animated_sprite.scale = Vector2(_appearance_scale, _appearance_scale)
@@ -322,3 +342,58 @@ func _setup_character_visual() -> void:
 	else:
 		print("NPC: Failed to load sprite frames for: ", character_visual)
 		print("Tried path: ", sprite_frames_path)
+
+
+func _process(delta: float) -> void:
+	if wander_enabled:
+		wander_step(delta)
+
+
+## One wandering step. Public so tests can drive it with large deltas instead
+## of waiting for real time. The NPC only moves inside `wander_radius` around
+## the spot where it was spawned.
+func wander_step(delta: float) -> void:
+	if not _wander_rng_ready:
+		_wander_rng.randomize()
+		_wander_rng_ready = true
+		_wander_target = _wander_origin
+		_wander_pause = _wander_rng.randf_range(0.5, 4.0)
+	if _is_combat_running():
+		_play_wander_animation(false)
+		return
+	if _wander_pause > 0.0:
+		_wander_pause -= delta
+		_play_wander_animation(false)
+		return
+	var to_target := _wander_target - global_position
+	if to_target.length() < 2.0:
+		var angle := _wander_rng.randf_range(0.0, TAU)
+		var distance := _wander_rng.randf_range(wander_radius * 0.3, wander_radius)
+		_wander_target = _wander_origin + Vector2(cos(angle), sin(angle)) * distance
+		_wander_pause = _wander_rng.randf_range(0.5, 3.5)
+		_play_wander_animation(false)
+		return
+	var step: Vector2 = to_target.normalized() * minf(wander_speed * delta, to_target.length())
+	global_position += step
+	_play_wander_animation(true, step.x)
+
+
+func _is_combat_running() -> bool:
+	var cs := get_node_or_null("/root/CombatSystem")
+	return cs != null and cs.has_method("is_in_combat") and bool(cs.call("is_in_combat"))
+
+
+func _play_wander_animation(moving: bool, dx: float = 0.0) -> void:
+	if animated_sprite == null or animated_sprite.sprite_frames == null:
+		return
+	var direction := "S"
+	if absf(dx) > 0.1:
+		direction = "E" if dx > 0.0 else "W"
+	var base := "walk" if moving else "idle"
+	var anim_name := base + "_" + direction
+	if not animated_sprite.sprite_frames.has_animation(anim_name):
+		anim_name = base
+	if not animated_sprite.sprite_frames.has_animation(anim_name):
+		return
+	if animated_sprite.animation != anim_name or not animated_sprite.is_playing():
+		animated_sprite.play(anim_name)
