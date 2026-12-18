@@ -1,7 +1,7 @@
-# PROJECT STATE — RADZONE
+> Зеркало корневого `C:\Code\REA_FALLOUT\PROJECT_STATE.md` (канон). Этот файл — копия для репозитория (синхронизируется вручную).
+> Не редактировать напрямую: правки в канон, затем копировать сюда.
 
-> Зеркало рабочего файла `C:\Code\REA_FALLOUT\PROJECT_STATE.md` (единственный источник истины).
-> Обновлять оба одновременно. План: `docs/superpowers/plans/2026-12-17-radzone-1.0.md`, аудит: `docs/AUDIT_2026-12-17.md`.
+# RADZONE — Project State (единственный источник истины)
 
 *Обновлено: 2026-12-18. Архив старого лога состояния (до 2026-12-16): `Fallout2_Reborn_Mobile/docs/archive/PROJECT_STATE_LOG_up_to_2026-12-16.md`.*
 
@@ -34,7 +34,7 @@
 
 ## Блокеры и риски
 
-1. **Секреты в истории git — частично закрыто.** Ключ ротирован: старые `keystore/release.keystore`, `release.jks`, `release_jks.keystore`, `release_export.keystore` удалены из индекса и с диска (бэкап в `%TEMP%\opencode\old_keystores`), пароль `***REMOVED***` вычищен из `export_presets.cfg`. **Но старые ключи и пароль остаются в истории git** (`b88d2e4` и ранее) → задача C2 (переписать историю: `git filter-repo`, затем force-push — только с одобрения владельца; инструмент не установлен).
+1. **Секреты в истории git — частично закрыто.** Ключ ротирован: старые `keystore/release.keystore`, `release.jks`, `release_jks.keystore`, `release_export.keystore` удалены из индекса и с диска (бэкап в `%TEMP%\opencode\old_keystores`), пароль `change_this_password` вычищен из `export_presets.cfg`. **Но старые ключи и пароль остаются в истории git** (`b88d2e4` и ранее) → задача C2 (переписать историю: `git filter-repo`, затем force-push — только с одобрения владельца; инструмент не установлен).
 2. **Пустая кампания в APK — открыто.** `export_presets.cfg:81` исключает `licensed_data/**`; `campaign_loader.gd:53` → `available=false`; `campaign_root.gd:86-121` грузит пустую локацию. Нужны собственные данные кампании (Фаза A).
 3. **IP / legal — в работе (только документация).** `LICENSE`, `NOTICE`, `docs/BRANDING_AND_IP.md` приведены к фактам; Fallout-производные данные и 1361 WAV ещё в репо (в APK не входят через exclude_filter), `audio_manager.gd:23-24` предпочитает Fallout SFX. Нужен `docs/IP_REGISTRY.md` и оригинальный контент (Фаза A).
 4. **AAB.** Release собирается как APK; `.aab` требует установить Android build template (gradle) — отложено.
@@ -92,3 +92,5 @@ powershell -ExecutionPolicy Bypass -File .\build_android.ps1 -BuildType Release
 - 2026-12-18 — Фаза C (C1/C3/C4/C6/C7): ротация ключа, env-подпись Release, исправление ключей пресетов, QA APK 103.12 МБ и Release APK 74.03 МБ проверены `apksigner`; тесты 42/42; коммиты `0969ce5`, `09010d3`, `e0ddfb3`.
 - 2026-12-17 — аудит (`docs/AUDIT_2026-12-17.md`), план 1.0 (`docs/superpowers/plans/2026-12-17-radzone-1.0.md`), 41/41 тестов PASS, PROJECT_STATE переписан.
 - 2026-10-21 — Stage C.5 (архив, устарело).
+- 2026-12-18 12:12: C2 выполнен — `git filter-repo` (2 прохода: 1-й — stage_f0_decoded/renders/build/builds/artifacts/keystore/release*.jks + redact-текст; 2-й — custom_template_fixed_decoded), `.git` 1.2G → 98 МБ, tracked 7761 → 909; `keystore/debug.keystore` возвращён (SHA-256 32:08:AD:...), `REMOTE release/1.0-integration` force-pushed `b88d2e4` → `98f6b5f`; тесты 42/0. Бэкап до перезаписи: `C:\Code\REA_FALLOUT
+adzone-backup-2026-12-18.bundle` (164 МБ). Остаётся: GitHub GC старых объектов; другие remote-ветки не переписывались.
