@@ -456,7 +456,7 @@ func _on_close_pressed() -> void:
 func _update_weight_display() -> void:
 	if _inventory and weight_label:
 		var current = _inventory.get_total_weight()
-		var max_w = _inventory.max_weight
+		var max_w = _inventory.get_max_weight() if _inventory.has_method("get_max_weight") else _inventory.max_weight
 		weight_label.text = "Weight: " + str(current) + " / " + str(max_w)
 	
 	var gm = get_node_or_null("/root/GameManager")

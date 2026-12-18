@@ -12,8 +12,21 @@ signal item_equipped(slot: String, item_instance: Dictionary)
 signal item_unequipped(slot: String, item_instance: Dictionary)
 signal chem_state_changed
 
-@export var max_weight: float = 200.0
+@export var max_weight: float = 200.0  # Fallback only; see get_max_weight()
 @export var max_slots: int = 30
+
+## Effective carry limit. Vanilla Fallout 2 derives it from Might:
+## 25 + 25 * BASE_might (+ trait modifiers), exposed by CharacterSystem as
+## derived.carry_weight. Falls back to the exported default without it.
+func get_max_weight() -> float:
+	var cs = get_node_or_null("/root/CharacterSystem")
+	if cs:
+		var data = cs.get("character_data")
+		if data is Dictionary:
+			var derived = data.get("derived", {})
+			if derived is Dictionary and derived.has("carry_weight"):
+				return float(derived["carry_weight"])
+	return max_weight
 
 var items: Array[Dictionary] = []  # Array of item instances
 var _item_database
@@ -110,7 +123,7 @@ func add_item(item_instance: Dictionary) -> bool:
 	# Check weight capacity
 	var current_weight = get_total_weight()
 	var added_weight = def.weight * item_instance.amount
-	if current_weight + added_weight > max_weight:
+	if current_weight + added_weight > get_max_weight():
 		capacity_exceeded.emit(item_instance)
 		return false
 	
@@ -220,7 +233,7 @@ func get_used_slots() -> int:
 	return items.size()
 
 func get_available_weight() -> float:
-	return max_weight - get_total_weight()
+	return get_max_weight() - get_total_weight()
 
 func get_available_slots() -> int:
 	return max_slots - items.size()

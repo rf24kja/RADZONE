@@ -341,7 +341,7 @@ func _can_fit_in_player_inventory(item_id: String, amount: int) -> bool:
 		return false
 
 	var weight := float(def.weight) * amount
-	if float(inv.call("get_total_weight")) + weight > float(inv.get("max_weight")):
+	if float(inv.call("get_total_weight")) + weight > (float(inv.call("get_max_weight")) if inv.has_method("get_max_weight") else float(inv.get("max_weight"))):
 		return false
 
 	var remaining := amount
