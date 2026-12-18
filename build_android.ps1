@@ -118,11 +118,30 @@ if ($BuildType -eq "Release") {
     Write-Host "  [OK] Release keystore: keystore\radzone-release.jks (creds from env)" -ForegroundColor Green
 
     # Inject credentials into a temp copy; never persist them.
+    # Godot 4.7.2 reads unprefixed keys: keystore/release_user, keystore/release_password.
+    # Patch ONLY the "Android Release" preset section (the global regex used to hit all presets).
+    $lines = (Get-Content $presetsFile -Raw) -split "`r?`n"
+    $inRelease = $false
+    $patchedUser = $false
+    $patchedPass = $false
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -match '^\[preset\.\d+\]$') { $inRelease = $false; continue }
+        if ($lines[$i] -eq 'name="Android Release"') { $inRelease = $true; continue }
+        if ($inRelease -and $lines[$i] -match '^keystore/release_user=') {
+            $lines[$i] = 'keystore/release_user="' + $ksUser + '"'
+            $patchedUser = $true
+        }
+        if ($inRelease -and $lines[$i] -match '^keystore/release_password=') {
+            $lines[$i] = 'keystore/release_password="' + $ksPass + '"'
+            $patchedPass = $true
+        }
+    }
+    if (-not ($patchedUser -and $patchedPass)) {
+        Write-Error "export_presets.cfg: keystore/release_user or keystore/release_password missing in the 'Android Release' preset"
+        exit 1
+    }
     Copy-Item $presetsFile "$presetsFile.orig" -Force
-    $content = Get-Content $presetsFile -Raw
-    $content = $content -replace '(?m)^android/keystore/release_user=.*$', ("android/keystore/release_user=`"" + $ksUser + "`"")
-    $content = $content -replace '(?m)^android/keystore/release_password=.*$', ("android/keystore/release_password=`"" + $ksPass + "`"")
-    Set-Content -Path $presetsFile -Value $content -NoNewline
+    Set-Content -Path $presetsFile -Value ($lines -join "`n") -NoNewline
     $restorePresets = $true
 }
 
