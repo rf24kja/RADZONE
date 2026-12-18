@@ -1,0 +1,28 @@
+# RADZONE — Proprietary License
+
+Copyright (c) 2026 RADZONE Project. All rights reserved.
+
+RADZONE (the "Software"), including its source code, data files, artwork,
+audio, text and documentation, is proprietary and confidential.
+
+**You may NOT:**
+- copy, redistribute, publish, sublicense or sell the Software or any part of it;
+- modify, decompile, reverse-engineer or create derivative works from the Software;
+- use the Software or its assets in any other product;
+- remove or alter this notice.
+
+**You MAY** install and play the published build for personal, non-commercial
+use, as permitted by the store it was obtained from.
+
+No license is granted except as expressly stated above.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE
+USE OF THE SOFTWARE.
+
+Third-party components are listed in `NOTICE` and remain under their own
+licenses.
+
+Contact: <support address to be added before release>

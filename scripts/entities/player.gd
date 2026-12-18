@@ -147,7 +147,6 @@ func _find_interact_button() -> void:
 			var child = root.get_child(i)
 			if child.has_node("HUD/InteractButton"):
 				_interaction_button = child.get_node("HUD/InteractButton")
-				print("Player: Found InteractButton at ", _interaction_button.get_path())
 				_interaction_button.pressed.connect(_on_interact_button_pressed.bind())
 				break
 
@@ -276,15 +275,8 @@ func _check_navigation_path() -> void:
 		is_moving = true
 
 func _unhandled_input(event: InputEvent) -> void:
-	# Debug: Log ALL unhandled input events
-	print("Player._unhandled_input: event = ", event.get_class())
-	if event is InputEventKey:
-		print("Player._unhandled_input: InputEventKey keycode = ", event.keycode, " pressed = ", event.pressed, " physical_keycode = ", event.physical_keycode, " echo = ", event.echo)
-		print("Player._unhandled_input: InputEventKey full = ", event)
-	
 	# Check if UI wants to handle input
 	if _is_ui_focused():
-		print("Player._unhandled_input: UI focused, returning early")
 		return
 
 	# Android back button / Escape: open (or close) the pause menu instead of
@@ -293,7 +285,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_on_mobile_pause()
 		get_viewport().set_input_as_handled()
 		return
-	
+
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		# Left click / tap to move
 		var mouse_pos = get_viewport().get_mouse_position()
@@ -303,70 +295,38 @@ func _unhandled_input(event: InputEvent) -> void:
 		# Touch input
 		var world_pos = get_viewport().get_canvas_transform().affine_inverse() * event.position
 		move_to(world_pos)
-	elif event.is_pressed():
-		print("Player._unhandled_input: InputEventKey with pressed=true, checking keycodes")
+	elif event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE:
 			_on_mobile_pause()
 		elif event.keycode == KEY_I:
 			_toggle_inventory()
-		elif Input.is_action_pressed("interact"):
-			# Use InputMap action for proper cross-platform interaction
-			# Maps to KEY_E on desktop, and can be extended for mobile touch interaction
+		elif event.is_action_pressed("interact"):
 			_attempt_interaction()
-		else:
-			print("Player._unhandled_input: InputEventKey unhandled keycode = ", event.keycode)
 
 func _is_ui_focused() -> bool:
-	# Check if any UI panel is visible and would capture input
-	# Check autoload UIs
-	var dialogue_ui = get_node_or_null("/root/DialogueUI")
-	var inventory_ui = get_node_or_null("/root/InventoryUI")
-	var combat_hud = get_node_or_null("/root/CombatHUD")
-	
-	print("_is_ui_focused: dialogue_ui = ", dialogue_ui, " visible = ", dialogue_ui.visible if dialogue_ui else "N/A")
-	print("_is_ui_focused: inventory_ui = ", inventory_ui, " visible = ", inventory_ui.visible if inventory_ui else "N/A")
-	print("_is_ui_focused: combat_hud = ", combat_hud, " visible = ", combat_hud.visible if combat_hud else "N/A")
-	
-	if dialogue_ui and dialogue_ui.visible:
-		print("_is_ui_focused: DialogueUI visible, returning true")
-		return true
-	if inventory_ui and inventory_ui.visible:
-		print("_is_ui_focused: InventoryUI visible, returning true")
-		return true
-	if combat_hud and combat_hud.visible:
-		print("_is_ui_focused: CombatHUD visible, returning true")
-		return true
-	
-	# Check instanced UIs in current scene (for headless testing)
+	# Autoload UIs (if present at runtime)
+	for node_path in ["/root/DialogueUI", "/root/InventoryUI", "/root/CombatHUD"]:
+		var ui = get_node_or_null(node_path)
+		if ui and ui.visible:
+			return true
+
+	# Instanced UIs in the current scene (campaign scenes keep them as children).
 	var root = get_tree().get_root()
 	if root:
 		for i in range(root.get_child_count()):
 			var child = root.get_child(i)
-			if child.has_node("DialogueUI"):
-				var dlg = child.get_node("DialogueUI")
-				if dlg is CanvasLayer and dlg.visible:
-					print("_is_ui_focused: instanced DialogueUI visible, returning true")
-					return true
-				# Check children (the actual CanvasLayer inside the packed scene)
-				for gc in dlg.get_children():
-					if gc is CanvasLayer and gc.visible:
-						print("_is_ui_focused: instanced DialogueUI child visible, returning true")
+			for ui_name in ["DialogueUI", "InventoryUI"]:
+				if child.has_node(ui_name):
+					var ui = child.get_node(ui_name)
+					if ui is CanvasLayer and ui.visible:
 						return true
-			if child.has_node("InventoryUI"):
-				var inv = child.get_node("InventoryUI")
-				if inv is CanvasLayer and inv.visible:
-					print("_is_ui_focused: instanced InventoryUI visible, returning true")
-					return true
-				for gc in inv.get_children():
-					if gc is CanvasLayer and gc.visible:
-						print("_is_ui_focused: instanced InventoryUI child visible, returning true")
-						return true
+					for gc in ui.get_children():
+						if gc is CanvasLayer and gc.visible:
+							return true
 			if child.has_node("CombatHUD"):
 				var ch = child.get_node("CombatHUD")
 				if ch is Control and ch.visible:
-					print("_is_ui_focused: instanced CombatHUD visible, returning true")
 					return true
-	
 	return false
 
 func _toggle_inventory() -> void:
@@ -386,13 +346,9 @@ func _toggle_inventory() -> void:
 					return
 
 func _attempt_interaction() -> void:
-	print("Player._attempt_interaction: KEY_E pressed, attempting interaction")
 	var interaction_manager = get_node_or_null("/root/InteractionManager")
 	if interaction_manager:
-		print("Player._attempt_interaction: InteractionManager found, calling attempt_interaction")
 		interaction_manager.attempt_interaction()
-	else:
-		print("Player._attempt_interaction: InteractionManager NOT FOUND at /root/InteractionManager")
 
 func get_special(stat: String) -> int:
 	return _game_manager.get_player_stat(stat)

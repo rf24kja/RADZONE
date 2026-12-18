@@ -1,185 +1,213 @@
+#Requires -Version 5.1
 <#
 .SYNOPSIS
-    Build Android APK/AAB for Fallout 2 Reborn Mobile (Wasteland RPG Prototype)
-.DESCRIPTION
-    Reproducible build script for Godot 4.7.2 Android export.
-    Supports both Debug (APK) and Release (AAB) builds.
-.NOTES
-    Requires: Godot 4.7.2 console, Android SDK at C:\Android\Sdk, export templates installed
-    For Release: Set RELEASE_KEYSTORE_PASSWORD environment variable or pass -ReleaseKeystorePassword
-#>
+    RADZONE Android build script (Debug / QA / Release).
 
+.DESCRIPTION
+    Exports the project with the matching preset in export_presets.cfg,
+    verifies the package signature and prints package metadata.
+
+    Release signing credentials are NEVER stored in the repository.
+    Provide them via environment variables:
+        $env:GODOT_ANDROID_KEYSTORE_RELEASE_USER     = "<keystore alias>"
+        $env:GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD = "<keystore password>"
+    The script injects them into a temporary copy of export_presets.cfg,
+    runs the export and restores the original file afterwards.
+
+.PARAMETER BuildType
+    Debug - dev APK (arm64-v8a + x86_64), debug keystore.
+    QA    - QA APK (arm64-v8a + x86_64), debug keystore, release-like export.
+    Release - store APK (arm64-v8a only), release keystore from env vars.
+
+.EXAMPLE
+    ./build_android.ps1 -BuildType QA
+
+.EXAMPLE
+    $env:GODOT_ANDROID_KEYSTORE_RELEASE_USER = "radzone"
+    $env:GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD = "***"
+    ./build_android.ps1 -BuildType Release
+#>
 param(
-    [string]$GodotPath = "C:\Users\rf24k\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe",
+    [string]$GodotPath = "C:\tools\Godot\4.7.2\godot\Godot_v4.7.2-stable_win64_console.exe",
     [string]$ProjectPath = "C:\Code\REA_FALLOUT\Fallout2_Reborn_Mobile",
-    [ValidateSet("Debug", "Release")]
-    [string]$BuildType = "Debug",
-    [string]$ReleaseKeystorePassword = ""
+    [ValidateSet("Debug", "QA", "Release")]
+    [string]$BuildType = "QA",
+    [string]$OutputPath = "",
+    [switch]$SkipDeviceCheck
 )
 
 $ErrorActionPreference = "Stop"
 
-# Set build-specific parameters
-if ($BuildType -eq "Debug") {
-    $ExportPreset = "Android Debug"
-    $OutputPath = "$ProjectPath\builds\android\Wasteland_RPG_Prototype_Debug.apk"
-    $ExportFlag = "--export-debug"
-} else {
-    $ExportPreset = "Android Release"
-    $OutputPath = "$ProjectPath\builds\android\Wasteland_RPG_Prototype_Release.aab"
-    $ExportFlag = "--export-release"
+$presets = @{
+    Debug   = @{ Preset = "Android Debug"; Flag = "--export-debug"; Out = "builds\android\RADZONE_Debug.apk" }
+    QA      = @{ Preset = "RADZONE QA APK"; Flag = "--export-debug"; Out = "builds\android\RADZONE_QA_v1.0.0.apk" }
+    Release = @{ Preset = "Android Release"; Flag = "--export-release"; Out = "builds\android\RADZONE_Release_v1.0.0.apk" }
 }
 
-Write-Host "==========================================" -ForegroundColor Cyan
-Write-Host "Wasteland RPG Prototype - Android $BuildType Build" -ForegroundColor Cyan
-Write-Host "==========================================" -ForegroundColor Cyan
-Write-Host ""
+$cfg = $presets[$BuildType]
+$ExportPreset = $cfg.Preset
+$ExportFlag = $cfg.Flag
+if (-not $OutputPath) { $OutputPath = Join-Path $ProjectPath $cfg.Out }
 
-# Verify prerequisites
-Write-Host "Verifying prerequisites..." -ForegroundColor Yellow
+$env:ANDROID_HOME = "C:\Android\Sdk"
+$env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
+$env:JAVA_HOME = "C:\Program Files\Microsoft\jdk-21.0.12.101-hotspot"
+$env:PATH += ";$env:ANDROID_HOME\platform-tools;$env:ANDROID_HOME\build-tools\36.0.0"
+$env:ANDROID_NDK_HOME = "$env:ANDROID_HOME\ndk\25.1.8937393"
+
+$BuildTools = "$env:ANDROID_HOME\build-tools\36.0.0"
+$ApkSigner = "$BuildTools\apksigner.bat"
+$Aapt2 = "$BuildTools\aapt2.exe"
+
+Write-Host "==========================================" -ForegroundColor Cyan
+Write-Host " RADZONE Android build: $BuildType" -ForegroundColor Cyan
+Write-Host "==========================================" -ForegroundColor Cyan
+
+# --- preflight -------------------------------------------------------------
+Write-Host ""
+Write-Host "Checking prerequisites..." -ForegroundColor Yellow
 
 if (-not (Test-Path $GodotPath)) {
-    Write-Error "Godot not found at: $GodotPath"
+    Write-Error "Godot not found at $GodotPath (pass -GodotPath)"
     exit 1
 }
 Write-Host "  [OK] Godot: $GodotPath" -ForegroundColor Green
 
-if (-not (Test-Path $ProjectPath)) {
-    Write-Error "Project not found at: $ProjectPath"
+if (-not (Test-Path "$ProjectPath\project.godot")) {
+    Write-Error "Not a Godot project: $ProjectPath"
     exit 1
 }
 Write-Host "  [OK] Project: $ProjectPath" -ForegroundColor Green
 
-if (-not (Test-Path "$ProjectPath\export_presets.cfg")) {
-    Write-Error "export_presets.cfg not found in project"
+$presetsFile = "$ProjectPath\export_presets.cfg"
+if (-not (Test-Path $presetsFile)) {
+    Write-Error "export_presets.cfg not found"
     exit 1
 }
-Write-Host "  [OK] export_presets.cfg" -ForegroundColor Green
-
-if ($BuildType -eq "Debug") {
-    if (-not (Test-Path "$ProjectPath\keystore\debug.keystore")) {
-        Write-Error "Debug keystore not found"
-        exit 1
-    }
-    Write-Host "  [OK] Debug keystore" -ForegroundColor Green
-} else {
-    if (-not (Test-Path "$ProjectPath\keystore\release.keystore")) {
-        Write-Error "Release keystore not found at $ProjectPath\keystore\release.keystore"
-        exit 1
-    }
-    # Check if password provided via param or env var
-    $keystorePass = $ReleaseKeystorePassword
-    if (-not $keystorePass) {
-        $keystorePass = $env:RELEASE_KEYSTORE_PASSWORD
-    }
-    if (-not $keystorePass) {
-        Write-Error "Release keystore password not provided. Set RELEASE_KEYSTORE_PASSWORD env var or pass -ReleaseKeystorePassword"
-        exit 1
-    }
-    Write-Host "  [OK] Release keystore" -ForegroundColor Green
+if (-not (Select-String -Path $presetsFile -Pattern ([regex]::Escape("name=`"$ExportPreset`"")) -Quiet)) {
+    Write-Error "Export preset '$ExportPreset' not found in export_presets.cfg"
+    exit 1
 }
-
-$env:ANDROID_HOME = "C:\Android\Sdk"
-$env:PATH += ";$env:ANDROID_HOME\cmdline-tools\latest\bin;$env:ANDROID_HOME\platform-tools;$env:ANDROID_HOME\build-tools\36.0.0"
-$env:JAVA_HOME = "C:\Program Files\Microsoft\jdk-21.0.12.101-hotspot"
-$env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
-$env:ANDROID_NDK_HOME = "$env:ANDROID_HOME\ndk\25.1.8937393"
+Write-Host "  [OK] Export preset: $ExportPreset" -ForegroundColor Green
 
 if (-not (Test-Path "$env:ANDROID_HOME\platform-tools\adb.exe")) {
-    Write-Error "Android SDK not properly configured at $env:ANDROID_HOME"
+    Write-Error "Android SDK not configured at $env:ANDROID_HOME"
     exit 1
 }
 Write-Host "  [OK] Android SDK: $env:ANDROID_HOME" -ForegroundColor Green
-Write-Host "  [OK] Java SDK: $env:JAVA_HOME" -ForegroundColor Green
 
-# Check export templates
 $templateDir = "$env:APPDATA\Godot\export_templates\4.7.2.stable"
 if (-not (Test-Path "$templateDir\android_debug.apk")) {
     Write-Error "Android export templates not found at $templateDir"
     exit 1
 }
-Write-Host "  [OK] Export templates" -ForegroundColor Green
+Write-Host "  [OK] Export templates: 4.7.2.stable" -ForegroundColor Green
 
-Write-Host ""
-Write-Host "Building $($BuildType.ToLower()) package..." -ForegroundColor Yellow
+$restorePresets = $false
+if ($BuildType -eq "Release") {
+    $ksUser = $env:GODOT_ANDROID_KEYSTORE_RELEASE_USER
+    $ksPass = $env:GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD
+    if (-not $ksUser -or -not $ksPass) {
+        Write-Error "Release signing requires env vars GODOT_ANDROID_KEYSTORE_RELEASE_USER and GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD"
+        exit 1
+    }
+    if (-not (Test-Path "$ProjectPath\keystore\radzone-release.jks")) {
+        Write-Error "Release keystore not found: keystore\radzone-release.jks"
+        exit 1
+    }
+    Write-Host "  [OK] Release keystore: keystore\radzone-release.jks (creds from env)" -ForegroundColor Green
 
-# Ensure output directory exists
-$outputDir = Split-Path $OutputPath -Parent
-if (-not (Test-Path $outputDir)) {
-    New-Item -ItemType Directory -Path $outputDir -Force | Out-Null
+    # Inject credentials into a temp copy; never persist them.
+    Copy-Item $presetsFile "$presetsFile.orig" -Force
+    $content = Get-Content $presetsFile -Raw
+    $content = $content -replace '(?m)^android/keystore/release_user=.*$', ("android/keystore/release_user=`"" + $ksUser + "`"")
+    $content = $content -replace '(?m)^android/keystore/release_password=.*$', ("android/keystore/release_password=`"" + $ksPass + "`"")
+    Set-Content -Path $presetsFile -Value $content -NoNewline
+    $restorePresets = $true
 }
 
-# Run Godot headless export
+# --- export ---------------------------------------------------------------
+$outputDir = Split-Path $OutputPath -Parent
+if (-not (Test-Path $outputDir)) { New-Item -ItemType Directory -Path $outputDir -Force | Out-Null }
+if (Test-Path $OutputPath) { Remove-Item $OutputPath -Force }
+
+$logFile = Join-Path $env:TEMP "radzone_export_$BuildType.log"
 $cmd = @(
-    $GodotPath,
-    "--headless",
+    $GodotPath, "--headless",
     "--rendering-driver", "opengl3",
     "--rendering-method", "gl_compatibility",
     "--path", $ProjectPath,
-    $ExportFlag, $ExportPreset,
-    $OutputPath
+    $ExportFlag, $ExportPreset, $OutputPath
 )
 
-Write-Host "Command: $($cmd -join ' ')" -ForegroundColor Gray
+Write-Host ""
+Write-Host "Exporting..." -ForegroundColor Yellow
+Write-Host "  $($cmd -join ' ')" -ForegroundColor DarkGray
 
-$exitCode = 0
+$prevEap = $ErrorActionPreference
+$ErrorActionPreference = "Continue"   # PS 5.1 turns native stderr into terminating errors otherwise
 try {
-    & $cmd[0] $cmd[1..($cmd.Length-1)]
+    $exportLog = & $cmd[0] $cmd[1..($cmd.Length - 1)] 2>&1 | ForEach-Object { "$_" }
     $exitCode = $LASTEXITCODE
-} catch {
-    Write-Error "Godot export failed: $_"
+} finally {
+    $ErrorActionPreference = $prevEap
+    if ($restorePresets) {
+        Move-Item "$presetsFile.orig" $presetsFile -Force
+        Write-Host "  [OK] export_presets.cfg restored (credentials not persisted)" -ForegroundColor Green
+    }
+}
+if ($exportLog) { $exportLog | Set-Content -Path $logFile -Encoding UTF8 }
+
+if ($exitCode -ne 0) {
+    Write-Host ""
+    Write-Host "Export failed (exit $exitCode). Last errors:" -ForegroundColor Red
+    Select-String -Path $logFile -Pattern "ERROR|error|Failed|failed" | Select-Object -Last 15 |
+        ForEach-Object { Write-Host "  $($_.Line)" -ForegroundColor Red }
+    exit $exitCode
+}
+if (-not (Test-Path $OutputPath)) {
+    Write-Error "Export reported success but package is missing: $OutputPath"
     exit 1
 }
 
-if ($exitCode -ne 0) {
-    Write-Error "Godot export failed with exit code $exitCode"
-    exit $exitCode
-}
-
+# --- verify ---------------------------------------------------------------
+# Some Android SDK tools write warnings to stderr; do not let PS 5.1 treat
+# them as terminating errors.
+$ErrorActionPreference = "Continue"
 Write-Host ""
 Write-Host "Verifying package..." -ForegroundColor Yellow
 
-if (-not (Test-Path $OutputPath)) {
-    Write-Error "Package not found at output path: $OutputPath"
-    exit 1
-}
-
-$packageSize = (Get-Item $OutputPath).Length
-$sizeMB = [math]::Round($packageSize / 1MB, 2)
-Write-Host "  [OK] Package created: $OutputPath" -ForegroundColor Green
+$sizeMB = [math]::Round((Get-Item $OutputPath).Length / 1MB, 2)
+$sha = (Get-FileHash $OutputPath -Algorithm SHA256).Hash
+Write-Host "  [OK] $OutputPath" -ForegroundColor Green
 Write-Host "  [OK] Size: $sizeMB MB" -ForegroundColor Green
+Write-Host "  [OK] SHA256: $sha" -ForegroundColor Green
 
-# Verify package with aapt2 (works for both APK and AAB)
-$aaptPath = "$env:ANDROID_HOME\build-tools\36.0.0\aapt2.exe"
-if (Test-Path $aaptPath) {
-    Write-Host ""
-    Write-Host "Package Info:" -ForegroundColor Yellow
-    & $aaptPath dump badging $OutputPath | Select-String -Pattern "package:|versionCode|versionName|application-label:|launchable-activity:|target-sdk-version:|compile-sdk-version:" | ForEach-Object { Write-Host "  $_" -ForegroundColor Gray }
+if ($OutputPath -like "*.apk" -and (Test-Path $ApkSigner)) {
+    & $ApkSigner verify --verbose $OutputPath 2>&1 | Select-String -Pattern "Verified using|Signer #1 certificate DN|Number of signers" |
+        ForEach-Object { Write-Host "  $_" -ForegroundColor Green }
 }
 
-# Check if we can install to connected device/emulator
-Write-Host ""
-Write-Host "Checking for connected devices..." -ForegroundColor Yellow
-$devices = & "$env:ANDROID_HOME\platform-tools\adb.exe" devices
-if ($devices -match '\w+\s+device') {
-    Write-Host "  Devices found:" -ForegroundColor Green
-    $devices | ForEach-Object { Write-Host "    $_" -ForegroundColor Gray }
+if (Test-Path $Aapt2) {
     Write-Host ""
-    if ($BuildType -eq "Debug") {
-        Write-Host "To install: adb install -r `"$OutputPath`"" -ForegroundColor Cyan
+    Write-Host "Package info:" -ForegroundColor Yellow
+    & $Aapt2 dump badging $OutputPath 2>$null |
+        Select-String -Pattern "package:|versionCode|versionName|application-label:|launchable-activity:|target-sdk-version:|native-code:" |
+        ForEach-Object { Write-Host "  $($_.Line.Trim())" -ForegroundColor Gray }
+}
+
+if (-not $SkipDeviceCheck) {
+    Write-Host ""
+    Write-Host "Connected devices:" -ForegroundColor Yellow
+    $devices = & "$env:ANDROID_HOME\platform-tools\adb.exe" devices
+    if ($devices -match '\w+\s+device$') {
+        $devices | Where-Object { $_ -match '\w+\s+device$' } | ForEach-Object { Write-Host "  $_" -ForegroundColor Green }
+        Write-Host "  Install: adb install -r `"$OutputPath`"" -ForegroundColor Cyan
     } else {
-        Write-Host "Release AAB cannot be installed directly. Use bundletool or upload to Play Console." -ForegroundColor Cyan
-    }
-} else {
-    Write-Host "  No devices connected" -ForegroundColor Yellow
-    Write-Host ""
-    if ($BuildType -eq "Debug") {
-        Write-Host "To install later: adb install -r `"$OutputPath`"" -ForegroundColor Cyan
+        Write-Host "  none (install later: adb install -r `"$OutputPath`")" -ForegroundColor Yellow
     }
 }
 
 Write-Host ""
-Write-Host "==========================================" -ForegroundColor Cyan
-Write-Host "BUILD SUCCESSFUL" -ForegroundColor Green
-Write-Host "==========================================" -ForegroundColor Cyan
+Write-Host "BUILD SUCCESSFUL - $BuildType - $sizeMB MB - $sha" -ForegroundColor Green
 exit 0

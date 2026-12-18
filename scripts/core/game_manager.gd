@@ -469,11 +469,11 @@ func _on_load_requested(slot: int) -> void:
 		_get_eventbus().emit("scene_change_requested", [scene_path])
 
 func _on_scene_change_requested(scene_path: String) -> void:
-	print("GameManager: changing scene to ", scene_path)
 	get_tree().change_scene_to_file(scene_path)
-	# Debug: print scene tree after change - wait for scene to be instantiated
-	await get_tree().create_timer(0.2).timeout
-	_debug_scene_tree()
+	# Opt-in scene tree dump for debugging (disabled in release builds).
+	if OS.is_debug_build() and bool(ProjectSettings.get_setting("radzone/debug_scene_tree", false)):
+		await get_tree().create_timer(0.2).timeout
+		_debug_scene_tree()
 
 ## Applies damage to the player and resolves death. Returns damage actually dealt.
 func apply_player_damage(amount: int) -> int:

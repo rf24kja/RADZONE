@@ -56,13 +56,13 @@ interact={
 	"events": [
 		{
 			"type": "Key",
-			"keycode": 33,
-			"physical_keycode": 33
+			"keycode": 69,
+			"physical_keycode": 69
 		},
 		{
 			"type": "Key",
-			"keycode": 45,
-			"physical_keycode": 45
+			"keycode": 70,
+			"physical_keycode": 70
 		}
 	]
 }

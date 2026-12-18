@@ -90,3 +90,20 @@ stage_f0_decoded/
 
 # Packaged Fallout 2 licensed data (local-only, never publish)
 licensed_data/
+# --- RADZONE: build/analysis artifacts ---
+/renders/
+/artifacts/
+/stage_f0_decoded/
+/github-assets/
+/builds/
+/.local/
+/handoff_neighbor.md
+*.orig
+*.blend1
+export_presets.cfg.orig
+# release keystores must never be committed (*.keystore/*.jks are ignored above;
+# keystore/debug.keystore stays tracked on purpose - it is the public Android debug key)
+/keystore/radzone-release.jks
+
+# --- RADZONE: signing ---
+*.jks

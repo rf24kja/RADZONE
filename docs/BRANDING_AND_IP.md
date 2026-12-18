@@ -1,59 +1,57 @@
-# Branding and Intellectual Property
+# Branding and Intellectual Property — фактическое состояние
 
-## Current Status
+> Переписано 2026-12-17 по результатам аудита `docs/AUDIT_2026-12-17.md`.
+> Предыдущая версия этого файла утверждала «No original assets (art, audio, text) are copied into this project» — **это неверно**, см. ниже.
 
-This project is a **personal learning/experimentation project** reverse-engineering Fallout 2 mechanics for mobile platforms using Godot 4.7.2. It is **not affiliated with, endorsed by, or licensed from** Bethesda Softworks, Microsoft, or any rights holders of the Fallout franchise.
+## Статус проекта
 
-## Development Identity
+RADZONE — самостоятельная коммерческая игра, планируемая к публикации в Google Play.
+Проект **не связан** с Bethesda Softworks, Microsoft, Interplay или иными
+правообладателями Fallout. Fallout 2 используется исключительно как
+исследовательский референс при разработке механик.
 
-- **Package ID**: `asia.go24.wastelandprototype` (temporary, internal use only)
-- **App Label**: "RADZONE" (neutral working title)
-- **Project Name**: "RADZONE"
+## Идентичность
 
-## Original Game References
+| Параметр | Значение |
+|---|---|
+| Package ID | `asia.go24.radzone` |
+| App Label | `RADZONE` |
+| Project Name | `RADZONE` |
+| Лицензия | проприетарная, All Rights Reserved (`LICENSE`) |
 
-The following are used **internally only** for research and reverse-engineering reference:
-- Fallout 2 game files (`C:\Code\REA_FALLOUT\Fallout2\`) - READ-ONLY
-- Game mechanics, formulas, stats, items, dialogue, maps
-- No original assets (art, audio, text) are copied into this project
+## Что НЕ является нарушением
 
-## Distributable Builds
+Идеи, правила и механики (система SPECIAL как числовая модель, формулы
+вероятности попадания, экономика, структура квестов) не охраняются
+авторским правом. Их самостоятельная реализация допустима.
 
-**No distributable builds currently exist.**
+## Что ЯВЛЯЕТСЯ нарушением (текущее состояние, требует замены)
 
-Before any public distribution:
-1. All Fallout-specific branding must be removed
-2. Original mechanics must be reimplemented as original systems (not direct copies)
-3. Original art/audio/text must be replaced with original or licensed content
-4. Legal review required for any public release
+| Категория | Факты | Файлы |
+|---|---|---|
+| Названия предметов | Stimpak, RadAway, Rad-X, T-45, T-51b, Brotherhood/Enclave Armor | `data/weapons.json`, `armor.json`, `healing.json`, `chems.json`, `utility.json` |
+| Трейты (16) | 1:1 с Fallout 2, включая названия и эффекты | `scripts/ui/character_creation.gd` |
+| Перки (14) | 1:1 с Fallout 2 | `scripts/systems/character_system.gd` |
+| Фракции / репутация | `vault13`, `brotherhood`, `necropolis` | `scripts/systems/quest_manager.gd` |
+| Звук | 1361 WAV из Fallout 2 | `assets/audio/**` |
+| Игровые данные | 11 JSON: 492 предмета, 483 криттера, 171 карта, 801 диалог | `stage_f0_decoded/assets/data/**` |
+| Арт | 71 PNG неясного происхождения, часть — рендеры оригинальных моделей | `art/**`, `renders/**` |
+| Приоритет аудио | Fallout SFX предпочитается своим | `scripts/autoload/audio_manager.gd:23-24` |
 
-## Remaining Issues
+Дополнительно: `export_presets.cfg:81` исключает `licensed_data/**` из сборки —
+то есть в APK этих данных нет, но они лежат в git и в рабочем дереве.
 
-| Item | Status | Notes |
-|------|--------|-------|
-| Package ID | Temporary | `asia.go24.wastelandprototype` - internal only |
-| App Label | Neutral | "RADZONE" - no Fallout branding |
-| Game Title | Neutral | "RADZONE" in project.godot |
-| Mechanics | Reimplemented | Core systems (SPECIAL, combat, dialogue) reimplemented from reverse-engineered formulas |
-| Assets | Placeholder | 1x1 PNG icons, no original Fallout art |
-| Text Content | Original | Dialogue, item names, descriptions are original |
+## План вывода (Фаза A1 плана 1.0)
 
-## Migration Notes
+1. Реестр запрещённых токенов + автотест гигиены IP (`tests/test_ip_hygiene.gd`).
+2. Переписать все предметы, трейты, перки, фракции собственными названиями и описаниями.
+3. Заменить Fallout WAV собственными/CC0 звуками; убрать Fallout-ветку в `audio_manager.gd`.
+4. Заменить производный арт собственными ассетами (Blender → Godot).
+5. Контент (карты, диалоги, криттеры) — только собственный, в `res://data/campaign/`.
+6. Юридическая проверка перед публикацией в сторе.
 
-Changing the package ID from `com.fallout2.reborn.mobile` to `asia.go24.wastelandprototype`:
-- **Breaks save data continuity** - Android treats different package IDs as different apps
-- Existing installs with old package ID will not receive updates
-- Users would need to manually backup/restore saves if migrating
-- No automatic migration path exists
+## Миграция package id
 
-This is acceptable for a prototype/pre-alpha project with no public users.
-
-## Recommendation
-
-Keep current neutral identity until:
-- Core gameplay loop is stable and fun
-- Original art/assets are created or licensed
-- Legal clearance obtained for any public distribution
-- Project scope and direction are finalized
-
-Then consider a permanent, unique brand identity.
+Смена package id на `asia.go24.radzone` ломает совместимость с ранее
+установленными сборками (`asia.go24.wastelandprototype`). Публичных
+пользователей нет, миграция сейвов не требуется.

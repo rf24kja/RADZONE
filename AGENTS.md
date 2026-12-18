@@ -115,22 +115,24 @@ Before **any** art-generation request, image extraction, or GitHub publication:
 ## Build & Test Commands
 
 ```bash
-# Verify project opens
-godot --headless --check-only
+# Godot binary (не в PATH)
+C:/tools/Godot/4.7.2/godot/Godot_v4.7.2-stable_win64_console.exe
 
-# Run tests (when available)
-godot --headless --script tests/run_tests.gd
+# Проверить, что проект открывается
+godot --headless --path . --quit
 
-# Export Android debug
-godot --headless --export-debug "Android" builds/android/Fallout2_Reborn_Mobile_Debug.apk
+# Все тесты (41 файл, 0 падений на 2026-12-17)
+powershell -ExecutionPolicy Bypass -File scripts/tools/run_all_tests.ps1
 
-# Verify APK
-apksigner verify --print-certs builds/android/Fallout2_Reborn_Mobile_Debug.apk
+# Один тест
+godot --headless --path . --script res://tests/test_combat_system.gd --quit-after 400
 
-# Install to device
-adb install -r builds/android/Fallout2_Reborn_Mobile_Debug.apk
+# Сборка Android (Release AAB + QA APK + Debug APK)
+powershell -ExecutionPolicy Bypass -File ./build_android.ps1
 
-# View logs
+# Проверка и установка APK
+apksigner verify --print-certs builds/android/RADZONE_QA_v1.0.0.apk
+adb install -r builds/android/RADZONE_QA_v1.0.0.apk
 adb logcat -s Godot
 ```
 

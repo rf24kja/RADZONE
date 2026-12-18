@@ -1,0 +1,30 @@
+# NOTICE — Third-Party Components
+
+RADZONE includes or is built with the following third-party software.
+Their licenses apply to those components only.
+
+## Engine
+
+**Godot Engine 4.7.2** — Copyright (c) 2014-2026 Godot Engine contributors.
+Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
+Licensed under the MIT License — https://godotengine.org/license
+
+## Runtime / plugins
+
+_(пусто — плагины не подключены. Заполнять по мере добавления: GUT, аддоны, шрифты, звуковые библиотеки.)_
+
+## Fonts
+
+_(указать семейство и лицензию, например: "Inter" — SIL Open Font License 1.1, если используется.)_
+
+## Audio
+
+_(указать источники SFX/музыки и лицензии: CC0, собственные записи и т.д.)_
+
+## Notes
+
+- Fallout 2 исходные файлы (`C:\Code\REA_FALLOUT\Fallout2\`) НЕ входят в
+  состав проекта и не распространяются. Они используются только как
+  исследовательский референс при разработке механик.
+- Перед публикацией этот файл должен быть приведён в соответствие с
+  фактическим составом зависимостей.
