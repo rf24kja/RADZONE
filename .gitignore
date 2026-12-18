@@ -96,6 +96,8 @@ licensed_data/
 /stage_f0_decoded/
 /github-assets/
 /builds/
+/build/
+/custom_template_fixed_decoded/
 /.local/
 /handoff_neighbor.md
 *.orig
