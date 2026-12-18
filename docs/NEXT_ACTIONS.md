@@ -1,5 +1,29 @@
 # NEXT ACTIONS — RADZONE
 
+> **Актуальная очередь — 2026-12-18.** Источник истины: `C:\Code\REA_FALLOUT\PROJECT_STATE.md`, план: `docs/superpowers/plans/2026-12-17-radzone-1.0.md`. Всё, что ниже этого блока, — исторический бэклог до 2026-12-17 (устарел, оставлен для справки).
+
+## Сейчас (Фаза C, неделя 1)
+
+| ID | Задача | Статус |
+|---|---|---|
+| C1 | Ротация ключей, env-подпись Release, ключи пресетов `keystore/*` | ✅ (кроме проверки remote и C2) |
+| C2 | Чистка истории git (`git filter-repo`, бэкап-bundle, force-push) | ❌ ждёт решения владельца по force-push; `git filter-repo` не установлен |
+| C3 | Чистка APK от dev-мусора | ✅ (`art/**` оставлен намеренно) |
+| C4 | Единый контракт сборки | ✅ (Release = `.apk`; `.aab` отложен) |
+| C5 | CI (`.github/workflows/ci.yml`, фикстура `tests/fixtures/campaign_min/`, `test_ip_hygiene.gd`) | ❌ не начато |
+| C6 | Документация и лицензия | ✅/🟡 (осталось `docs/IP_REGISTRY.md` в A1) |
+| C7 | Быстрые баги + `GameLog` + тест `test_save_system.gd` | ✅ |
+
+## Дальше (Фаза A, по плану)
+
+1. **A1** — IP-очистка: `docs/IP_REGISTRY.md`, переписать `data/*.json`, трейты/перки, фракции, `audio_manager.gd:23-24`, видимая ошибка `campaign_loader.gd:53`, `tests/test_ip_hygiene.gd`.
+2. **A2** — контент в масштабе 1.0 (×10–20 от черновика): 10–15 хабов, 60–80 карт, 80–120 квестов, 200–300 диалогов, 150–250 NPC, 40–60 ч.
+3. Далее A3–A7 по плану.
+
+---
+
+# Исторический бэклог (до 2026-12-17)
+
 **Priority Order**: P0 (Critical) → P1 (High) → P2 (Medium) → P3 (Low)
 
 ---

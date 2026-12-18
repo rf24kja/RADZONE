@@ -105,3 +105,10 @@
 ---
 
 **VERDICT:** All test suites pass. Gameplay systems are functionally complete and stable. Visual assets remain TECHNICAL_PLACEHOLDER pending A4 art approval gate.
+
+---
+
+## 2026-12-18 — Regression run
+
+- `scripts/tools/run_all_tests.ps1`: 42 files, FAILED: 0.
+- New: `tests/test_save_system.gd` — 28 checks PASS (envelope version/checksum, atomic write, legacy compat, quicksave slot, corruption/future-version rejection).
