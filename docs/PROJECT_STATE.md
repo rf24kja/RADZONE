@@ -28,11 +28,11 @@ IP-реестр: `Fallout2_Reborn_Mobile/docs/IP_REGISTRY.md`
 | Метрика | Значение |
 |---|---|
 | Движок | Godot 4.7.2.stable (gl_compatibility), Android SDK 36 / minSdk 21, JDK 21 |
-| Git | ветка `release/1.0-integration`; HEAD `5337439` (запушен); 911 tracked; `.git` 98 МБ (после `git filter-repo` 2 прохода); remote `https://github.com/rf24kja/RADZONE.git` (публичный) |
+| Git | ветка `release/1.0-integration`; HEAD `97ee784` (запушен); 913 tracked; `.git` 98 МБ (после `git filter-repo` 2 прохода); remote `https://github.com/rf24kja/RADZONE.git` (публичный) |
 | A1 | изменения IP-очистки — в коммите от 2026-12-19 (см. `git log -1`), запушены вместе с доками |
 | Тесты | **43 файла, FAILED: 0** (`scripts/tools/run_all_tests.ps1`, ~150 с); `tests/test_save_system.gd` 28 проверок; `tests/test_ip_hygiene.gd` 202 файла / 6 проверок PASS |
-| QA APK | `builds/android/RADZONE_QA_v1.0.0.apk`, 103.12 МБ, SHA256 `86119E44…BBC439`, подписан `CN=Android Debug` (`keystore/debug.keystore`), arm64-v8a + x86_64 (собран до A1 — пересобрать) |
-| Release APK | `builds/android/RADZONE_Release_v1.0.0.apk`, 74.03 МБ, SHA256 `3787F0A5…B9F8`, `CN=RADZONE` (RSA 4096, SHA256 `3877d162…422c`), v2+v3, только arm64-v8a (собран до A1 — пересобрать) |
+| QA APK | `builds/android/RADZONE_QA_v1.0.0.apk`, 103.14 МБ, SHA256 `2F8F3211…4908`, подписан `CN=Android Debug` (`keystore/debug.keystore`), arm64-v8a + x86_64 (пересобран после A1, 2026-12-19) |
+| Release APK | `builds/android/RADZONE_Release_v1.0.0.apk`, 74.04 МБ, SHA256 `CB78E765…AF6C`, `CN=RADZONE` (RSA 4096, SHA256 `3877d162…422c`), v2+v3, только arm64-v8a (пересобран после A1, 2026-12-19) |
 | Release-ключ | `C:\Users\rf24k\.radzone\keystore\radzone-release.jks` (PKCS12, alias `radzone`, действ. до 2054-05-05); пароль только в `~/.radzone/keystore/CREDENTIALS.txt`; копия `keystore/radzone-release.jks` (gitignored) |
 | Бэкап до перезаписи | `C:\Code\REA_FALLOUT\radzone-backup-2026-12-18.bundle` (164 МБ, локально) |
 | Сборка | `build_android.ps1` (PowerShell 5.1). Release: env `GODOT_ANDROID_KEYSTORE_RELEASE_USER=radzone`, `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=<из CREDENTIALS.txt>`. Ключи пресета Godot 4.7.2 — без префикса `android/`: `keystore/release*` |
@@ -63,7 +63,6 @@ IP-реестр: `Fallout2_Reborn_Mobile/docs/IP_REGISTRY.md`
 - `licensed_data/**` и `stage_f0_decoded/**` не коммитятся и не входят в APK (в APK кампания пустая → показывается видимая ошибка; для полной игры нужен собственный контент A2).
 - GitHub: старые объекты (ключи/большие файлы) доступны в dangling-объектах до GC; `master` и прочие ветки не переписаны.
 - CI: CI-черновик покрывает только тесты; нужны smoke/Python и фикстура `tests/fixtures/campaign_min/`.
-- APK в `builds/android/` собраны до A1 — пересобрать QA и Release после коммита A1.
 
 ## Готовность систем (оценка)
 
@@ -105,4 +104,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ./build_android.ps1 -BuildTy
 
 - **2026-12-17** — аудит (`docs/AUDIT_2026-12-17.md`), план 1.0, решение: Фаза C → Фаза A, оригинальный IP.
 - **2026-12-18** — Фаза C: ротация ключа, Godot keystore-keys fix, QA/Release APK, C7 (save/logger/carry weight), C2 (filter-repo + force-push), docs/LICENSE, CI-черновик; коммиты `0969ce5`, `09010d3`, `e0ddfb3`, `2dd812d`, `74f6016`, `453d2d0`; после перезаписи истории `98f6b5f`, `5337439`.
-- **2026-12-19** — A1: IP_REGISTRY, очистка `data/*.json` и рантайм-скриптов, оригинальные трейты/перки/хемы/фракции/существа, аудио без Fallout-ветки, видимая ошибка кампании, `test_ip_hygiene.gd`; тесты 43/0; изменения закоммичены и запушены (см. `git log -1`).
+- **2026-12-19** — A1: IP_REGISTRY, очистка `data/*.json` и рантайм-скриптов, оригинальные трейты/перки/хемы/фракции/существа, аудио без Fallout-ветки, видимая ошибка кампании, `test_ip_hygiene.gd`; тесты 43/0; коммит `97ee784`, запушен; QA/Release APK пересобраны и подписи проверены (QA `2F8F3211…4908`, Release `CB78E765…AF6C`).
