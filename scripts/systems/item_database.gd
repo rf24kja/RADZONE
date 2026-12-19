@@ -158,7 +158,7 @@ func _make_item_from_dict(data: Dictionary) -> ItemDefinition:
 	## Ammo properties
 	item.caliber = data.get("caliber", "")
 	item.ammo_class = _enum_from_string(data.get("ammo_class", "STANDARD"), {
-		"STANDARD": 0, "JHP": 1, "AP": 2, "ENERGY_CELL": 3, "MICROFUSION": 4, "SHOTGUN": 5, "ROCKET": 6, "GRENADE": 7, "FLAME_FUEL": 8
+		"STANDARD": 0, "JHP": 1, "AP": 2, "ENERGY_CELL": 3, "ION_CELL": 4, "SHOTGUN": 5, "ROCKET": 6, "GRENADE": 7, "FLAME_FUEL": 8
 	})
 	item.compatible_weapons = _to_string_array(data.get("compatible_weapons", []))
 	item.damage_multiplier = float(data.get("damage_multiplier", 1.0))
@@ -193,11 +193,11 @@ func _load_default_items() -> void:
 	}))
 	
 	register_item(_make_item({
-		"item_id": "vault13_water_chip",
-		"display_name": "Water Chip",
-		"description": "A water purification controller chip for Vault 13.",
+		"item_id": "bunker9_purifier_core",
+		"display_name": "Purifier Core",
+		"description": "A water purification controller module for Bunker 9.",
 		"category": 4,  # QUEST
-		"icon_path": "res://assets/ui/icons/water_chip.png",
+		"icon_path": "res://assets/ui/icons/purifier_core.png",
 		"weight": 0.2,
 		"value": 1000,
 		"is_stackable": false,

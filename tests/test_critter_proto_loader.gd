@@ -60,7 +60,7 @@ func _fixture_text() -> String:
 				"pid_hex": "0x01000011",
 				"id": 17,
 				"msg_id": 1700,
-				"name": "Brahmin",
+				"name": "Pack Ox",
 				"special": {
 					"strength": 4, "perception": 1, "endurance": 5,
 					"charisma": 1, "intelligence": 1, "agility": 3, "luck": 5
@@ -100,8 +100,8 @@ func _initialize() -> void:
 	_check("lookup by msg_id", not vic_by_msg.is_empty())
 	_check("msg_id lookup matches pid lookup", int(vic_by_msg.get("pid", 0)) == 0x0100003E)
 
-	var brahmin_by_name: Dictionary = loader.get_proto_by_name("brahmin")
-	_check("lookup by name is case-insensitive", int(brahmin_by_name.get("pid", 0)) == 0x01000011)
+	var pack_ox_by_name: Dictionary = loader.get_proto_by_name("pack ox")
+	_check("lookup by name is case-insensitive", int(pack_ox_by_name.get("pid", 0)) == 0x01000011)
 
 	_check("unknown pid returns {}", loader.get_proto_by_pid(0x0100FFFF).is_empty())
 	_check("zero pid returns {}", loader.get_proto_by_pid(0).is_empty())
@@ -111,9 +111,9 @@ func _initialize() -> void:
 	# find_proto priority: pid wins, then msg_id, then name.
 	var found: Dictionary = loader.find_proto(0x01000011, 6200, "Vic")
 	_check("find_proto prefers pid", int(found.get("pid", 0)) == 0x01000011)
-	found = loader.find_proto(0, 6200, "Brahmin")
+	found = loader.find_proto(0, 6200, "Pack Ox")
 	_check("find_proto falls back to msg_id", int(found.get("pid", 0)) == 0x0100003E)
-	found = loader.find_proto(0, 0, "Brahmin")
+	found = loader.find_proto(0, 0, "Pack Ox")
 	_check("find_proto falls back to name", int(found.get("pid", 0)) == 0x01000011)
 	_check("find_proto with nothing known returns {}", loader.find_proto().is_empty())
 

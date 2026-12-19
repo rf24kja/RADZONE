@@ -184,6 +184,6 @@ animations = [{
 "texture": SubResource("AtlasTexture_1sn8c")
 }],
 "loop": 1,
-"name": &"armor_vault_suit",
+"name": &"armor_bunker_suit",
 "speed": 5.0
 }]

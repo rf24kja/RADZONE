@@ -46,7 +46,7 @@ func _run() -> void:
 	var traveled: bool = inst.call("travel_to", "ardead")
 	await process_frame
 	await process_frame
-	print("SMOKE travel arroyo->ardead ok=%s now='%s'" % [
+	print("SMOKE travel crossroads->ardead ok=%s now='%s'" % [
 		str(traveled), str(inst.get_node("WorldMap").call("get_current_id"))])
 
 	var den_loc := {}

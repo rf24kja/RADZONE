@@ -1,6 +1,6 @@
 extends CanvasLayer
 
-## Fallout 2 style death overlay. Built in code so it can be attached to any
+## RADZONE style death overlay. Built in code so it can be attached to any
 ## scene: the player reads the death message and either reloads the last save
 ## or returns to the main menu.
 
@@ -8,8 +8,8 @@ signal load_requested
 signal autosave_requested
 signal menu_requested
 
-const FALLOUT_RED := Color(0.72, 0.08, 0.06)
-const FALLOUT_AMBER := Color(0.95, 0.72, 0.2)
+const RADZONE_RED := Color(0.72, 0.08, 0.06)
+const RADZONE_AMBER := Color(0.95, 0.72, 0.2)
 const BUTTON_MIN_SIZE := Vector2(360, 72)
 const TITLE_FONT_SIZE := 64
 const TEXT_FONT_SIZE := 28
@@ -42,15 +42,15 @@ func _build_ui() -> void:
 	title.text = "YOU HAVE DIED"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", TITLE_FONT_SIZE)
-	title.add_theme_color_override("font_color", FALLOUT_RED)
+	title.add_theme_color_override("font_color", RADZONE_RED)
 	box.add_child(title)
 
 	var subtitle := Label.new()
 	subtitle.name = "DeathSubtitle"
-	subtitle.text = "The wasteland claims another soul."
+	subtitle.text = "The frontier claims another soul."
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.add_theme_font_size_override("font_size", TEXT_FONT_SIZE)
-	subtitle.add_theme_color_override("font_color", FALLOUT_AMBER)
+	subtitle.add_theme_color_override("font_color", RADZONE_AMBER)
 	box.add_child(subtitle)
 
 	var load_button := _make_button("Load Last Save", "LoadButton")

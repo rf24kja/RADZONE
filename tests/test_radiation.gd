@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Radiation rules (fallout2-ce critter.cc) and CharacterSystem integration.
+## Radiation rules (radzone-ce critter.cc) and CharacterSystem integration.
 ## Run: godot --headless --path . --script tests/test_radiation.gd --quit-after 300
 
 var _passed: int = 0

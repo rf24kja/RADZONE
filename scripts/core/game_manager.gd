@@ -67,7 +67,7 @@ func _get_character_system() -> Node:
 
 func _load_default_state() -> void:
 	player_data = {
-		"name": "Vault Dweller",
+		"name": "Drifter",
 		"level": 1,
 		"xp": 0,
 		"xp_to_next": 1000,
@@ -75,7 +75,7 @@ func _load_default_state() -> void:
 		"max_hp": 100,
 		"ap": 10,
 		"max_ap": 10,
-		"caps": 150,
+		"scrip": 150,
 		"special": {
 			"might": 5,
 			"awareness": 5,
@@ -121,7 +121,7 @@ func _load_default_state() -> void:
 ## Apply a validated PHASE 1 character-creation config and enter the campaign.
 ## Returns false (leaving the current state untouched) when the config is invalid.
 func apply_character_config(config: Dictionary) -> bool:
-	# Legacy saves and imported configs may carry an age outside the vanilla
+	# Legacy saves and imported configs may carry an age outside the legacy
 	# 16..35 range (character_editor.cc characterEditorEditAge()). Clamp it here
 	# so an old save still loads; CharacterCreationRules.validate() stays strict
 	# for the creation UI, which owns the real player input.
@@ -143,12 +143,12 @@ func apply_character_config(config: Dictionary) -> bool:
 	var effective: Dictionary = calculated.get("special_effective", {}).duplicate(true)
 	var skills: Dictionary = calculated.get("skills", {}).duplicate(true)
 	var derived: Dictionary = calculated.get("derived", {})
-	var caps := 150
+	var scrip := 150
 	var max_hp := int(derived.get("max_hp", 15 + int(effective.get("might", 5)) + int(effective.get("vigor", 5)) * 2))
 	var max_ap := int(derived.get("max_action_points", 5 + int(int(effective.get("dexterity", 5)) / 2)))
 
 	player_data = {
-		"name": str(config.get("name", "Vault Dweller")).strip_edges(),
+		"name": str(config.get("name", "Drifter")).strip_edges(),
 		"gender": str(config.get("gender", "male")),
 		"age": int(config.get("age", 25)),
 		"level": 1,
@@ -158,7 +158,7 @@ func apply_character_config(config: Dictionary) -> bool:
 		"max_hp": max_hp,
 		"ap": max_ap,
 		"max_ap": max_ap,
-		"caps": caps,
+		"scrip": scrip,
 		"special": (config.get("special", {}) as Dictionary).duplicate(true),
 		"effective_special": effective,
 		"traits": (config.get("traits", []) as Array).duplicate(),
@@ -197,7 +197,7 @@ func apply_character_config(config: Dictionary) -> bool:
 			inventory.call("clear")
 		if inventory.has_method("clear_chems"):
 			inventory.call("clear_chems")
-		inventory.caps = caps
+		inventory.scrip = scrip
 	current_map = "campaign_root"
 	change_state(1)
 	var event_bus = _get_eventbus()
@@ -271,7 +271,7 @@ func modify_player_stat(stat: String, delta: int) -> void:
 	set_player_stat(stat, get_player_stat(stat) + delta)
 
 func _recalculate_derived_stats() -> void:
-	# Mirror the shared vanilla calculation used at character creation. Traits
+	# Mirror the shared legacy calculation used at character creation. Traits
 	# and level are included; HP/AP are clamped but other derived values are
 	# exposed for combat, dialogue and inventory consumers.
 	var base_special: Dictionary = player_data.get("special", {})
@@ -402,7 +402,7 @@ func load_save_data(data: Dictionary) -> void:
 	var migrated_data = _migrate_save_data(data)
 	
 	player_data = migrated_data.get("player", player_data)
-	# Legacy saves may store an age outside the vanilla 16..35 range; clamp on
+	# Legacy saves may store an age outside the legacy 16..35 range; clamp on
 	# load instead of failing so old characters stay playable.
 	if typeof(player_data) == TYPE_DICTIONARY and player_data.has("age"):
 		player_data["age"] = clampi(int(player_data["age"]),
@@ -416,7 +416,7 @@ func load_save_data(data: Dictionary) -> void:
 	if inventory:
 		inventory.load_save_data(migrated_data.get("inventory", []))
 	
-	# Restore merchant stock/caps. Older saves have no "merchants" key -> skip.
+	# Restore merchant stock/scrip. Older saves have no "merchants" key -> skip.
 	var trade_system = get_node_or_null("/root/TradeSystem")
 	if trade_system and migrated_data.has("merchants"):
 		trade_system.load_save_data(migrated_data.get("merchants", {}))
@@ -485,7 +485,7 @@ func apply_player_damage(amount: int) -> int:
 	check_player_death()
 	return dealt
 
-## Vanilla death resolution: HP depleted, or a SPECIAL stat driven below 1 by
+## Legacy death resolution: HP depleted, or a SPECIAL stat driven below 1 by
 ## radiation (critter.cc:598-612). Idempotent; returns true while dead.
 func check_player_death() -> bool:
 	if _death_active:

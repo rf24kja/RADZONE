@@ -1,11 +1,11 @@
 #!/usr/bin/env -S godot --headless --script
 
-## XP Progression Test — Fallout 2 Fidelity Verification
-## Tests that xp_for_level and level_from_xp match original Fallout 2 values
+## XP Progression Test — RADZONE Fidelity Verification
+## Tests that xp_for_level and level_from_xp match original RADZONE values
 
 extends SceneTree
 
-const FALLOUT2_XP_THRESHOLDS = {
+const RADZONE2_XP_THRESHOLDS = {
 	1: 0,
 	2: 1000,
 	3: 3000,
@@ -43,8 +43,8 @@ func _init() -> void:
 	print()
 	
 	# Test xp_for_level for levels 1-25
-	for level in FALLOUT2_XP_THRESHOLDS:
-		var expected_xp = FALLOUT2_XP_THRESHOLDS[level]
+	for level in RADZONE2_XP_THRESHOLDS:
+		var expected_xp = RADZONE2_XP_THRESHOLDS[level]
 		var actual_xp = CharacterSystem.xp_for_level(level)
 		
 		if actual_xp == expected_xp:
@@ -56,8 +56,8 @@ func _init() -> void:
 	print()
 	
 	# Test level_from_xp for boundary values
-	for level in FALLOUT2_XP_THRESHOLDS:
-		var xp_at_level = FALLOUT2_XP_THRESHOLDS[level]
+	for level in RADZONE2_XP_THRESHOLDS:
+		var xp_at_level = RADZONE2_XP_THRESHOLDS[level]
 		
 		# At exactly the threshold, should be at that level
 		var calculated_level = CharacterSystem.level_from_xp(xp_at_level)
@@ -137,8 +137,8 @@ func _init() -> void:
 	print()
 	print("=== SUMMARY ===")
 	if all_passed:
-		print("✅ ALL TESTS PASSED — XP progression matches Fallout 2")
+		print("✅ ALL TESTS PASSED — XP progression matches RADZONE")
 	else:
-		print("❌ SOME TESTS FAILED — XP progression deviates from Fallout 2")
+		print("❌ SOME TESTS FAILED — XP progression deviates from RADZONE")
 	
 	quit(0 if all_passed else 1)

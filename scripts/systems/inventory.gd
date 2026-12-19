@@ -15,7 +15,7 @@ signal chem_state_changed
 @export var max_weight: float = 200.0  # Fallback only; see get_max_weight()
 @export var max_slots: int = 30
 
-## Effective carry limit. Vanilla Fallout 2 derives it from Might:
+## Effective carry limit. Legacy RADZONE derives it from Might:
 ## 25 + 25 * BASE_might (+ trait modifiers), exposed by CharacterSystem as
 ## derived.carry_weight. Falls back to the exported default without it.
 func get_max_weight() -> float:
@@ -31,10 +31,10 @@ func get_max_weight() -> float:
 var items: Array[Dictionary] = []  # Array of item instances
 var _item_database
 
-# Money (caps) - stored here for quest system integration
-var caps: int = 0
+# Money (scrip) - stored here for quest system integration
+var scrip: int = 0
 
-# Equipment slots (Fallout-style)
+# Equipment slots (RADZONE-style)
 var equipment: Dictionary = {
 	"weapon_primary": null,
 	"weapon_secondary": null,
@@ -61,7 +61,7 @@ const EQUIPMENT_SLOT_TYPES: Dictionary = {
 }
 
 # ---------------------------------------------------------------- chem system
-# Vanilla reference (fallout2-ce src/item.cc):
+# Legacy reference (radzone-ce src/item.cc):
 #   :2623-2628 _insert_drug_effect(): int delay = 600 * duration; Chem Resistant -> delay /= 2
 #   :2822-2845 _item_d_use(): addictionChance *= 2 (Chem Reliant), /= 2 (Chem Resistant);
 #              randomBetween(1, 100) <= addictionChance -> withdrawal
@@ -71,7 +71,7 @@ const EQUIPMENT_SLOT_TYPES: Dictionary = {
 const CHEM_DATA_PATH := "res://data/chems.json"
 const WITHDRAWAL_BASE_DURATION := 10080.0
 
-## Vanilla uses the long stat names in some places and the short ones in
+## Legacy uses the long stat names in some places and the short ones in
 ## addiction_effect strings ("int:-1;per:-1;chr:-1"); both collapse onto the
 ## project SPECIAL keys. hp/ap/dr are derived values, not SPECIAL.
 const CHEM_STAT_ALIASES: Dictionary = {
@@ -189,18 +189,18 @@ func get_item_count(item_id: String) -> int:
 	return total
 
 func get_money() -> int:
-	"""Get current caps amount."""
-	return caps
+	"""Get current scrip amount."""
+	return scrip
 
 func add_money(amount: int) -> void:
-	"""Add caps to player."""
-	caps += amount
+	"""Add scrip to player."""
+	scrip += amount
 	inventory_changed.emit()
 
 func remove_money(amount: int) -> bool:
-	"""Remove caps from player. Returns true if successful."""
-	if caps >= amount:
-		caps -= amount
+	"""Remove scrip from player. Returns true if successful."""
+	if scrip >= amount:
+		scrip -= amount
 		inventory_changed.emit()
 		return true
 	return false
@@ -413,7 +413,7 @@ func is_chem(item_id: String) -> bool:
 	_ensure_chem_defs()
 	return _chem_defs.has(item_id)
 
-## Vanilla trait multipliers for the current player. Traits are authoritative
+## Legacy trait multipliers for the current player. Traits are authoritative
 ## (derive_stats may be stale in a fresh session); derived stats are the
 ## fallback when the traits array is unavailable.
 func _player_chem_multipliers() -> Dictionary:
@@ -584,7 +584,7 @@ func _add_chem_modifiers(totals: Dictionary, mods: Dictionary) -> void:
 			continue
 		totals[key] = int(totals.get(key, 0)) + int(mods[raw_key])
 
-## Parses vanilla withdrawal strings such as "str:-2;end:-2;hp:-20".
+## Parses legacy withdrawal strings such as "str:-2;end:-2;hp:-20".
 func _add_chem_effect_string(totals: Dictionary, effect: String) -> void:
 	for part in effect.split(";", false):
 		var kv := str(part).split(":", false)
@@ -599,7 +599,7 @@ func get_save_data() -> Dictionary:
 	var data = {
 		"inventory": items.duplicate(true),
 		"equipment": {},
-		"caps": caps,
+		"scrip": scrip,
 		"active_chems": active_chems.duplicate(true),
 		"chem_addictions": chem_addictions.duplicate(true),
 	}
@@ -619,7 +619,7 @@ func load_save_data(data) -> void:
 		for slot in equipment_data:
 			if equipment.has(slot) and equipment_data[slot]:
 				equipment[slot] = equipment_data[slot].duplicate(true)
-		caps = data.get("caps", 0)
+		scrip = data.get("scrip", 0)
 	else:
 		# Old format - just inventory array
 		for instance in data:

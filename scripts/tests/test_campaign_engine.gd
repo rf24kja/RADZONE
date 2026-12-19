@@ -4,10 +4,10 @@ extends SceneTree
 ## preload() constants avoid depending on a rebuilt global class cache in
 ## headless --script mode.
 ## Uses ONLY synthetic fixtures (fake "TEST ..." names) written to
-## user://fallout2_data/ at test time, then deletes them in the cleanup phase.
+## user://radzone_data/ at test time, then deletes them in the cleanup phase.
 ## No licensed original text is ever written to a tracked file.
 
-const DATA_DIR := "user://fallout2_data/"
+const DATA_DIR := "user://radzone_data/"
 const CampaignLoader = preload("res://scripts/campaign/campaign_loader.gd")
 const WorldMap = preload("res://scripts/campaign/world_map.gd")
 const LocationScene = preload("res://scripts/campaign/location_scene.gd")
@@ -55,7 +55,7 @@ func _fixture_critters() -> Array:
 func _fixture_quests() -> Array:
 	return [
 		{
-			"id": "test_quest_geck", "title": "TEST QUEST GECK",
+			"id": "test_quest_core", "title": "TEST QUEST CORE",
 			"description": "TEST DESCRIPTION A",
 			"stages": [
 				{"id": "obj_reach_test", "type": "REACH", "target": "TEST_LOCATION_B", "text": "TEST STAGE 1"},
@@ -113,7 +113,7 @@ func _fixture_dialogues() -> Array:
 					"text": "TEST DIALOGUE LINE 1",
 					"options": [
 						{"id": "test_opt_1", "text": "TEST OPTION", "next": "test_node_2",
-						 "consequences": [{"type": "GIVE_CAPS", "caps_amount": 10}]},
+						 "consequences": [{"type": "GIVE_SCRIP", "scrip_amount": 10}]},
 					],
 				},
 				{
@@ -238,21 +238,21 @@ func _run() -> void:
 	var cq := CampaignQuests.new()
 	var qcount := cq.register_original_quests(loaded.get("quests", []), qm)
 	_check("registered >=1 quests", qcount >= 1)
-	_check("registered ids tracked", cq.get_registered_ids().has("test_quest_geck"))
+	_check("registered ids tracked", cq.get_registered_ids().has("test_quest_core"))
 	var qlist: Array = qm.get_quest_list() if qm != null else []
-	_check("quest appears in get_quest_list", _array_has_id(qlist, "test_quest_geck"))
+	_check("quest appears in get_quest_list", _array_has_id(qlist, "test_quest_core"))
 	_check("empty quests registers zero", CampaignQuests.new().register_original_quests([], qm) == 0)
 	if qm != null:
-		_check("start_quest works", qm.start_quest("test_quest_geck"))
-		_check("quest active after start", qm.is_quest_active("test_quest_geck"))
-		var objectives: Array = qm.get_active_objectives("test_quest_geck")
+		_check("start_quest works", qm.start_quest("test_quest_core"))
+		_check("quest active after start", qm.is_quest_active("test_quest_core"))
+		var objectives: Array = qm.get_active_objectives("test_quest_core")
 		_check("objectives exist", objectives.size() >= 1)
 		# The REACH objective has count=1, so one update completes and grants
 		# rewards. Verify via the quest-state/progress signal rather than the
 		# active list (completed objectives drop out of get_active_objectives).
 		var progress_seen := [0]
 		qm.quest_updated.connect(func(_qid, _oid, p): progress_seen[0] = p)
-		qm.update_objective("test_quest_geck", "obj_reach_test", 1)
+		qm.update_objective("test_quest_core", "obj_reach_test", 1)
 		_check("update_objective changed progress", int(progress_seen[0]) >= 1)
 
 	# 4. CampaignDialogues ------------------------------------------------------

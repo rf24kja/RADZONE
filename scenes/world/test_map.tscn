@@ -175,7 +175,7 @@ offset_bottom = 150.0
 mouse_filter = 2
 
 [node name="StatsLabel" type="Label" parent="HUD/StatsPanel"]
-text = "HP: 100/100\nAP: 10/10\nLevel: 1\nXP: 0/1000\nCaps: 150"
+text = "HP: 100/100\nAP: 10/10\nLevel: 1\nXP: 0/1000\nScrip: 150"
 horizontal_alignment = 0
 vertical_alignment = 0
 mouse_filter = 2
@@ -270,9 +270,9 @@ global_position = Vector2(280, 220)
 is_merchant = true
 merchant_id = "test_trader"
 merchant_name = "Торговец"
-merchant_caps = 600
+merchant_scrip = 600
 merchant_barter_skill = 60
-merchant_stock = ["stimpak", "first_aid_kit", "38_standard", "scrap_pistol", "leather_armor", "rad_away"]
+merchant_stock = ["stimshot", "first_aid_kit", "38_standard", "scrap_pistol", "leather_armor", "rad_flush"]
 merchant_stock_amounts = [5, 3, 20, 1, 1, 2]
 
 [node name="Interactable" type="Node" parent="MerchantNPC"]

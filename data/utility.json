@@ -63,7 +63,7 @@
     {
       "item_id": "duct_tape",
       "display_name": "Duct Tape",
-      "description": "Holds the wasteland together. Universal repair material.",
+      "description": "Holds the frontier together. Universal repair material.",
       "category": 5,
       "icon_path": "res://assets/ui/icons/duct_tape.png",
       "weight": 0.2,

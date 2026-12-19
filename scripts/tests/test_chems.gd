@@ -1,7 +1,7 @@
 extends SceneTree
 
 ## PHASE B — chem (drug) system tests.
-## Verifies the vanilla-verified drug rules against the project implementation:
+## Verifies the legacy-verified drug rules against the project implementation:
 ##   - item.cc:2623-2628 drug duration (Chem Resistant halves it)
 ##   - item.cc:2822-2845 addiction roll (Reliant x2, Resistant /2, integer math)
 ##   - item.cc:3044-3068 withdrawal duration 10080 (Reliant /2)
@@ -48,50 +48,50 @@ func _run() -> void:
 	_finish()
 
 func _run_tests() -> void:
-	# ------------------------------------------------- 1 mentats, no traits
+	# ------------------------------------------------- 1 cortex, no traits
 	_reset_state([])
-	_give("mentats", 1)
-	var used := bool(_inv.call("use_chem", "mentats", 100))
+	_give("cortex", 1)
+	var used := bool(_inv.call("use_chem", "cortex", 100))
 	var active: Array = _inv.call("get_active_chem_effects")
 	var mods: Dictionary = _inv.call("get_chem_stat_modifiers")
 	var remaining := float(active[0].get("remaining", -1.0)) if active.size() > 0 else -1.0
-	_expect("mentats_use_no_traits",
+	_expect("cortex_use_no_traits",
 		used and active.size() == 1 and is_equal_approx(remaining, 600.0)
 			and int(mods.get("intellect", 0)) == 2 and int(mods.get("awareness", 0)) == 1
-			and int(_inv.call("get_item_count", "mentats")) == 0
+			and int(_inv.call("get_item_count", "cortex")) == 0
 			and (_inv.call("get_chem_addictions") as Dictionary).is_empty(),
-		"used=%s active=%d remaining=%.1f mods=%s mentats_left=%d addictions=%s" % [
+		"used=%s active=%d remaining=%.1f mods=%s cortex_left=%d addictions=%s" % [
 			str(used), active.size(), remaining, str(mods),
-			int(_inv.call("get_item_count", "mentats")), str(_inv.call("get_chem_addictions"))])
+			int(_inv.call("get_item_count", "cortex")), str(_inv.call("get_chem_addictions"))])
 
 	# ------------------------------------------------- 2 Chem Resistant
 	_reset_state(["chem_resistant"])
-	_give("buffout", 2)
-	var used_neutral := bool(_inv.call("use_chem", "buffout", 7))
+	_give("bulk", 2)
+	var used_neutral := bool(_inv.call("use_chem", "bulk", 7))
 	active = _inv.call("get_active_chem_effects")
 	var resistant_remaining := float(active[0].get("remaining", -1.0)) if active.size() > 0 else -1.0
 	var addicted_low_roll := not (_inv.call("get_chem_addictions") as Dictionary).is_empty()
-	var used_lucky := bool(_inv.call("use_chem", "buffout", 5))
+	var used_lucky := bool(_inv.call("use_chem", "bulk", 5))
 	var addictions: Dictionary = _inv.call("get_chem_addictions")
-	var buffout_addiction: Dictionary = addictions.get("buffout", {})
+	var bulk_addiction: Dictionary = addictions.get("bulk", {})
 	_expect("chem_resistant_duration_and_chance",
 		used_neutral and used_lucky and is_equal_approx(resistant_remaining, 300.0)
-			and not addicted_low_roll and addictions.has("buffout")
-			and is_equal_approx(float(buffout_addiction.get("withdrawal_remaining", -1.0)), 10080.0),
+			and not addicted_low_roll and addictions.has("bulk")
+			and is_equal_approx(float(bulk_addiction.get("withdrawal_remaining", -1.0)), 10080.0),
 		"remaining=%.1f roll7_addicted=%s roll5_addictions=%s withdrawal=%.1f" % [
 			resistant_remaining, str(addicted_low_roll), str(addictions.keys()),
-			float(buffout_addiction.get("withdrawal_remaining", -1.0))])
+			float(bulk_addiction.get("withdrawal_remaining", -1.0))])
 
 	# ------------------------------------------------- 3 Chem Reliant
 	_reset_state(["chem_reliant"])
-	_give("mentats", 1)
-	var used_reliant := bool(_inv.call("use_chem", "mentats", 15))
+	_give("cortex", 1)
+	var used_reliant := bool(_inv.call("use_chem", "cortex", 15))
 	addictions = _inv.call("get_chem_addictions")
-	var reliant_addiction: Dictionary = addictions.get("mentats", {})
+	var reliant_addiction: Dictionary = addictions.get("cortex", {})
 	active = _inv.call("get_active_chem_effects")
 	var reliant_remaining := float(active[0].get("remaining", -1.0)) if active.size() > 0 else -1.0
 	_expect("chem_reliant_chance_and_withdrawal",
-		used_reliant and addictions.has("mentats")
+		used_reliant and addictions.has("cortex")
 			and is_equal_approx(float(reliant_addiction.get("withdrawal_remaining", -1.0)), 5040.0)
 			and is_equal_approx(reliant_remaining, 600.0)
 			and not bool(reliant_addiction.get("withdrawal_active", true)),
@@ -103,7 +103,7 @@ func _run_tests() -> void:
 	_inv.call("advance_chem_time", 600.0)
 	active = _inv.call("get_active_chem_effects")
 	addictions = _inv.call("get_chem_addictions")
-	var withdrawal: Dictionary = addictions.get("mentats", {})
+	var withdrawal: Dictionary = addictions.get("cortex", {})
 	mods = _inv.call("get_chem_stat_modifiers")
 	var withdrawal_started := bool(withdrawal.get("withdrawal_active", false))
 	_expect("expiry_starts_withdrawal",
@@ -122,27 +122,27 @@ func _run_tests() -> void:
 
 	# ------------------------------------------------ 5 save/load: active drug
 	_reset_state([])
-	_give("psycho", 1)
-	_inv.call("use_chem", "psycho", 100)
+	_give("rage", 1)
+	_inv.call("use_chem", "rage", 100)
 	_inv.call("advance_chem_time", 100.0)
 	active = _inv.call("get_active_chem_effects")
 	var before_save_remaining := float(active[0].get("remaining", -1.0)) if active.size() > 0 else -1.0
-	var psycho_count_before := int(_inv.call("get_item_count", "psycho"))
+	var rage_count_before := int(_inv.call("get_item_count", "rage"))
 	var saved: Dictionary = _inv.call("get_save_data")
 	_inv.call("clear_chems")
 	var cleared: bool = (_inv.call("get_active_chem_effects") as Array).is_empty()
 	_inv.call("load_save_data", saved)
 	active = _inv.call("get_active_chem_effects")
 	var loaded_remaining := float(active[0].get("remaining", -1.0)) if active.size() > 0 else -1.0
-	var psycho_count_after := int(_inv.call("get_item_count", "psycho"))
+	var rage_count_after := int(_inv.call("get_item_count", "rage"))
 	_expect("save_load_active_chem",
 		cleared and active.size() == 1
 			and is_equal_approx(before_save_remaining, 500.0)
 			and is_equal_approx(loaded_remaining, 500.0)
-			and psycho_count_before == psycho_count_after,
-		"before=%.1f loaded=%.1f active=%d psycho_count=%d/%d" % [
+			and rage_count_before == rage_count_after,
+		"before=%.1f loaded=%.1f active=%d rage_count=%d/%d" % [
 			before_save_remaining, loaded_remaining, active.size(),
-			psycho_count_before, psycho_count_after])
+			rage_count_before, rage_count_after])
 
 	_inv.call("advance_chem_time", 500.0)
 	active = _inv.call("get_active_chem_effects")
@@ -150,20 +150,20 @@ func _run_tests() -> void:
 
 	# ------------------------------------- 6 save/load: withdrawal round trip
 	_reset_state([])
-	_give("daytripper", 1)
-	_inv.call("use_chem", "daytripper", 1)
+	_give("daydream", 1)
+	_inv.call("use_chem", "daydream", 1)
 	_inv.call("advance_chem_time", 900.0)
 	_inv.call("advance_chem_time", 100.0)
 	addictions = _inv.call("get_chem_addictions")
-	var before_wd := float((addictions.get("daytripper", {}) as Dictionary).get("withdrawal_remaining", -1.0))
+	var before_wd := float((addictions.get("daydream", {}) as Dictionary).get("withdrawal_remaining", -1.0))
 	var saved_wd: Dictionary = _inv.call("get_save_data")
 	_inv.call("clear_chems")
 	_inv.call("load_save_data", saved_wd)
 	addictions = _inv.call("get_chem_addictions")
-	var wd_entry: Dictionary = addictions.get("daytripper", {})
+	var wd_entry: Dictionary = addictions.get("daydream", {})
 	var after_wd := float(wd_entry.get("withdrawal_remaining", -1.0))
 	_expect("save_load_withdrawal",
-		addictions.has("daytripper") and bool(wd_entry.get("withdrawal_active", false))
+		addictions.has("daydream") and bool(wd_entry.get("withdrawal_active", false))
 			and is_equal_approx(before_wd, 9980.0) and is_equal_approx(after_wd, 9980.0),
 		"withdrawal_active=%s before=%.1f after=%.1f" % [
 			str(wd_entry.get("withdrawal_active", false)), before_wd, after_wd])

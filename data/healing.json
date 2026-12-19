@@ -1,11 +1,11 @@
 {
   "healing": [
     {
-      "item_id": "stimpak",
-      "display_name": "Stimpak",
-      "description": "Heals 20-40 HP. Standard wasteland medical supply.",
+      "item_id": "stimshot",
+      "display_name": "Stimshot",
+      "description": "Heals 20-40 HP. Standard frontier medical supply.",
       "category": 2,
-      "icon_path": "res://assets/ui/icons/stimpak.png",
+      "icon_path": "res://assets/ui/icons/stimshot.png",
       "weight": 0.5,
       "value": 40,
       "is_stackable": true,
@@ -21,11 +21,11 @@
       "cooldown": 1.0
     },
     {
-      "item_id": "super_stimpak",
-      "display_name": "Super Stimpak",
+      "item_id": "super_stimshot",
+      "display_name": "Super Stimshot",
       "description": "Heals 60-100 HP. Advanced medical technology.",
       "category": 2,
-      "icon_path": "res://assets/ui/icons/super_stimpak.png",
+      "icon_path": "res://assets/ui/icons/super_stimshot.png",
       "weight": 0.5,
       "value": 200,
       "is_stackable": true,
@@ -81,11 +81,11 @@
       "cooldown": 1.0
     },
     {
-      "item_id": "rad_away",
-      "display_name": "RadAway",
+      "item_id": "rad_flush",
+      "display_name": "RadFlush",
       "description": "Reduces radiation level by 50 points. Causes nausea.",
       "category": 2,
-      "icon_path": "res://assets/ui/icons/rad_away.png",
+      "icon_path": "res://assets/ui/icons/rad_flush.png",
       "weight": 0.5,
       "value": 60,
       "is_stackable": true,
@@ -102,11 +102,11 @@
       "cooldown": 1.0
     },
     {
-      "item_id": "rad_x",
-      "display_name": "Rad-X",
+      "item_id": "rad_shield",
+      "display_name": "RadShield",
       "description": "Increases radiation resistance by 50% for 600 seconds.",
       "category": 2,
-      "icon_path": "res://assets/ui/icons/rad_x.png",
+      "icon_path": "res://assets/ui/icons/rad_shield.png",
       "weight": 0.5,
       "value": 80,
       "is_stackable": true,

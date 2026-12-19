@@ -3,7 +3,7 @@ extends CanvasLayer
 
 ## Mobile two-pane barter window.
 ## Opens when the EventBus emits trade_requested(npc). All exchanges go through
-## TradeSystem so that caps stay synchronised between Inventory and GameManager.
+## TradeSystem so that scrip stay synchronised between Inventory and GameManager.
 
 var _event_bus: Node = null
 var _trade: Node = null
@@ -12,8 +12,8 @@ var _database: Node = null
 
 var panel: Panel = null
 var title_label: Label = null
-var merchant_caps_label: Label = null
-var player_caps_label: Label = null
+var merchant_scrip_label: Label = null
+var player_scrip_label: Label = null
 var merchant_rows: VBoxContainer = null
 var player_rows: VBoxContainer = null
 var selection_label: Label = null
@@ -60,8 +60,8 @@ func _resolve_nodes() -> void:
 	# get_node_or_null mirrors main_menu.gd:33-37; headless trees may lack paths.
 	panel = get_node_or_null("TradePanel") as Panel
 	title_label = get_node_or_null("TradePanel/TitleLabel") as Label
-	merchant_caps_label = get_node_or_null("TradePanel/MerchantCapsLabel") as Label
-	player_caps_label = get_node_or_null("TradePanel/PlayerCapsLabel") as Label
+	merchant_scrip_label = get_node_or_null("TradePanel/MerchantScripLabel") as Label
+	player_scrip_label = get_node_or_null("TradePanel/PlayerScripLabel") as Label
 	merchant_rows = get_node_or_null("TradePanel/MerchantPane/ScrollContainer/Rows") as VBoxContainer
 	player_rows = get_node_or_null("TradePanel/PlayerPane/ScrollContainer/Rows") as VBoxContainer
 	selection_label = get_node_or_null("TradePanel/SelectionLabel") as Label
@@ -190,10 +190,10 @@ func _refresh() -> void:
 		return
 	if title_label:
 		title_label.text = "BARTER — " + _merchant_name()
-	if merchant_caps_label:
-		merchant_caps_label.text = "%s: %d caps" % [_merchant_name(), int(_trade.call("get_merchant_caps", _merchant_id))]
-	if player_caps_label:
-		player_caps_label.text = "Вы: %d caps" % int(_trade.call("get_player_caps"))
+	if merchant_scrip_label:
+		merchant_scrip_label.text = "%s: %d scrip" % [_merchant_name(), int(_trade.call("get_merchant_scrip", _merchant_id))]
+	if player_scrip_label:
+		player_scrip_label.text = "Вы: %d scrip" % int(_trade.call("get_player_scrip"))
 
 	var record: Dictionary = _trade.call("get_merchant", _merchant_id)
 	_clear_rows(merchant_rows)
@@ -237,7 +237,7 @@ func _add_row(container: VBoxContainer, item_id: String, available: int, merchan
 	var select := Button.new()
 	select.custom_minimum_size = Vector2(220, 60)
 	select.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var label_text := "%s  x%d  •  %d caps" % [display_name, available, value]
+	var label_text := "%s  x%d  •  %d scrip" % [display_name, available, value]
 	if not description.is_empty():
 		label_text += "  (" + description + ")"
 	select.text = label_text
@@ -330,7 +330,7 @@ func _update_selection() -> void:
 	if deal_label:
 		deal_label.text = "Цена покупки: %d | Цена продажи: %d" % [buy_price, sell_price]
 	if diff_label:
-		diff_label.text = "Разница: %d caps" % (sell_price - buy_price)
+		diff_label.text = "Разница: %d scrip" % (sell_price - buy_price)
 
 func _set_message(text: String) -> void:
 	_last_message = text
@@ -346,7 +346,7 @@ func _on_buy_pressed() -> void:
 	var amount := int(_merchant_amounts.get(_selected_merchant_item, 1))
 	var result: Dictionary = _trade.call("buy", _merchant_id, _selected_merchant_item, amount)
 	if bool(result.get("ok", false)):
-		_set_message("Куплено %s x%d за %d caps" % [_selected_merchant_item, amount, int(result.get("price", 0))])
+		_set_message("Куплено %s x%d за %d scrip" % [_selected_merchant_item, amount, int(result.get("price", 0))])
 	else:
 		_set_message("Не удалось купить: " + str(result.get("reason", "unknown")))
 	_refresh()
@@ -358,7 +358,7 @@ func _on_sell_pressed() -> void:
 	var amount := int(_player_amounts.get(_selected_player_item, 1))
 	var result: Dictionary = _trade.call("sell", _merchant_id, _selected_player_item, amount)
 	if bool(result.get("ok", false)):
-		_set_message("Продано %s x%d за %d caps" % [_selected_player_item, amount, int(result.get("price", 0))])
+		_set_message("Продано %s x%d за %d scrip" % [_selected_player_item, amount, int(result.get("price", 0))])
 	else:
 		_set_message("Не удалось продать: " + str(result.get("reason", "unknown")))
 	_refresh()

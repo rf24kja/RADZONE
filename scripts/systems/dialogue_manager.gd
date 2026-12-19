@@ -68,7 +68,7 @@ func _load_dialogues() -> void:
 	var node1 = DialogueTypes.DialogueNode.new()
 	node1.node_id = "q1_greet"
 	node1.speaker_id = "npc_mechanic"
-	node1.text = "You look like someone who can handle a fusion cell. Lost one near the generator. Find it, and there's caps in it for you."
+	node1.text = "You look like someone who can handle a power cell. Lost one near the generator. Find it, and there's scrip in it for you."
 	node1.conditions = [_make_cond(4, {"quest_id": "lost_power_cell", "quest_flag": "started", "quest_flag_value": true})]
 	node1.options = [
 		_make_opt_cons("q1_accept_quest", "I'll find it.", "q1_accepted", [
@@ -99,7 +99,7 @@ func _load_dialogues() -> void:
 		_make_opt_cons("q1_return_cell", "Here's the cell.", "q1_returned", [
 			_make_cons(1, {"quest_id": "lost_power_cell", "quest_flag": "completed", "quest_flag_value": true}),
 			_make_cons(1, {"quest_id": "lost_power_cell", "quest_flag": "returned", "quest_flag_value": true}),
-			_make_cons(4, {"caps_amount": 200})
+			_make_cons(4, {"scrip_amount": 200})
 		]),
 		_make_opt_cons("q1_keep_cell", "[Keep it] ...Actually, I need this.", "q1_kept", [
 			_make_cons(1, {"quest_id": "lost_power_cell", "quest_flag": "completed", "quest_flag_value": true}),
@@ -131,7 +131,7 @@ func _load_dialogues() -> void:
 	node5.conditions = [_make_cond(3, {"quest_id": "lost_power_cell", "quest_flag": "has_cell", "quest_flag_value": true})]
 	node5.on_enter = [
 		"give_item:power_cell:-1",
-		"give_caps:200"
+		"give_scrip:200"
 	]
 	node5.options = [
 		_make_opt("q1_done", "Thanks.", "q1_end")
@@ -207,7 +207,7 @@ func _load_dialogues() -> void:
 	var s1 = DialogueTypes.DialogueNode.new()
 	s1.node_id = "smart_greeting"
 	s1.speaker_id = "npc_scientist"
-	s1.text = "Ah, a fellow intellectual. The wasteland has few of us left."
+	s1.text = "Ah, a fellow intellectual. The frontier has few of us left."
 	s1.conditions = [_make_cond(0, {"stat_name": "intellect", "stat_value": 7})]
 	var s1_opt1 = _make_opt("s_talk_science", "[Intellect 7] Discuss pre-war tech.", "s_tech")
 	s1_opt1.conditions = [_make_cond(0, {"stat_name": "intellect", "stat_value": 7})]
@@ -278,11 +278,11 @@ func _execute_action(action: String) -> void:
 		return
 	
 	match parts[0]:
-		"give_caps":
+		"give_scrip":
 			if parts.size() > 1:
 				var amount = parts[1].to_int()
 				if _game_manager:
-					_game_manager.player_data["caps"] = _game_manager.player_data.get("caps", 0) + amount
+					_game_manager.player_data["scrip"] = _game_manager.player_data.get("scrip", 0) + amount
 		"give_item":
 			if parts.size() > 1:
 				var item_id = parts[1]

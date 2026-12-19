@@ -1,7 +1,7 @@
 extends SceneTree
 
-# Fallout 2 AP System Fidelity Tests
-# Tests AP calculations against original Fallout 2 reference values
+# RADZONE AP System Fidelity Tests
+# Tests AP calculations against original RADZONE reference values
 
 class_name APFidelityTests
 
@@ -23,7 +23,7 @@ func load_systems():
 	_combat_system = combat_script.new()
 
 func run_all_tests():
-	print("=== FALLOUT 2 AP FIDELITY TESTS ===\n")
+	print("=== RADZONE 2 AP FIDELITY TESTS ===\n")
 	
 	test_base_ap_calculation()
 	test_move_ap_cost()
@@ -38,7 +38,7 @@ func run_all_tests():
 	print_results()
 
 func test_base_ap_calculation():
-	# Fallout 2: Base AP = 5 + AG/2 (round down)
+	# RADZONE: Base AP = 5 + AG/2 (round down)
 	# Test cases: AG=1..10
 	var test_cases = [
 		{"agility": 1, "expected": 5},  # 5 + 0 = 5
@@ -66,7 +66,7 @@ func test_base_ap_calculation():
 		})
 
 func test_move_ap_cost():
-	# Fallout 2: Move 1 hex = 1 AP
+	# RADZONE: Move 1 hex = 1 AP
 	# Fixed: 1 AP base, 2 AP with crippled leg
 	
 	# Test normal movement
@@ -80,7 +80,7 @@ func test_move_ap_cost():
 	})
 	
 	# Test crippled leg movement
-	var move_cost_crippled = 2  # Fixed in combat_system.gd: Fallout 2: 2 AP with crippled leg
+	var move_cost_crippled = 2  # Fixed in combat_system.gd: RADZONE: 2 AP with crippled leg
 	var passed_crippled = move_cost_crippled == 2
 	_test_results.append({
 		"name": "Move AP (crippled leg)",
@@ -90,8 +90,8 @@ func test_move_ap_cost():
 	})
 
 func test_attack_ap_costs():
-	# Test weapon AP costs against Fallout 2 reference
-	# Fallout 2 typical weapon AP costs:
+	# Test weapon AP costs against RADZONE reference
+	# RADZONE typical weapon AP costs:
 	# Knife/Unarmed: 3-4 AP
 	# Pistols: 4-5 AP
 	# Rifles: 5-6 AP
@@ -129,7 +129,7 @@ func test_attack_ap_costs():
 			})
 
 func test_aimed_shot_ap_cost():
-	# Vanilla: aiming adds a FLAT +1 AP to the weapon's normal cost
+	# Legacy: aiming adds a FLAT +1 AP to the weapon's normal cost
 	# (item.cc:1706-1708: if (aiming) actionPoints += 1;), NOT a 1.5x multiplier.
 	var attacker = {"ap": 10, "stats": {}, "derived": {}, "team": "enemy"}
 	
@@ -147,7 +147,7 @@ func test_aimed_shot_ap_cost():
 			"expected": expected,
 			"actual": actual,
 			"passed": actual == expected,
-			"note": "vanilla item.cc:1706-1708: base " + str(base) + " + 1 flat"
+			"note": "legacy item.cc:1706-1708: base " + str(base) + " + 1 flat"
 		})
 		
 		# Sanity: unaimed cost must stay the weapon's base AP cost.
@@ -161,7 +161,7 @@ func test_aimed_shot_ap_cost():
 		})
 
 func test_burst_fire_ap_cost():
-	# Fallout 2: Burst fire = 5-6 AP (typically fixed cost, not multiplier)
+	# RADZONE: Burst fire = 5-6 AP (typically fixed cost, not multiplier)
 	# Current: weapon ap_cost * 2.0
 	
 	var weapon_data = load_weapon_data()
@@ -180,18 +180,18 @@ func test_burst_fire_ap_cost():
 			var data = weapon_data[weapon.id]
 			# Current implementation uses 2x multiplier
 			var actual = int(data.ap_cost * 2.0)
-			# Fallout 2 reference: 5-6 AP for burst
+			# RADZONE reference: 5-6 AP for burst
 			var passed = actual >= 5 and actual <= 6
 			_test_results.append({
 				"name": "Burst Fire AP (" + weapon.id + ")",
 				"expected": "5-6",
 				"actual": actual,
 				"passed": passed,
-				"note": "Current uses 2x multiplier, Fallout 2 uses fixed 5-6 AP"
+				"note": "Current uses 2x multiplier, RADZONE uses fixed 5-6 AP"
 			})
 
 func test_reload_ap_cost():
-	# Fallout 2: Reload = 2-4 AP
+	# RADZONE: Reload = 2-4 AP
 	# Current: weapon reload_ap_cost (2-6 AP)
 	
 	var weapon_data = load_weapon_data()
@@ -209,7 +209,7 @@ func test_reload_ap_cost():
 			})
 
 func test_use_item_ap_cost():
-	# Fallout 2: Use item = 3-4 AP
+	# RADZONE: Use item = 3-4 AP
 	# Current: 4 AP hardcoded
 	
 	var use_item_cost = 4  # Hardcoded in combat_system.gd line 575
@@ -222,7 +222,7 @@ func test_use_item_ap_cost():
 	})
 
 func test_called_shot_ap_multipliers():
-	# Vanilla has NO per-body-part AP cost: aiming at ANY location costs the weapon's
+	# Legacy has NO per-body-part AP cost: aiming at ANY location costs the weapon's
 	# normal AP cost + 1 flat (item.cc:1706-1708). The former BODY_PART_DATA ap_mult
 	# table (HEAD 1.4, EYES 1.6, ...) was an invented multiplier and has been removed.
 	var attacker = {"ap": 10, "stats": {}, "derived": {}, "team": "enemy"}
@@ -250,11 +250,11 @@ func test_called_shot_ap_multipliers():
 			"expected": expected_cost,
 			"actual": actual_cost,
 			"passed": actual_cost == expected_cost,
-			"note": "vanilla: base " + str(base) + " + 1 flat, no per-location cost"
+			"note": "legacy: base " + str(base) + " + 1 flat, no per-location cost"
 		})
 
 func test_ap_pool_per_turn():
-	# Fallout 2: AP pool per turn = 5-15+ (based on AG and perks)
+	# RADZONE: AP pool per turn = 5-15+ (based on AG and perks)
 	# Test max AP for various agility values with perks
 	
 	var test_cases = [
@@ -335,7 +335,7 @@ func print_results():
 	print("Total:  " + str(passed + failed))
 	
 	if failed == 0:
-		print("\n🎉 ALL TESTS PASSED - AP System matches Fallout 2 reference!")
+		print("\n🎉 ALL TESTS PASSED - AP System matches RADZONE reference!")
 	else:
 		print("\n⚠️  " + str(failed) + " test(s) failed - AP System needs correction")
 	

@@ -31,8 +31,8 @@ func _run() -> void:
 		{"item_id": "lockpick_set", "amount": 3},
 		{"item_id": "laser_pistol", "amount": 1},
 		{"item_id": "pump_shotgun", "amount": 1},
-		{"item_id": "stimpak", "amount": 4},
-		{"item_id": "mentats", "amount": 2},
+		{"item_id": "stimshot", "amount": 4},
+		{"item_id": "cortex", "amount": 2},
 		{"item_id": "9mm_standard", "amount": 24},
 	]
 	for p in picks:

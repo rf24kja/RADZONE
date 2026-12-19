@@ -53,33 +53,34 @@
 
 ## Correct Development Objective
 
-**This is a Fallout 2 adaptation, NOT an original IP inspired by Fallout.**
+**RADZONE — публикуемая игра с оригинальным IP (решение владельца, 2026-12-17).**
+Fallout 2 — только исследовательский референс механик; Fallout-имена, тексты, аудио, изображения и прочий чужой IP в проекте запрещены. Реестр канонических замен и запрещённых токенов: `docs/IP_REGISTRY.md`; автотест: `tests/test_ip_hygiene.gd`.
 
-### Preserve Original Fallout 2 Foundations
+### Preserve Proven Mechanics (not third-party IP)
 - SPECIAL and all related calculations
 - Character creation, traits, perks, skills, leveling
 - Combat mechanics and action points
 - Damage, DT/DR, critical hits, aimed attacks
-- Original weapons, ammunition, armor statistics
+- Weapon, ammunition, armor statistics (RADZONE names/stats)
 - Inventory and equipment behavior
 - NPC interaction and AI
 - Dialogue and quests
-- Original locations and world structure
-- Reputation and factions
+- Locations and world structure (original setting)
+- Reputation and factions (original: Iron Order, Directive, Bunker 9, Crossroads, Ashfall, North Road)
 - Companions and world states
 - Saving and loading
-- Original gameplay logic and balance
+- Gameplay logic and balance
 
 ### Allowed Improvements
 - Complete graphical modernization
-- High-quality assets and character animations
+- High-quality original assets and character animations
 - Cinematic effects and lighting
 - Mobile-oriented user interface
 - Touchscreen controls
 - Performance optimization
 - New weapons, equipment, quests, characters, locations
 
-**New content extends the original foundation. It must not replace, weaken, or simplify it.**
+**New content uses only RADZONE naming and lore. Mechanics reference preserves behavior; IP reference is forbidden.**
 
 ## Engine & Version Information
 
@@ -110,7 +111,7 @@ Before **any** art-generation request, image extraction, or GitHub publication:
    - Examples: `fix(android): correct APK signing`, `feat(combat): align AP calculations`
 4. **Before push**: Inspect diff → Check secrets → Run tests → Commit → Push → Verify remote
 5. **Frequency**: After every meaningful verified milestone + end of session
-6. **Never**: Force-push, rewrite history, push broken builds
+6. **Never**: Force-push, rewrite history, push broken builds (исключение — только явно одобренная владельцем операция, например C2 переписывание истории от 2026-12-18)
 
 ## Build & Test Commands
 
@@ -121,7 +122,7 @@ C:/tools/Godot/4.7.2/godot/Godot_v4.7.2-stable_win64_console.exe
 # Проверить, что проект открывается
 godot --headless --path . --quit
 
-# Все тесты (41 файл, 0 падений на 2026-12-17)
+# Все тесты (43 файла, 0 падений на 2026-12-19)
 powershell -ExecutionPolicy Bypass -File scripts/tools/run_all_tests.ps1
 
 # Один тест

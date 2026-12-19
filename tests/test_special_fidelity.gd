@@ -1,7 +1,7 @@
 extends SceneTree
 
-# Fallout 2 SPECIAL Derived Stats Fidelity Tests
-# Tests all derived stat calculations against original Fallout 2 reference formulas
+# RADZONE SPECIAL Derived Stats Fidelity Tests
+# Tests all derived stat calculations against original RADZONE reference formulas
 
 class_name SpecialFidelityTests
 
@@ -22,7 +22,7 @@ func load_systems():
 	_character_system = char_script.new()
 
 func run_all_tests():
-	print("=== FALLOUT 2 SPECIAL DERIVED STATS FIDELITY TESTS ===\n")
+	print("=== RADZONE 2 SPECIAL DERIVED STATS FIDELITY TESTS ===\n")
 	
 	test_max_hp_formula()
 	test_max_ap_formula()
@@ -40,11 +40,11 @@ func run_all_tests():
 	print_results()
 
 func test_max_hp_formula():
-	# Fallout 2: HP = 15 + ST + EN*2 + (Lv-1)*(2+EN/2) (stat.cc:554-578)
-	# This test verifies the authoritative Fallout 2 formula
+	# RADZONE: HP = 15 + ST + EN*2 + (Lv-1)*(2+EN/2) (stat.cc:554-578)
+	# This test verifies the authoritative RADZONE formula
 	
 	var test_cases = [
-		# {might, vigor, level, expected_fallout2, description}
+		# {might, vigor, level, expected_radzone, description}
 		{"might": 5, "vigor": 5, "level": 1, "expected": 15 + 5 + 10 + 0*(3+2), "desc": "Average stats L1"},
 		{"might": 10, "vigor": 10, "level": 1, "expected": 15 + 10 + 20 + 0*(3+5), "desc": "Max stats L1"},
 		{"might": 1, "vigor": 1, "level": 1, "expected": 15 + 1 + 2 + 0*(3+0), "desc": "Min stats L1"},
@@ -59,11 +59,11 @@ func test_max_hp_formula():
 		
 		_test_results.append({
 			"name": "Max HP " + case.desc,
-			"formula": "Fallout 2: 15+ST+EN*2+Lv*(2+EN/2)",
+			"formula": "RADZONE: 15+ST+EN*2+Lv*(2+EN/2)",
 			"expected": expected,
 			"actual": actual,
 			"passed": passed,
-			"note": "Fallout 2 reference formula (get_derived_stats default level=1)"
+			"note": "RADZONE reference formula (get_derived_stats default level=1)"
 		})
 	
 	# Test level scaling using internal character data (not get_derived_stats which defaults to level=1)
@@ -74,16 +74,16 @@ func test_max_hp_formula():
 	char.character_data.special.vigor = 5
 	char._recalculate_derived_stats()
 	var actual_l10 = char.character_data.max_hp
-	# Fallout 2: HP = 15 + ST + EN*2 + (Lv-1)*(2+EN/2) (stat.cc:554-578)
+	# RADZONE: HP = 15 + ST + EN*2 + (Lv-1)*(2+EN/2) (stat.cc:554-578)
 	# L10: 15 + 5 + 10 + 9*(2+2) = 30 + 36 = 66
 	var expected_l10 = 15 + 5 + 10 + 9*(2+2)
 	_test_results.append({
 		"name": "Max HP Average stats L10 (internal)",
-		"formula": "Fallout 2: 15+ST+EN*2+(Lv-1)*(2+EN/2)",
+		"formula": "RADZONE: 15+ST+EN*2+(Lv-1)*(2+EN/2)",
 		"expected": expected_l10,
 		"actual": actual_l10,
 		"passed": actual_l10 == expected_l10,
-		"note": "Fallout 2 reference formula via internal _recalculate_derived_stats"
+		"note": "RADZONE reference formula via internal _recalculate_derived_stats"
 	})
 	
 	char.character_data.level = 20
@@ -95,11 +95,11 @@ func test_max_hp_formula():
 	var expected_l20 = 15 + 10 + 20 + 19*(2+5)
 	_test_results.append({
 		"name": "Max HP Max stats L20 (internal)",
-		"formula": "Fallout 2: 15+ST+EN*2+(Lv-1)*(2+EN/2)",
+		"formula": "RADZONE: 15+ST+EN*2+(Lv-1)*(2+EN/2)",
 		"expected": expected_l20,
 		"actual": actual_l20,
 		"passed": actual_l20 == expected_l20,
-		"note": "Fallout 2 reference formula via internal _recalculate_derived_stats"
+		"note": "RADZONE reference formula via internal _recalculate_derived_stats"
 	})
 	
 	char.character_data.level = 5
@@ -111,15 +111,15 @@ func test_max_hp_formula():
 	var expected_l5 = 15 + 6 + 12 + 4*(2+3)
 	_test_results.append({
 		"name": "Max HP VIG=6 L5 (internal)",
-		"formula": "Fallout 2: 15+ST+EN*2+(Lv-1)*(2+EN/2)",
+		"formula": "RADZONE: 15+ST+EN*2+(Lv-1)*(2+EN/2)",
 		"expected": expected_l5,
 		"actual": actual_l5,
 		"passed": actual_l5 == expected_l5,
-		"note": "Fallout 2 reference formula via internal _recalculate_derived_stats"
+		"note": "RADZONE reference formula via internal _recalculate_derived_stats"
 	})
 
 func test_max_ap_formula():
-	# Fallout 2: AP = 5 + AG/2 (round down)
+	# RADZONE: AP = 5 + AG/2 (round down)
 	# Current Godot: 5 + DEX/2 (DEX = AG equivalent)
 	
 	var test_cases = [
@@ -143,14 +143,14 @@ func test_max_ap_formula():
 		
 		_test_results.append({
 			"name": "Max AP (DEX=" + str(case.dexterity) + ")",
-			"formula": "Fallout 2: 5 + AG/2 (round down)",
+			"formula": "RADZONE: 5 + AG/2 (round down)",
 			"expected": case.expected,
 			"actual": actual,
 			"passed": passed
 		})
 
 func test_healing_rate():
-	# Fallout 2: Healing Rate = EN/3 (round down)
+	# RADZONE: Healing Rate = EN/3 (round down)
 	# Current Godot: VIG/3 (VIG = EN equivalent)
 	
 	var test_cases = [
@@ -174,14 +174,14 @@ func test_healing_rate():
 		
 		_test_results.append({
 			"name": "Healing Rate (VIG=" + str(case.vigor) + ")",
-			"formula": "Fallout 2: max(1, EN/3) (round down)",
+			"formula": "RADZONE: max(1, EN/3) (round down)",
 			"expected": case.expected,
 			"actual": actual,
 			"passed": passed
 		})
 
 func test_poison_resistance():
-	# Fallout 2: Poison Resist = EN * 5
+	# RADZONE: Poison Resist = EN * 5
 	# Current Godot: VIG * 5
 	
 	var test_cases = [
@@ -198,14 +198,14 @@ func test_poison_resistance():
 		
 		_test_results.append({
 			"name": "Poison Resistance (VIG=" + str(case.vigor) + ")",
-			"formula": "Fallout 2: EN * 5",
+			"formula": "RADZONE: EN * 5",
 			"expected": case.expected,
 			"actual": actual,
 			"passed": passed
 		})
 
 func test_radiation_resistance():
-	# Fallout 2: Rad Resist = EN * 2 + Armor bonus
+	# RADZONE: Rad Resist = EN * 2 + Armor bonus
 	# Current Godot: VIG * 2 (base only, no armor)
 	
 	var test_cases = [
@@ -222,7 +222,7 @@ func test_radiation_resistance():
 		
 		_test_results.append({
 			"name": "Radiation Resistance Base (VIG=" + str(case.vigor) + ")",
-			"formula": "Fallout 2: EN * 2 (base, +Armor)",
+			"formula": "RADZONE: EN * 2 (base, +Armor)",
 			"expected": case.expected,
 			"actual": actual,
 			"passed": passed,
@@ -230,7 +230,7 @@ func test_radiation_resistance():
 		})
 
 func test_sequence():
-	# Fallout 2: Sequence = PE * 2
+	# RADZONE: Sequence = PE * 2
 	# Current Godot: AW * 2 (AW = PE equivalent)
 	
 	var test_cases = [
@@ -247,14 +247,14 @@ func test_sequence():
 		
 		_test_results.append({
 			"name": "Sequence (AW=" + str(case.awareness) + ")",
-			"formula": "Fallout 2: PE * 2",
+			"formula": "RADZONE: PE * 2",
 			"expected": case.expected,
 			"actual": actual,
 			"passed": passed
 		})
 
 func test_critical_chance():
-	# Fallout 2: Crit Chance = LK% (base) + Perks (e.g. More Criticals)
+	# RADZONE: Crit Chance = LK% (base) + Perks (e.g. More Criticals)
 	# Now Godot: FOR% (perks added elsewhere)
 	
 	var test_cases = [
@@ -278,15 +278,15 @@ func test_critical_chance():
 		
 		_test_results.append({
 			"name": "Critical Chance (FOR=" + str(case.fortune) + ")",
-			"formula": "Fallout 2: LK + Perks",
+			"formula": "RADZONE: LK + Perks",
 			"expected": case.expected,
 			"actual": actual,
 			"passed": passed,
-			"note": "Fallout 2 reference formula (perks not included in base)"
+			"note": "RADZONE reference formula (perks not included in base)"
 		})
 
 func test_carry_weight():
-	# Fallout 2: Carry Weight = 25 + ST * 25
+	# RADZONE: Carry Weight = 25 + ST * 25
 	# Current Godot: 25 + ST * 25
 	
 	var test_cases = [
@@ -307,7 +307,7 @@ func test_carry_weight():
 		var note = "Implemented" if has_carry_weight else "MISSING from get_derived_stats"
 		_test_results.append({
 			"name": "Carry Weight (Might=" + str(case.might) + ")",
-			"formula": "Fallout 2: 25 + ST*25",
+			"formula": "RADZONE: 25 + ST*25",
 			"expected": case.expected,
 			"actual": actual,
 			"passed": passed,
@@ -315,7 +315,7 @@ func test_carry_weight():
 		})
 
 func test_melee_damage():
-	# Fallout 2: Melee Damage = max(1, ST - 5)
+	# RADZONE: Melee Damage = max(1, ST - 5)
 	# Current Godot: max(1, ST - 5)
 	
 	var test_cases = [
@@ -340,7 +340,7 @@ func test_melee_damage():
 		var note = "Implemented" if has_melee_damage else "MISSING from get_derived_stats"
 		_test_results.append({
 			"name": "Melee Damage (Might=" + str(case.might) + ")",
-			"formula": "Fallout 2: max(1, ST-5) + perks",
+			"formula": "RADZONE: max(1, ST-5) + perks",
 			"expected": case.expected,
 			"actual": actual,
 			"passed": passed,
@@ -348,7 +348,7 @@ func test_melee_damage():
 		})
 
 func test_level_up_hp_gain():
-	# Fallout 2: HP gain on level up = 2 + VIG/2 (round down) + Lifegiver perk (+4 per rank)
+	# RADZONE: HP gain on level up = 2 + VIG/2 (round down) + Lifegiver perk (+4 per rank)
 	# Current Godot: 2 + VIG/2 + Lifegiver (+4 per rank)
 	
 	var test_cases = [
@@ -371,7 +371,7 @@ func test_level_up_hp_gain():
 		
 		_test_results.append({
 			"name": "Level-up HP Gain (VIG=" + str(case.vigor) + ", Lifegiver=" + str(case.perk_lifegiver) + ")",
-			"formula": "Fallout 2: 2 + EN/2 + Lifegiver*4",
+			"formula": "RADZONE: 2 + EN/2 + Lifegiver*4",
 			"expected": case.expected,
 			"actual": hp_gain,
 			"passed": passed
@@ -388,7 +388,7 @@ func test_skill_points_per_level():
 		var sp = Rules.skill_points_per_level({"intellect": case.intellect}, case.perks, case.traits)
 		_test_results.append({
 			"name": "Skill Points/Level (" + case.name + ")",
-			"formula": "Fallout 2: 5 + 2*INT + Educated*2 + Skilled*5 - Gifted*5",
+			"formula": "RADZONE: 5 + 2*INT + Educated*2 + Skilled*5 - Gifted*5",
 			"expected": case.expected,
 			"actual": sp,
 			"passed": sp == case.expected
@@ -504,7 +504,7 @@ func print_results():
 	print("Total:  " + str(passed + failed))
 	
 	if failed == 0:
-		print("\n🎉 ALL TESTS PASSED - SPECIAL Derived Stats match Fallout 2 reference!")
+		print("\n🎉 ALL TESTS PASSED - SPECIAL Derived Stats match RADZONE reference!")
 	else:
 		print("\n⚠️  " + str(failed) + " test(s) failed - SPECIAL Derived Stats need correction")
 	

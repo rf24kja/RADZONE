@@ -18,7 +18,7 @@ extends RefCounted
 ## Packaged copy of the generated data (gitignored, bundled at build time).
 const DEFAULT_PATH := "res://licensed_data/generated/worldmap_data.json"
 ## Same data staged under user:// by a dev run of the generator.
-const FALLBACK_USER_PATH := "user://fallout2_data/worldmap_data.json"
+const FALLBACK_USER_PATH := "user://radzone_data/worldmap_data.json"
 
 ## Where the last successful load actually read from ("" when unavailable).
 var _source: String = ""

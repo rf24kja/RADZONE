@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Verifies the Fallout 2 death flow: lethal damage, radiation death
+## Verifies the RADZONE death flow: lethal damage, radiation death
 ## (critter.cc:598-612), the death overlay and its actions.
 
 var _passed := 0

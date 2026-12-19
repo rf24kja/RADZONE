@@ -1,7 +1,7 @@
 extends SceneTree
 
-# Fallout 2 Critical Hit / Critical Failure Fidelity Tests
-# Vanilla reference: fallout2-ce src/combat.cc
+# RADZONE Critical Hit / Critical Failure Fidelity Tests
+# Legacy reference: radzone-ce src/combat.cc
 #   gCriticalHitTables            combat.cc:189-1786
 #   gPlayerCriticalHitTable       combat.cc:1791-1864
 #   _cf_table                     combat.cc:1875-1883
@@ -38,7 +38,7 @@ func _on_action_performed(_attacker_id, _action, _target_id, result):
 	_last_result = result
 
 func run_all_tests():
-	print("=== FALLOUT 2 CRITICAL HIT FIDELITY TESTS (Vanilla Tables) ===\n")
+	print("=== RADZONE 2 CRITICAL HIT FIDELITY TESTS (Legacy Tables) ===\n")
 	
 	test_table_structure()
 	test_man_table_spot_checks()
@@ -127,7 +127,7 @@ func test_table_structure():
 		"expected": 19,
 		"actual": tables.size(),
 		"passed": tables.size() == 19,
-		"note": "combat.cc:189 (KillType enum order, 19 vanilla types)"
+		"note": "combat.cc:189 (KillType enum order, 19 legacy types)"
 	})
 	
 	var nine_locations = true
@@ -190,9 +190,9 @@ func test_man_table_spot_checks():
 	})
 
 func test_non_man_table_differs():
-	# SUPER_MUTANT HEAD is the vanilla mutant row, not a MAN fallback:
+	# MUTANT_BRUTE HEAD is the legacy mutant row, not a MAN fallback:
 	# {4,DAM_BYPASS,STAT_ENDURANCE,-1,DAM_KNOCKED_DOWN,5301} where MAN has stat_mod 0.
-	var sm_head = _combat_system._crit_tables["SUPER_MUTANT"]["HEAD"]
+	var sm_head = _combat_system._crit_tables["MUTANT_BRUTE"]["HEAD"]
 	var man_head = _combat_system._crit_tables["MAN"]["HEAD"]
 	var sm_ok = int(sm_head[1]["damage_multiplier"]) == 4 \
 		and str(sm_head[1]["stat_check"]) == "STAT_ENDURANCE" \
@@ -201,14 +201,14 @@ func test_non_man_table_differs():
 		and int(sm_head[5]["damage_multiplier"]) == 6 \
 		and str(sm_head[5]["effect_flags"]) == "DAM_DEAD"
 	_test_results.append({
-		"name": "SUPER_MUTANT HEAD differs from MAN (no fallback)",
+		"name": "MUTANT_BRUTE HEAD differs from MAN (no fallback)",
 		"expected": "HEAD[1] mult 4 / STAT_ENDURANCE-1 / DAM_KNOCKED_DOWN",
 		"actual": "HEAD[1] mult " + str(sm_head[1]["damage_multiplier"]) + " / " + str(sm_head[1]["stat_check"]) + str(sm_head[1]["stat_mod"]) + " / " + str(sm_head[1]["failure_effect"]),
 		"passed": sm_ok,
-		"note": "combat.cc SUPER_MUTANT block; MAN stat_mod is 0 there"
+		"note": "combat.cc MUTANT_BRUTE block; MAN stat_mod is 0 there"
 	})
 	_test_results.append({
-		"name": "MAN and SUPER_MUTANT tables are distinct objects",
+		"name": "MAN and MUTANT_BRUTE tables are distinct objects",
 		"expected": true,
 		"actual": man_head[1]["stat_mod"] != sm_head[1]["stat_mod"],
 		"passed": int(man_head[1]["stat_mod"]) != int(sm_head[1]["stat_mod"]),
@@ -272,7 +272,7 @@ func test_critical_failure_table():
 
 func test_massive_stat_check():
 	# MAN HEAD[1]: {4, DAM_BYPASS, STAT_ENDURANCE, 0, DAM_KNOCKED_OUT, ...}
-	# Vanilla combat.cc:4134-4139: if massiveCriticalStat != -1 and the defender's
+	# Legacy combat.cc:4134-4139: if massiveCriticalStat != -1 and the defender's
 	# statRoll <= ROLL_FAILURE, the massive flags are added on top of the normal flags.
 	var entry = _combat_system._crit_tables["MAN"]["HEAD"][1]
 	var attacker = {"id": "crit_attacker", "hp": 50, "ap": 10, "stats": {}}
@@ -385,7 +385,7 @@ func test_called_shot_ap_and_part_names():
 		"expected": 6,
 		"actual": ap_cost,
 		"passed": ap_cost == 6,
-		"note": "no per-location multiplier in vanilla"
+		"note": "no per-location multiplier in legacy"
 	})
 	
 	var names = {0: "HEAD", 1: "TORSO", 2: "LEFT_ARM", 3: "RIGHT_ARM", 4: "LEFT_LEG", 5: "RIGHT_LEG", 6: "EYES", 7: "GROIN"}
@@ -402,7 +402,7 @@ func test_called_shot_ap_and_part_names():
 		"expected": str(names),
 		"actual": str(got),
 		"passed": names_ok,
-		"note": "_get_hit_location_name maps BodyPart -> vanilla table key (old array was shifted)"
+		"note": "_get_hit_location_name maps BodyPart -> legacy table key (old array was shifted)"
 	})
 
 # ---------------------------------------------------------------- jinxed scope
@@ -444,7 +444,7 @@ func test_jinxed_player_scope():
 
 func test_jinxed_npc_scope_ignored():
 	# A non-player participant carrying "jinxed" in its own trait dict must not upgrade.
-	# (The vanilla margin rule from random.cc:101-131 still applies, so the assertion is
+	# (The legacy margin rule from random.cc:101-131 still applies, so the assertion is
 	# that NO critical failure has source == "jinxed".)
 	seed(31337)
 	var stats = {"might": 5, "awareness": 0, "vigor": 5, "presence": 5, "intellect": 5, "dexterity": 5, "fortune": 1}

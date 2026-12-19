@@ -26,7 +26,7 @@
     {
       "item_id": "38_jhp",
       "display_name": ".38 JHP",
-      "description": "Jacketed Hollow Point .38 rounds. Devastating against unarmored targets, nearly useless against armor. Vanilla: dmg_mult=2, dmg_div=1, dr_mod=+25, ac_mod=+25.",
+      "description": "Jacketed Hollow Point .38 rounds. Devastating against unarmored targets, nearly useless against armor. Legacy: dmg_mult=2, dmg_div=1, dr_mod=+25, ac_mod=+25.",
       "category": "AMMO",
       "icon_path": "res://assets/ui/icons/ammo_38_jhp.png",
       "weight": 0.1,
@@ -49,7 +49,7 @@
     {
       "item_id": "38_ap",
       "display_name": ".38 AP",
-      "description": "Armor Piercing .38 rounds. Reduced raw damage but significantly better armor penetration. Vanilla: dmg_mult=1, dmg_div=2, dr_mod=-25, ac_mod=-25.",
+      "description": "Armor Piercing .38 rounds. Reduced raw damage but significantly better armor penetration. Legacy: dmg_mult=1, dmg_div=2, dr_mod=-25, ac_mod=-25.",
       "category": "AMMO",
       "icon_path": "res://assets/ui/icons/ammo_38_ap.png",
       "weight": 0.1,
@@ -95,7 +95,7 @@
     {
       "item_id": "9mm_jhp",
       "display_name": "9mm JHP",
-      "description": "9mm Jacketed Hollow Point. High expansion, poor armor penetration. Anti-personnel specialist. Vanilla: dmg_mult=2, dmg_div=1, dr_mod=+25, ac_mod=+25.",
+      "description": "9mm Jacketed Hollow Point. High expansion, poor armor penetration. Anti-personnel specialist. Legacy: dmg_mult=2, dmg_div=1, dr_mod=+25, ac_mod=+25.",
       "category": "AMMO",
       "icon_path": "res://assets/ui/icons/ammo_9mm_jhp.png",
       "weight": 0.1,
@@ -118,7 +118,7 @@
     {
       "item_id": "9mm_ap",
       "display_name": "9mm AP",
-      "description": "9mm Armor Piercing. Steel core penetrates armor effectively. Reduced damage against soft targets. Vanilla: dmg_mult=1, dmg_div=2, dr_mod=-25, ac_mod=-25.",
+      "description": "9mm Armor Piercing. Steel core penetrates armor effectively. Reduced damage against soft targets. Legacy: dmg_mult=1, dmg_div=2, dr_mod=-25, ac_mod=-25.",
       "category": "AMMO",
       "icon_path": "res://assets/ui/icons/ammo_9mm_ap.png",
       "weight": 0.1,
@@ -164,7 +164,7 @@
     {
       "item_id": "10mm_jhp",
       "display_name": "10mm JHP",
-      "description": "10mm Hollow Point. Massive expansion on impact. Devastating against unarmored targets. Vanilla: dmg_mult=2, dmg_div=1, dr_mod=+25, ac_mod=+25.",
+      "description": "10mm Hollow Point. Massive expansion on impact. Devastating against unarmored targets. Legacy: dmg_mult=2, dmg_div=1, dr_mod=+25, ac_mod=+25.",
       "category": "AMMO",
       "icon_path": "res://assets/ui/icons/ammo_10mm_jhp.png",
       "weight": 0.15,
@@ -187,7 +187,7 @@
     {
       "item_id": "10mm_ap",
       "display_name": "10mm AP",
-      "description": "10mm Armor Piercing with tungsten core. Excellent armor penetration. Standard issue for elite units. Vanilla: dmg_mult=1, dmg_div=2, dr_mod=-25, ac_mod=-25.",
+      "description": "10mm Armor Piercing with tungsten core. Excellent armor penetration. Standard issue for elite units. Legacy: dmg_mult=1, dmg_div=2, dr_mod=-25, ac_mod=-25.",
       "category": "AMMO",
       "icon_path": "res://assets/ui/icons/ammo_10mm_ap.png",
       "weight": 0.15,
@@ -233,7 +233,7 @@
     {
       "item_id": "44_jhp",
       "display_name": ".44 JHP",
-      "description": ".44 Magnum Hollow Point. Massive cavity expansion. One-shot stop against unarmored targets. Vanilla: dmg_mult=2, dmg_div=1, dr_mod=+25, ac_mod=+25.",
+      "description": ".44 Magnum Hollow Point. Massive cavity expansion. One-shot stop against unarmored targets. Legacy: dmg_mult=2, dmg_div=1, dr_mod=+25, ac_mod=+25.",
       "category": "AMMO",
       "icon_path": "res://assets/ui/icons/ammo_44_jhp.png",
       "weight": 0.2,
@@ -256,7 +256,7 @@
     {
       "item_id": "44_ap",
       "display_name": ".44 AP",
-      "description": ".44 Magnum Armor Piercing with depleted uranium core. Penetrates the heaviest armor. Extremely rare. Vanilla: dmg_mult=1, dmg_div=2, dr_mod=-25, ac_mod=-25.",
+      "description": ".44 Magnum Armor Piercing with depleted uranium core. Penetrates the heaviest armor. Extremely rare. Legacy: dmg_mult=1, dmg_div=2, dr_mod=-25, ac_mod=-25.",
       "category": "AMMO",
       "icon_path": "res://assets/ui/icons/ammo_44_ap.png",
       "weight": 0.2,
@@ -302,7 +302,7 @@
     {
       "item_id": "308_ap",
       "display_name": ".308 AP",
-      "description": ".308 Armor Piercing with steel core. Maintains velocity at range while penetrating armor. Vanilla: dmg_mult=1, dmg_div=2, dr_mod=-25, ac_mod=-25.",
+      "description": ".308 Armor Piercing with steel core. Maintains velocity at range while penetrating armor. Legacy: dmg_mult=1, dmg_div=2, dr_mod=-25, ac_mod=-25.",
       "category": "AMMO",
       "icon_path": "res://assets/ui/icons/ammo_308_ap.png",
       "weight": 0.25,
@@ -348,7 +348,7 @@
     {
       "item_id": "556_ap",
       "display_name": "5.56 AP",
-      "description": "5.56 Armor Piercing (M995 spec). Green-tip penetrator. Excellent against modern body armor. Vanilla: dmg_mult=1, dmg_div=2, dr_mod=-25, ac_mod=-25.",
+      "description": "5.56 Armor Piercing (M995 spec). Green-tip penetrator. Excellent against modern body armor. Legacy: dmg_mult=1, dmg_div=2, dr_mod=-25, ac_mod=-25.",
       "category": "AMMO",
       "icon_path": "res://assets/ui/icons/ammo_556_ap.png",
       "weight": 0.12,
@@ -469,18 +469,18 @@
       "capacity": 20
     },
     {
-      "item_id": "microfusion_cell",
-      "display_name": "Microfusion Cell",
-      "description": "Standard microfusion cell. Powers energy weapons with stable output. The workhorse of energy ammunition.",
+      "item_id": "ion_cell",
+      "display_name": "Ion Cell",
+      "description": "Standard ion cell. Powers energy weapons with stable output. The workhorse of energy ammunition.",
       "category": "AMMO",
-      "icon_path": "res://assets/ui/icons/ammo_microfusion_cell.png",
+      "icon_path": "res://assets/ui/icons/ammo_ion_cell.png",
       "weight": 0.05,
       "value": 20,
       "is_stackable": true,
       "max_stack_size": 50,
       "is_quest_item": false,
       "caliber": "Energy",
-      "ammo_class": "MICROFUSION",
+      "ammo_class": "ION_CELL",
       "compatible_weapons": ["laser_pistol", "laser_rifle", "plasma_rifle", "gauss_rifle", "vibro_blade"],
       "damage_multiplier": 1,
       "damage_divisor": 1,
@@ -489,21 +489,21 @@
       "damage_type_override": -1,
       "special_effect": "NONE",
       "effect_magnitude": 0.0,
-      "visual_asset": "res://assets/ammo/microfusion_cell.glb"
+      "visual_asset": "res://assets/ammo/ion_cell.glb"
     },
     {
-      "item_id": "microfusion_overcharge",
-      "display_name": "Microfusion Overcharge",
-      "description": "Overcharged microfusion cell. 30% more damage but unstable. Risk of weapon damage. Red glow indicates volatility.",
+      "item_id": "ion_overcharge",
+      "display_name": "Ion Overcharge",
+      "description": "Overcharged ion cell. 30% more damage but unstable. Risk of weapon damage. Red glow indicates volatility.",
       "category": "AMMO",
-      "icon_path": "res://assets/ui/icons/ammo_microfusion_overcharge.png",
+      "icon_path": "res://assets/ui/icons/ammo_ion_overcharge.png",
       "weight": 0.05,
       "value": 60,
       "is_stackable": true,
       "max_stack_size": 50,
       "is_quest_item": false,
       "caliber": "Energy",
-      "ammo_class": "MICROFUSION",
+      "ammo_class": "ION_CELL",
       "compatible_weapons": ["laser_pistol", "laser_rifle", "plasma_rifle", "gauss_rifle", "vibro_blade"],
       "damage_multiplier": 13,
       "damage_divisor": 10,
@@ -512,7 +512,7 @@
       "damage_type_override": -1,
       "special_effect": "NONE",
       "effect_magnitude": 0.0,
-      "visual_asset": "res://assets/ammo/microfusion_overcharge.glb",
+      "visual_asset": "res://assets/ammo/ion_overcharge.glb",
       "weapon_damage_chance": 0.05
     }
   ]

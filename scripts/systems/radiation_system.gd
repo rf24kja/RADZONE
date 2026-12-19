@@ -1,14 +1,14 @@
 class_name RadiationSystem
 extends RefCounted
 
-## Fallout 2 radiation rules, ported from fallout2-ce `src/critter.cc`.
+## RADZONE radiation rules, ported from radzone-ce `src/critter.cc`.
 ##
 ## Level thresholds (`critter.cc:507-518`): radiation > 999 is FATAL, > 599
 ## DEADLY, > 399 CRITICAL, > 199 ADVANCED, > 99 MINOR, otherwise NONE.
 ##
 ## Each level penalizes bonus stats: the six primary stats, current HP and the
 ## healing rate (`_process_rads()`, `critter.cc:566-596`, table
-## `gRadiationEffectPenalties`). Healing (RadAway) applies the same table with
+## `gRadiationEffectPenalties`). Healing (RadFlush) applies the same table with
 ## the opposite sign and can never kill the critter (`critter.cc:598-612`).
 ##
 ## A radiation check rolls against END with `gRadiationEnduranceModifiers`

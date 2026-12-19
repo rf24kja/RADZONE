@@ -3,7 +3,7 @@ class_name LevelUpUI
 
 ## Level-up screen: spend skill points and pick perks.
 ##
-## The vanilla rules already live in CharacterSystem (skill cap 300,
+## The legacy rules already live in CharacterSystem (skill cap 300,
 ## unspent_skill_points / unspent_perk_points, perk requirements in
 ## _update_available_perks / acquire_perk). This screen only exposes them:
 ## GameManager shows it when a level-up grants points, and every press goes

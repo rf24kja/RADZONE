@@ -123,6 +123,6 @@ animations = [{
 "texture": SubResource("AtlasTexture_7ay0w")
 }],
 "loop": 1,
-"name": &"armor_enclave_power_armor",
+"name": &"armor_directive_power_armor",
 "speed": 5.0
 }]

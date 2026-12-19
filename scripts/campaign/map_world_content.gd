@@ -28,7 +28,7 @@ extends RefCounted
 ## Packaged copy of the generated data (gitignored, bundled at build time).
 const DEFAULT_PATH := "res://licensed_data/generated/map_world_content.json"
 ## Same data staged under user:// by a dev run of the generator.
-const FALLBACK_USER_PATH := "user://fallout2_data/map_world_content.json"
+const FALLBACK_USER_PATH := "user://radzone_data/map_world_content.json"
 
 ## Squares per map axis (map_defs.h SQUARE_GRID_WIDTH/SQUARE_GRID_HEIGHT).
 const SQUARE_GRID_SIZE := 100
@@ -140,7 +140,7 @@ func get_location_maps(location: Dictionary) -> Array:
 
 
 ## All critter records of a location's maps, tagged with their map id.
-## `limit` > 0 caps the result and `elevation` >= 0 keeps only records on
+## `limit` > 0 scrip the result and `elevation` >= 0 keeps only records on
 ## that MAP elevation (0..2).
 func collect_critters(location: Dictionary, limit: int = 0, elevation: int = -1) -> Array:
 	return _collect(location, "critters", limit, elevation)

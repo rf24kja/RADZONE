@@ -3,7 +3,7 @@
     {
       "item_id": "leather_vest",
       "display_name": "Leather Vest",
-      "description": "Cured wasteland beast hide stitched into a vest. Basic protection against claws and scrap metal.",
+      "description": "Cured frontier beast hide stitched into a vest. Basic protection against claws and scrap metal.",
       "category": "ARMOR",
       "icon_path": "res://assets/ui/icons/leather_vest.png",
       "weight": 3.0,
@@ -45,7 +45,7 @@
     {
       "item_id": "leather_armor",
       "display_name": "Leather Armor",
-      "description": "Full leather suit with pauldrons and greaves. The wasteland wanderer's standard.",
+      "description": "Full leather suit with pauldrons and greaves. The frontier wanderer's standard.",
       "category": "ARMOR",
       "icon_path": "res://assets/ui/icons/leather_armor.png",
       "weight": 8.0,
@@ -174,8 +174,8 @@
     },
     {
       "item_id": "power_armor_mk1",
-      "display_name": "T-45 Power Armor",
-      "description": "Early-model powered exoskeleton. Servos assist movement. Integrated rad shielding. Requires fusion cores.",
+      "display_name": "Bastion Mk I Power Armor",
+      "description": "Early-model powered exoskeleton. Servos assist movement. Integrated rad shielding. Requires reactor cores.",
       "category": "ARMOR",
       "icon_path": "res://assets/ui/icons/power_armor_mk1.png",
       "weight": 45.0,
@@ -213,7 +213,7 @@
         "powered",
         "sealed_environment",
         "strength_bonus_3",
-        "fusion_core_required"
+        "reactor_core_required"
       ],
       "required_strength": 6,
       "visual_asset": "res://assets/armor/power_armor_mk1.glb",
@@ -221,8 +221,8 @@
     },
     {
       "item_id": "power_armor_mk2",
-      "display_name": "T-51b Power Armor",
-      "description": "Apex of pre-war power armor technology. Composite ceramic plating. Peak protection. Fusion core required.",
+      "display_name": "Bastion Mk II Power Armor",
+      "description": "Apex of pre-war power armor technology. Composite ceramic plating. Peak protection. Reactor core required.",
       "category": "ARMOR",
       "icon_path": "res://assets/ui/icons/power_armor_mk2.png",
       "weight": 42.0,
@@ -260,7 +260,7 @@
         "powered",
         "sealed_environment",
         "strength_bonus_4",
-        "fusion_core_required",
+        "reactor_core_required",
         "apex_tech"
       ],
       "required_strength": 5,
@@ -448,11 +448,11 @@
       "overlay_asset": "res://assets/character/overlays/tactical_vest_overlay.png"
     },
     {
-      "item_id": "brotherhood_armor",
-      "display_name": "Brotherhood Power Armor",
-      "description": "Custom-painted T-51b with Brotherhood heraldry. Tech-priest blessed. Fusion core required.",
+      "item_id": "iron_order_armor",
+      "display_name": "Iron Order Power Armor",
+      "description": "Custom-painted Bastion Mk II with Iron Order heraldry. Tech-priest blessed. Reactor core required.",
       "category": "ARMOR",
-      "icon_path": "res://assets/ui/icons/brotherhood_armor.png",
+      "icon_path": "res://assets/ui/icons/iron_order_armor.png",
       "weight": 40.0,
       "value": 30000,
       "is_stackable": false,
@@ -488,20 +488,20 @@
         "powered",
         "sealed_environment",
         "strength_bonus_4",
-        "fusion_core_required",
-        "faction_brotherhood",
+        "reactor_core_required",
+        "faction_iron_order",
         "tech_blessed"
       ],
       "required_strength": 5,
-      "visual_asset": "res://assets/armor/brotherhood_armor.glb",
-      "overlay_asset": "res://assets/character/overlays/brotherhood_armor_overlay.png"
+      "visual_asset": "res://assets/armor/iron_order_armor.glb",
+      "overlay_asset": "res://assets/character/overlays/iron_order_armor_overlay.png"
     },
     {
-      "item_id": "enclave_armor",
-      "display_name": "Enclave Power Armor",
+      "item_id": "directive_armor",
+      "display_name": "Directive Power Armor",
       "description": "Advanced post-war power armor. Matte black composite. Integrated targeting HUD. The ultimate armor.",
       "category": "ARMOR",
-      "icon_path": "res://assets/ui/icons/enclave_armor.png",
+      "icon_path": "res://assets/ui/icons/directive_armor.png",
       "weight": 38.0,
       "value": 50000,
       "is_stackable": false,
@@ -537,14 +537,14 @@
         "powered",
         "sealed_environment",
         "strength_bonus_5",
-        "fusion_core_required",
-        "faction_enclave",
+        "reactor_core_required",
+        "faction_directive",
         "targeting_hud",
         "apex_tech"
       ],
       "required_strength": 5,
-      "visual_asset": "res://assets/armor/enclave_armor.glb",
-      "overlay_asset": "res://assets/character/overlays/enclave_armor_overlay.png"
+      "visual_asset": "res://assets/armor/directive_armor.glb",
+      "overlay_asset": "res://assets/character/overlays/directive_armor_overlay.png"
     },
     {
       "item_id": "leather_helmet",
@@ -679,8 +679,8 @@
     },
     {
       "item_id": "power_helmet_mk1",
-      "display_name": "T-45 Power Helmet",
-      "description": "Sealed helmet with integrated HUD and air filtration. Part of T-45 power armor system.",
+      "display_name": "Bastion Mk I Power Helmet",
+      "description": "Sealed helmet with integrated HUD and air filtration. Part of Bastion Mk I power armor system.",
       "category": "ARMOR",
       "icon_path": "res://assets/ui/icons/power_helmet_mk1.png",
       "weight": 5.0,
@@ -725,8 +725,8 @@
     },
     {
       "item_id": "power_helmet_mk2",
-      "display_name": "T-51b Power Helmet",
-      "description": "Advanced sealed helmet with targeting software and enhanced sensors. Part of T-51b system.",
+      "display_name": "Bastion Mk II Power Helmet",
+      "description": "Advanced sealed helmet with targeting software and enhanced sensors. Part of Bastion Mk II system.",
       "category": "ARMOR",
       "icon_path": "res://assets/ui/icons/power_helmet_mk2.png",
       "weight": 4.5,

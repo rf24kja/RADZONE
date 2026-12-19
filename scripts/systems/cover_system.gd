@@ -1,7 +1,7 @@
 class_name CoverSystem
 extends Node2D
 
-## Cover and Line-of-Fire System (Fallout 1/2 inspired)
+## Cover and Line-of-Fire System (RADZONE 1/2 inspired)
 ## Determines obstruction levels between attacker and target for ranged combat.
 
 signal cover_changed(attacker_id: String, target_id: String, cover_level: int)

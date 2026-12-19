@@ -3,7 +3,7 @@ extends Node
 
 const CharacterCreationRules = preload("res://scripts/systems/character_creation.gd")
 
-## Turn-based combat system (Fallout 1/2 style).
+## Turn-based combat system (RADZONE 1/2 style).
 ## Action Points, hit chance, damage types, critical hits, DT/DR, ammo, called shots.
 
 signal combat_started(combat_data: Dictionary)
@@ -43,13 +43,13 @@ enum BodyPart {
 	GROIN = 7,
 }
 
-# Vanilla called-shot data. acc_mod = hit_location_penalty_default (combat.cc:172-182),
+# Legacy called-shot data. acc_mod = hit_location_penalty_default (combat.cc:172-182),
 # mapped onto the PROJECT BodyPart enum order (project enum differs from HitLocation enum).
-# Vanilla has no per-location damage multiplier and no AP multiplier:
+# Legacy has no per-location damage multiplier and no AP multiplier:
 #   - AP: aimed shot costs base AP + 1 (item.cc:1706-1708)
 #   - damage: only the critical table multiplies damage (combat.cc:4089-4159)
 # "effects" are LEGACY project behaviour for non-critical called shots (_apply_body_part_effect);
-# they are NOT present in vanilla and are kept only for backwards compatibility.
+# they are NOT present in legacy and are kept only for backwards compatibility.
 const BODY_PART_DATA: Dictionary = {
 	BodyPart.HEAD: {"acc_mod": -40, "dmg_mult": 1.0, "effects": ["stun", "concussion"]},
 	BodyPart.TORSO: {"acc_mod": 0, "dmg_mult": 1.0, "effects": []},
@@ -61,7 +61,7 @@ const BODY_PART_DATA: Dictionary = {
 	BodyPart.GROIN: {"acc_mod": -30, "dmg_mult": 1.0, "effects": ["stun", "cripple_groin"]},
 }
 
-# Critical hit effect flags (vanilla obj_types.h:126-154 values, informational only)
+# Critical hit effect flags (legacy obj_types.h:126-154 values, informational only)
 const CRIT_EFFECT_FLAGS: Dictionary = {
 	"DAM_KNOCKED_OUT": 0x01,
 	"DAM_KNOCKED_DOWN": 0x02,
@@ -364,7 +364,7 @@ func _apply_body_part_effect(target: Dictionary, effect: String, body_part: int)
 
 ## Derived stats supplied by CharacterSystem/GameManager are authoritative;
 ## for legacy combatants we derive them from traits/SPECIAL with the shared
-## vanilla rules engine (stat.cc:554-578, trait.cc:180-279).
+## legacy rules engine (stat.cc:554-578, trait.cc:180-279).
 func _combat_derived(participant: Dictionary) -> Dictionary:
 	var derived: Dictionary = participant.get("derived", {})
 	if not derived.is_empty():
@@ -375,7 +375,7 @@ func _combat_derived(participant: Dictionary) -> Dictionary:
 	var stats: Dictionary = participant.get("stats", {})
 	return CharacterCreationRules.derive_stats(stats, traits, int(participant.get("level", 1)), stats)
 
-## Fists fallback for a weaponless actor. Vanilla unarmed damage is the fist
+## Fists fallback for a weaponless actor. Legacy unarmed damage is the fist
 ## weapon (1-2) plus the melee damage bonus (max(ST-5,1) + modifiers); the
 ## player's derived stat already carries the full bonus.
 func _unarmed_weapon(attacker: Dictionary) -> Dictionary:
@@ -446,7 +446,7 @@ func _calculate_hit_chance(attacker: Dictionary, target: Dictionary, weapon: Dic
 	base_chance += attacker.stats.get("awareness", 5) * 2
 	
 	# Blind attacker: -25 (combat.cc:4470-4472). The old target-crippled-arm -20 was
-	# invented and applied to the defender, which is inverted; vanilla has no
+	# invented and applied to the defender, which is inverted; legacy has no
 	# crippled-arm to-hit penalty at all.
 	for effect in attacker.get("status_effects", []):
 		if str(effect.get("type", "")) == "blind":
@@ -479,7 +479,7 @@ func _calculate_damage(attacker: Dictionary, target: Dictionary, weapon: Diction
 	return base_damage
 
 ## Resolves the PLAYER's selected traits.
-## Vanilla traitIsSelected() without a critter argument always answers for the player (gDude),
+## Legacy traitIsSelected() without a critter argument always answers for the player (gDude),
 ## see combat.cc:4541 and combat.cc:3857.
 func _player_traits() -> Array:
 	for p in _participants:
@@ -515,7 +515,7 @@ func _player_has_trait(trait_name: String) -> bool:
 			return true
 	return false
 
-## Vanilla jinxed is a PLAYER trait/perk and can upgrade ANY missing attacker's roll
+## Legacy jinxed is a PLAYER trait/perk and can upgrade ANY missing attacker's roll
 ## (combat.cc:3856-3862: traitIsSelected(TRAIT_JINXED) || perkHasRank(gDude, PERK_JINXED)).
 ## A non-player participant carrying "jinxed" in its own traits must NOT trigger it.
 func _player_has_jinxed() -> bool:
@@ -539,7 +539,7 @@ func _is_player_attacker(attacker: Dictionary) -> bool:
 		return false
 	return str(attacker.get("team", "")) == "player"
 
-## Vanilla combat.cc:4541: (attack->attacker == gDude && traitIsSelected(TRAIT_FINESSE)).
+## Legacy combat.cc:4541: (attack->attacker == gDude && traitIsSelected(TRAIT_FINESSE)).
 ## The attacker must be the player AND the player must have selected Finesse; a NPC that
 ## carries the flag in its own trait dict never qualifies.
 func _attacker_has_finesse(attacker: Dictionary) -> bool:
@@ -558,7 +558,7 @@ func _attacker_has_finesse(attacker: Dictionary) -> bool:
 	return _player_has_trait("finesse")
 
 func _is_ranged_weapon(weapon: Dictionary) -> bool:
-	## Vanilla: ATTACK_TYPE_RANGED / ATTACK_TYPE_THROWING count as ranged.
+	## Legacy: ATTACK_TYPE_RANGED / ATTACK_TYPE_THROWING count as ranged.
 	var skill = str(weapon.get("skill_required", weapon.get("skill", ""))).to_lower()
 	if skill == "melee" or skill == "unarmed" or skill == "throwing_melee":
 		return false
@@ -581,10 +581,10 @@ func _apply_damage(target: Dictionary, damage: int, damage_type: int, ammo_type:
 	var dr: int = armor.get("damage_resistance", {}).get(str(final_damage_type), 0)
 	var dt: int = armor.get("damage_threshold", {}).get(str(final_damage_type), 0)
 	
-	# --- Vanilla attackComputeDamage() branch selection (combat.cc:4530-4543) ---
+	# --- Legacy attackComputeDamage() branch selection (combat.cc:4530-4543) ---
 	if bypass_armor:
 		# DAM_BYPASS: DT and DR are both scaled to 20%; finesse is NOT applied.
-		# Vanilla excludes DAMAGE_TYPE_EMP from the bypass (the project has no EMP type).
+		# Legacy excludes DAMAGE_TYPE_EMP from the bypass (the project has no EMP type).
 		dt = int(dt * 20 / 100)
 		dr = int(dr * 20 / 100)
 	else:
@@ -608,7 +608,7 @@ func _apply_damage(target: Dictionary, damage: int, damage_type: int, ammo_type:
 			dr += ammo_def2.damage_resistance_modifier
 	dr = clamp(dr, 0, 100)
 	
-	# Ammo damage multiplier / divisor and the vanilla "mystery halving".
+	# Ammo damage multiplier / divisor and the legacy "mystery halving".
 	if ammo_type != "" and _item_database:
 		var ammo_def3 = _item_database.get_item(ammo_type)
 		if ammo_def3:
@@ -617,7 +617,7 @@ func _apply_damage(target: Dictionary, damage: int, damage_type: int, ammo_type:
 				damage = int(damage / ammo_def3.damage_divisor)
 			damage = int(damage / 2)
 	
-	# Fallout 2 vanilla order: DT first, then DR, never negative (combat.cc:4560-4590)
+	# RADZONE legacy order: DT first, then DR, never negative (combat.cc:4560-4590)
 	var after_dt = damage - dt
 	if after_dt > 0:
 		return int(after_dt * (100 - dr) / 100)
@@ -738,7 +738,7 @@ func _perform_move(actor_id: String, position: Vector2) -> bool:
 	if not actor or not actor.is_alive:
 		return false
 	
-	# Fallout 2: Move 1 hex = 1 AP, crippled leg = 2 AP
+	# RADZONE: Move 1 hex = 1 AP, crippled leg = 2 AP
 	var ap_cost = 1
 	if BodyPart.LEFT_LEG in actor.crippled_parts or BodyPart.RIGHT_LEG in actor.crippled_parts:
 		ap_cost = 2
@@ -908,21 +908,21 @@ func force_end_combat() -> void:
 
 # Test helper: calculate_damage with all parameters for unit testing
 func calculate_damage_test(raw_damage: int, ammo_type: String, target_armor: Dictionary, damage_type: int = DamageType.NORMAL, weapon: Dictionary = {}, attacker: Dictionary = {}, bypass_armor: bool = false) -> int:
-	"""Test helper for DT/DR calculation with ammo modifiers - vanilla algorithm.
+	"""Test helper for DT/DR calculation with ammo modifiers - legacy algorithm.
 
 	Delegates to _apply_damage() so tests exercise the production code path.
-	attacker: optional, used for the vanilla Finesse (+30 DR) rule.
+	attacker: optional, used for the legacy Finesse (+30 DR) rule.
 	bypass_armor: optional DAM_BYPASS critical flag (DT/DR -> 20%, no finesse).
 	"""
 	return _apply_damage({"armor": target_armor}, raw_damage, damage_type, ammo_type, weapon, attacker, bypass_armor)
 
-## Critical Hit System (vanilla Fallout 2)
+## Critical Hit System (legacy RADZONE)
 
 func _get_kill_type(target: Dictionary) -> String:
 	"""Determine kill type from target's race/type for critical table lookup.
 
 	Mapping comes from data/critical_hits.json -> kill_type_mapping (regenerated from the
-	vanilla KillType enum, proto_types.h:106-132). Vanilla has no BRAIN_BOT kill type,
+	legacy KillType enum, proto_types.h:106-132). Legacy has no BRAIN_BOT kill type,
 	so brain_bot falls back to ROBOT here.
 	"""
 	var race = str(target.get("race", "human")).to_lower()
@@ -930,17 +930,17 @@ func _get_kill_type(target: Dictionary) -> String:
 	if kill_type_mapping.is_empty():
 		kill_type_mapping = {
 			"human": "MAN",
-			"super_mutant": "SUPER_MUTANT",
-			"ghoul": "GHOUL",
+			"mutant_brute": "MUTANT_BRUTE",
+			"rotter": "ROTTER",
 			"robot": "ROBOT",
 			"brain_bot": "ROBOT",
 			"dog": "DOG",
 			"mantis": "MANTIS",
 			"rat": "RAT",
-			"radscorpion": "RADSCORPION",
+			"scorpion": "SCORPION",
 			"plant": "PLANT",
-			"deathclaw": "DEATH_CLAW",
-			"wanamingo": "BIG_BAD_BOSS"
+			"ravager": "RAVAGER",
+			"apex_predator": "BIG_BAD_BOSS"
 		}
 	var kill_type = str(kill_type_mapping.get(race, "MAN"))
 	# Only accept kill types actually present in the loaded table (else fall back to MAN).
@@ -949,11 +949,11 @@ func _get_kill_type(target: Dictionary) -> String:
 	return kill_type
 
 func _get_hit_location_name(body_part: int) -> String:
-	"""Convert PROJECT BodyPart enum to the vanilla HitLocation table key.
+	"""Convert PROJECT BodyPart enum to the legacy HitLocation table key.
 
 	Project enum (lines 35-44) is: HEAD 0, TORSO 1, LEFT_ARM 2, RIGHT_ARM 3,
 	LEFT_LEG 4, RIGHT_LEG 5, EYES 6, GROIN 7.
-	Vanilla HitLocation order (combat_defs.h) is: HEAD 0, LEFT_ARM 1, RIGHT_ARM 2,
+	Legacy HitLocation order (combat_defs.h) is: HEAD 0, LEFT_ARM 1, RIGHT_ARM 2,
 	TORSO 3, RIGHT_LEG 4, LEFT_LEG 5, EYES 6, GROIN 7, UNCALLED 8.
 	"""
 	match body_part:
@@ -978,7 +978,7 @@ func _get_hit_location_name(body_part: int) -> String:
 func _get_critical_table_entry(kill_type: String, hit_location: String, roll: int, is_player: bool) -> Dictionary:
 	"""Get critical hit table entry based on roll (0-5 for 6 effects per location).
 
-	Vanilla combat.cc:4121-4126: the player is resolved against
+	Legacy combat.cc:4121-4126: the player is resolved against
 	gPlayerCriticalHitTable[hitLocation][effect] (a 9 x 6 table, NOT keyed by
 	kill type), every other critter against
 	gCriticalHitTables[killType][hitLocation][effect].
@@ -996,7 +996,7 @@ func _get_critical_table_entry(kill_type: String, hit_location: String, roll: in
 	if table.has(kill_type):
 		entries = table[kill_type].get(hit_location, [])
 	if entries.size() == 0 and table.has("MAN"):
-		# Fallback to the uncalled torso row (vanilla has no such fallback but the
+		# Fallback to the uncalled torso row (legacy has no such fallback but the
 		# project may query a kill type that the data file does not carry).
 		entries = table["MAN"].get("UNCALLED", [])
 	if entries.size() == 0:
@@ -1006,7 +1006,7 @@ func _get_critical_table_entry(kill_type: String, hit_location: String, roll: in
 	return entries[clamp(roll, 0, entries.size() - 1)]
 
 func _check_stat(target: Dictionary, stat_name: Variant, stat_mod: int) -> bool:
-	"""Check if target passes a stat check (vanilla: stat + mod >= roll)."""
+	"""Check if target passes a stat check (legacy: stat + mod >= roll)."""
 	# Guard by type: comparing a String with an int using == raises
 	# "Invalid operands 'String' and 'int' in operator '=='" in GDScript 4.7.
 	if typeof(stat_name) == TYPE_STRING:
@@ -1030,8 +1030,8 @@ func _check_stat(target: Dictionary, stat_name: Variant, stat_mod: int) -> bool:
 		return true
 	
 	var stat_value = target.stats.get(stat_key, 5) + stat_mod
-	# Vanilla: roll 1-10 against stat (higher stat = better chance)
-	# Actually in Fallout 2 it's more complex, but simplified here
+	# Legacy: roll 1-10 against stat (higher stat = better chance)
+	# Actually in RADZONE it's more complex, but simplified here
 	var roll = randi() % 10 + 1
 	return roll <= stat_value
 
@@ -1159,8 +1159,8 @@ func _apply_single_effect(target: Dictionary, attacker: Dictionary, flag: String
 			applied_effect["description"] = "Instant death"
 		
 		"DAM_CRIP_RANDOM":
-			# Vanilla _do_random_cripple (combat.cc:4274-4292): randomBetween(0,3) picks
-			# one of the four limbs only - eyes are NOT in the vanilla table.
+			# Legacy _do_random_cripple (combat.cc:4274-4292): randomBetween(0,3) picks
+			# one of the four limbs only - eyes are NOT in the legacy table.
 			var parts = [BodyPart.LEFT_LEG, BodyPart.RIGHT_LEG, BodyPart.LEFT_ARM, BodyPart.RIGHT_ARM]
 			var part = parts[randi() % parts.size()]
 			if part not in target.crippled_parts:
@@ -1172,7 +1172,7 @@ func _apply_single_effect(target: Dictionary, attacker: Dictionary, flag: String
 	return applied_effect
 
 func _resolve_critical_hit(attacker: Dictionary, target: Dictionary, weapon: Dictionary, hit_location: int, damage: int) -> Dictionary:
-	"""Resolve critical hit using vanilla tables.
+	"""Resolve critical hit using legacy tables.
 
 	Returns {damage, effects, message_id, bypass_armor, effect_index}.
 	"""
@@ -1180,7 +1180,7 @@ func _resolve_critical_hit(attacker: Dictionary, target: Dictionary, weapon: Dic
 	var kill_type = _get_kill_type(target)
 	var hit_location_name = _get_hit_location_name(hit_location)
 	
-	# Vanilla critical effect index (combat.cc:4102-4118):
+	# Legacy critical effect index (combat.cc:4102-4118):
 	#   chance = randomBetween(1,100) + critterGetStat(attacker, STAT_BETTER_CRITICALS)
 	#   <=20 -> 0, <=45 -> 1, <=70 -> 2, <=90 -> 3, <=100 -> 4, else 5
 	# The project has no STAT_BETTER_CRITICALS; an explicit "better_criticals" derived
@@ -1232,10 +1232,10 @@ func _entry_has_flag(entry: Dictionary, flag: String) -> bool:
 					return true
 	return false
 
-## Vanilla critical-failure roll and effects (combat.cc:4178-4271).
+## Legacy critical-failure roll and effects (combat.cc:4178-4271).
 ## Returns an Array of effect dicts; each entry also carries the flag that caused it.
 ## PARTIAL: DAM_DROP / DAM_DESTROY / DAM_DUD / DAM_ON_FIRE / DAM_HURT_SELF are not
-## resolved inside vanilla attackComputeCriticalFailure either (they are consumed later by
+## resolved inside legacy attackComputeCriticalFailure either (they are consumed later by
 ## the action code), so the project records them as flags + status entries only.
 func _apply_critical_failure(attacker: Dictionary, weapon: Dictionary) -> Array:
 	var effects: Array = []
@@ -1286,7 +1286,7 @@ func _apply_critical_failure(attacker: Dictionary, weapon: Dictionary) -> Array:
 				effects.append(_apply_single_effect(attacker, attacker, flag, 0))
 			
 			"DAM_HIT_SELF", "DAM_HURT_SELF":
-				# Vanilla: attackComputeDamage(attack, ammoQuantity, 2) - weapon damage on self.
+				# Legacy: attackComputeDamage(attack, ammoQuantity, 2) - weapon damage on self.
 				var self_damage := _critical_failure_self_damage(attacker, weapon)
 				attacker["hp"] = max(0, int(attacker.get("hp", 0)) - self_damage)
 				if int(attacker["hp"]) <= 0:
@@ -1294,7 +1294,7 @@ func _apply_critical_failure(attacker: Dictionary, weapon: Dictionary) -> Array:
 				effects.append({"flag": flag, "description": "Weapon hits self", "damage": self_damage})
 			
 			"DAM_EXPLODE":
-				# Vanilla: attackComputeDamage(attack, 1, 2) - one round of damage on self.
+				# Legacy: attackComputeDamage(attack, 1, 2) - one round of damage on self.
 				var explode_damage := _critical_failure_self_damage(attacker, weapon)
 				attacker["hp"] = max(0, int(attacker.get("hp", 0)) - explode_damage)
 				if int(attacker["hp"]) <= 0:
@@ -1303,13 +1303,13 @@ func _apply_critical_failure(attacker: Dictionary, weapon: Dictionary) -> Array:
 			
 			"DAM_LOSE_AMMO":
 				if _is_ranged_weapon(weapon):
-					# Vanilla: ammoQuantity = ammoGetQuantity(weapon) - the whole magazine is lost.
+					# Legacy: ammoQuantity = ammoGetQuantity(weapon) - the whole magazine is lost.
 					var before := int(weapon.get("ammo_count", weapon.get("current_ammo", 0)))
 					weapon["ammo_count"] = 0
 					weapon["current_ammo"] = 0
 					effects.append({"flag": flag, "description": "All loaded ammo lost", "ammo_lost": before})
 				else:
-					# Melee weapons have no ammo; vanilla clears the flag.
+					# Melee weapons have no ammo; legacy clears the flag.
 					effects.append({"flag": flag, "description": "Ignored (melee weapon)", "applied": false})
 			
 			"DAM_DROP":
@@ -1331,21 +1331,21 @@ func _apply_critical_failure(attacker: Dictionary, weapon: Dictionary) -> Array:
 				effects.append({"flag": flag, "description": "Catch fire"})
 			
 			_:
-				effects.append({"flag": flag, "description": "Unhandled vanilla flag", "applied": false})
+				effects.append({"flag": flag, "description": "Unhandled legacy flag", "applied": false})
 	
 	return effects
 
 ## Self-inflicted critical-failure damage.
-## Vanilla calls attackComputeDamage(attack, ammoQuantity, 2) (combat.cc:4228-4233); the
+## Legacy calls attackComputeDamage(attack, ammoQuantity, 2) (combat.cc:4228-4233); the
 ## project has no ammo-quantity plumbing in the CF path, so the damage is a single weapon
-## roll scaled by the same 2x multiplier the vanilla call passes in.
+## roll scaled by the same 2x multiplier the legacy call passes in.
 func _critical_failure_self_damage(attacker: Dictionary, weapon: Dictionary) -> int:
 	var dmg_min := int(weapon.get("damage_min", 1))
 	var dmg_max := int(weapon.get("damage_max", dmg_min))
 	if dmg_max < dmg_min:
 		dmg_max = dmg_min
 	var roll := randi() % (dmg_max - dmg_min + 1) + dmg_min
-	# Vanilla: damage /= 2 inside attackComputeDamage, so a 2x multiplier cancels out.
+	# Legacy: damage /= 2 inside attackComputeDamage, so a 2x multiplier cancels out.
 	return max(1, roll * 2 / 2)
 
 func _add_status_flag(target: Dictionary, status: Dictionary) -> void:
@@ -1356,8 +1356,8 @@ func _add_status_flag(target: Dictionary, status: Dictionary) -> void:
 	status_effects.append(status)
 	target["status_effects"] = status_effects
 
-## Vanilla aimed-shot AP cost: base AP + 1 flat (item.cc:1706-1708), minimum 1
-## (item.cc:1710-1712). Fast Shot / perk reductions happen before the +1 in vanilla.
+## Legacy aimed-shot AP cost: base AP + 1 flat (item.cc:1706-1708), minimum 1
+## (item.cc:1710-1712). Fast Shot / perk reductions happen before the +1 in legacy.
 func _attack_ap_cost(attacker: Dictionary, weapon: Dictionary, aim_mode: String) -> int:
 	var ap_cost := int(weapon.get("ap_cost", 5))
 	var derived := _combat_derived(attacker)
@@ -1372,7 +1372,7 @@ func _attack_ap_cost(attacker: Dictionary, weapon: Dictionary, aim_mode: String)
 		ap_cost += 1
 	return max(1, ap_cost)
 
-## Vanilla called shot AP cost: same cost as a normal shot, +1 for aiming (item.cc:1706-1708).
+## Legacy called shot AP cost: same cost as a normal shot, +1 for aiming (item.cc:1706-1708).
 func _called_shot_ap_cost(attacker: Dictionary, weapon: Dictionary) -> int:
 	return _attack_ap_cost(attacker, weapon, "aimed")
 
@@ -1384,13 +1384,13 @@ func calculate_called_shot_ap_cost_test(attacker: Dictionary, weapon: Dictionary
 func calculate_attack_ap_cost_test(attacker: Dictionary, weapon: Dictionary, aim_mode: String) -> int:
 	return _attack_ap_cost(attacker, weapon, aim_mode)
 
-## Test helper: expose the vanilla hit-location penalty for a body part.
+## Test helper: expose the legacy hit-location penalty for a body part.
 func get_body_part_accuracy_modifier(body_part: int) -> int:
 	if BODY_PART_DATA.has(body_part):
 		return int(BODY_PART_DATA[body_part].acc_mod)
 	return 0
 
-## Vanilla miss outcome.
+## Legacy miss outcome.
 ## random.cc:101-131 (randomTranslateRoll): on failure (delta < 0) there is a
 ## randomBetween(1,100) <= -delta / 10 chance of a CRITICAL_FAILURE.
 ## combat.cc:3856-3862 then upgrades a plain failure to CRITICAL_FAILURE when the
@@ -1410,7 +1410,7 @@ func _resolve_miss_outcome(hit_chance: int, roll: int) -> Dictionary:
 		return {"result": CombatResult.CRITICAL_FAILURE, "source": "jinxed"}
 	return {"result": CombatResult.MISS, "source": ""}
 
-## Test helper: expose the vanilla miss / critical-failure rule.
+## Test helper: expose the legacy miss / critical-failure rule.
 func resolve_miss_outcome_test(hit_chance: int, roll: int) -> int:
 	return int(_resolve_miss_outcome(hit_chance, roll).get("result", CombatResult.MISS))
 
@@ -1429,7 +1429,7 @@ func _perform_attack(attacker_id: String, target_id: String, aim_mode: String) -
 	if not weapon or weapon.size() == 0:
 		weapon = _unarmed_weapon(attacker)
 	
-	# Vanilla rejects the shot before AP is spent when the magazine is empty
+	# Legacy rejects the shot before AP is spent when the magazine is empty
 	# (ranged weapons only; melee/unarmed have no magazine).
 	var magazine := int(weapon.get("magazine_capacity", 0))
 	if magazine > 0 and int(weapon.get("current_ammo", 0)) <= 0:
@@ -1463,7 +1463,7 @@ func _perform_attack(attacker_id: String, target_id: String, aim_mode: String) -
 	
 	# Calculate hit chance
 	var hit_chance = _calculate_hit_chance(attacker, target, weapon, aim_mode)
-	# Vanilla jinxed is a PLAYER trait/perk that upgrades ANY attacker's failure,
+	# Legacy jinxed is a PLAYER trait/perk that upgrades ANY attacker's failure,
 	# so it must be resolved from the player, never from the acting critter
 	# (combat.cc:3856-3862) - handled inside _resolve_miss_outcome().
 	var is_critical = false
@@ -1491,7 +1491,7 @@ func _perform_attack(attacker_id: String, target_id: String, aim_mode: String) -
 			if roll < crit_chance:
 				any_crit = true
 				is_critical = true
-				# Use vanilla critical hit tables instead of simple multiplier
+				# Use legacy critical hit tables instead of simple multiplier
 				# For normal attacks, use UNCALLED hit location
 				var hit_location = BodyPart.TORSO  # Default torso for non-called shots
 				critical_data = _resolve_critical_hit(attacker, target, weapon, hit_location, round_damage)
@@ -1511,7 +1511,7 @@ func _perform_attack(attacker_id: String, target_id: String, aim_mode: String) -
 				_on_combatant_death(target_id, attacker_id)
 				break
 		elif burst_index == 0:
-			# Vanilla miss handling: base critical-failure margin rule (random.cc:101-131)
+			# Legacy miss handling: base critical-failure margin rule (random.cc:101-131)
 			# followed by the player-scoped jinxed upgrade (combat.cc:3856-3862).
 			var miss_outcome = _resolve_miss_outcome(hit_chance, roll)
 			miss_result = miss_outcome.result
@@ -1580,7 +1580,7 @@ func _perform_called_shot(attacker_id: String, target_id: String, body_part: int
 		return false
 	
 	var part_data = BODY_PART_DATA[body_part]
-	# Vanilla aimed shot = base AP + 1 flat (item.cc:1706-1708), not a multiplier.
+	# Legacy aimed shot = base AP + 1 flat (item.cc:1706-1708), not a multiplier.
 	var ap_cost := _called_shot_ap_cost(attacker, weapon)
 	
 	if attacker.ap < ap_cost:
@@ -1593,7 +1593,7 @@ func _perform_called_shot(attacker_id: String, target_id: String, body_part: int
 	if audio_manager:
 		audio_manager.play("gunshot")
 	
-	# Vanilla called-shot to-hit (combat.cc:4437-4441): the look-up is a normal attack
+	# Legacy called-shot to-hit (combat.cc:4437-4441): the look-up is a normal attack
 	# plus the hit-location penalty, halved (integer division) for melee/unarmed.
 	var location_penalty := int(part_data.acc_mod)
 	if not _is_ranged_weapon(weapon):
@@ -1616,7 +1616,7 @@ func _perform_called_shot(attacker_id: String, target_id: String, body_part: int
 		# Hit!
 		result_type = CombatResult.HIT
 		damage = _calculate_damage(attacker, target, weapon, "aimed")
-		# Vanilla called shots have no location damage multiplier; dmg_mult stays 1.0.
+		# Legacy called shots have no location damage multiplier; dmg_mult stays 1.0.
 		damage = int(damage * part_data.dmg_mult)
 		var bypass_armor := false
 		
@@ -1625,7 +1625,7 @@ func _perform_called_shot(attacker_id: String, target_id: String, body_part: int
 		if roll < crit_chance:
 			result_type = CombatResult.CRITICAL
 			is_critical = true
-			# Use vanilla critical hit tables for called shots
+			# Use legacy critical hit tables for called shots
 			critical_data = _resolve_critical_hit(attacker, target, weapon, body_part, damage)
 			damage = critical_data.damage
 			bypass_armor = bool(critical_data.get("bypass_armor", false))
@@ -1647,7 +1647,7 @@ func _perform_called_shot(attacker_id: String, target_id: String, body_part: int
 			_on_combatant_death(target_id, attacker_id)
 	
 	else:
-		# Vanilla miss handling: margin-based base rule then the jinxed upgrade.
+		# Legacy miss handling: margin-based base rule then the jinxed upgrade.
 		var miss_outcome = _resolve_miss_outcome(hit_chance, roll)
 		result_type = miss_outcome.result
 		if result_type == CombatResult.CRITICAL_FAILURE:

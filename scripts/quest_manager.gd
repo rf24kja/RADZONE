@@ -43,27 +43,27 @@ func _ready() -> void:
 func _load_quest_definitions() -> void:
     """Define all quests in the game."""
     _quests = {
-        "qst_find_vault": {
-            "id": "qst_find_vault",
-            "title": "В поисках Убежища",
-            "description": "Найти вход в Убежище 13 и узнать судьбу его жителей.",
+        "qst_find_bunker": {
+            "id": "qst_find_bunker",
+            "title": "В поисках Бункера",
+            "description": "Найти вход в Бункер 9 и узнать судьбу его жителей.",
             "state": QuestState.HIDDEN,
             "recommended_level": 1,
             "objectives": [
                 {
                     "id": "obj_find_entrance",
                     "type": ObjectiveType.REACH,
-                    "description": "Найти вход в Убежище 13",
-                    "target": "vault13_entrance",
+                    "description": "Найти вход в Бункер 9",
+                    "target": "bunker9_entrance",
                     "count": 1,
                     "progress": 0,
                     "hidden": false,
                 },
                 {
-                    "id": "obj_enter_vault",
+                    "id": "obj_enter_bunker",
                     "type": ObjectiveType.REACH,
-                    "description": "Войти в Убежище 13",
-                    "target": "vault13_interior",
+                    "description": "Войти в Бункер 9",
+                    "target": "bunker9_interior",
                     "count": 1,
                     "progress": 0,
                     "hidden": true,
@@ -71,7 +71,7 @@ func _load_quest_definitions() -> void:
                 {
                     "id": "obj_talk_overseer",
                     "type": ObjectiveType.TALK,
-                    "description": "Поговорить с Начальником Убежища",
+                    "description": "Поговорить с Начальником Бункера",
                     "target": "npc_overseer",
                     "count": 1,
                     "progress": 0,
@@ -92,21 +92,21 @@ func _load_quest_definitions() -> void:
                             "text": "Починить очиститель воды (Наука 50%)",
                             "requirements": {"skill_science": 50},
                             "next_objective": "obj_repair_purifier",
-                            "reputation_change": {"vault13": 10, "brotherhood": 5},
+                            "reputation_change": {"bunker9": 10, "iron_order": 5},
                         },
                         {
                             "id": "choice_trade_water",
-                            "text": "Организовать поставки воды из Некроpolis (Караван 100 колпачков)",
+                            "text": "Организовать поставки воды из Эшфолл (Караван 100 скриптов)",
                             "requirements": {"items": {"bottle_water": 20}, "money": 100},
                             "next_objective": "obj_trade_water",
-                            "reputation_change": {"vault13": 5, "hub": 10},
+                            "reputation_change": {"bunker9": 5, "crossroads": 10},
                         },
                         {
-                            "id": "choice_raid_necropolis",
-                            "text": "Напасть на Некрополис и захватить их воду (Бой)",
+                            "id": "choice_raid_ashfall",
+                            "text": "Напасть на Эшфолл и захватить их воду (Бой)",
                             "requirements": {"combat": true},
-                            "next_objective": "obj_raid_necropolis",
-                            "reputation_change": {"vault13": -10, "necropolis": -50, "raiders": 15},
+                            "next_objective": "obj_raid_ashfall",
+                            "reputation_change": {"bunker9": -10, "ashfall": -50, "raiders": 15},
                         },
                     ],
                 },
@@ -114,16 +114,16 @@ func _load_quest_definitions() -> void:
                 {
                     "id": "obj_repair_purifier",
                     "type": ObjectiveType.CRAFT,
-                    "description": "Починить чип очистителя воды",
-                    "target": "water_chip",
+                    "description": "Починить модуль очистителя воды",
+                    "target": "bunker9_purifier_core",
                     "count": 1,
                     "progress": 0,
                     "hidden": true,
                 },
                 {
-                    "id": "obj_install_chip",
+                    "id": "obj_install_core",
                     "type": ObjectiveType.DELIVER,
-                    "description": "Установить чип в очиститель",
+                    "description": "Установить модуль в очиститель",
                     "target": "water_purifier",
                     "count": 1,
                     "progress": 0,
@@ -133,8 +133,8 @@ func _load_quest_definitions() -> void:
                 {
                     "id": "obj_trade_water",
                     "type": ObjectiveType.DELIVER,
-                    "description": "Доставить воду в Убежище 13",
-                    "target": "vault13_storage",
+                    "description": "Доставить воду в Бункер 9",
+                    "target": "bunker9_storage",
                     "count": 20,
                     "progress": 0,
                     "hidden": true,
@@ -142,18 +142,18 @@ func _load_quest_definitions() -> void:
                 {
                     "id": "obj_secure_route",
                     "type": ObjectiveType.KILL,
-                    "description": "Очистить маршрут до Некрополиса",
+                    "description": "Очистить маршрут до Эшфолла",
                     "target": "mutant_patrol",
                     "count": 5,
                     "progress": 0,
                     "hidden": true,
                 },
-                # PATH 3: Raid necropolis
+                # PATH 3: Raid ashfall
                 {
-                    "id": "obj_raid_necropolis",
+                    "id": "obj_raid_ashfall",
                     "type": ObjectiveType.KILL,
-                    "description": "Уничтожить мутантов в Некрополисе",
-                    "target": "super_mutant",
+                    "description": "Уничтожить мутантов в Эшфолле",
+                    "target": "mutant_brute",
                     "count": 10,
                     "progress": 0,
                     "hidden": true,
@@ -180,14 +180,14 @@ func _load_quest_definitions() -> void:
             ],
             "rewards": {
                 "xp": 1500,
-                "items": {"stimpak": 3, "rad_away": 2},
+                "items": {"stimshot": 3, "rad_flush": 2},
                 "money": 500,
-                "reputation": {"vault13": 20},
+                "reputation": {"bunker9": 20},
                 "perk": "rad_resistance",
             },
             "failure_conditions": [
                 {"type": "npc_dead", "target": "npc_overseer"},
-                {"type": "location_destroyed", "target": "vault13"},
+                {"type": "location_destroyed", "target": "bunker9"},
             ],
         },
         "qst_merchant_woes": {
@@ -200,7 +200,7 @@ func _load_quest_definitions() -> void:
                 {
                     "id": "obj_talk_carl",
                     "type": ObjectiveType.TALK,
-                    "description": "Поговорить с Карлом в Хабе",
+                    "description": "Поговорить с Карлом в Перекрёстке",
                     "target": "npc_carl",
                     "count": 1,
                     "progress": 0,
@@ -230,21 +230,21 @@ func _load_quest_definitions() -> void:
                             "text": "Уничтожить всех бандитов",
                             "requirements": {"combat": true},
                             "next_objective": "obj_kill_raiders",
-                            "reputation_change": {"hub": 15, "raiders": -30},
+                            "reputation_change": {"crossroads": 15, "raiders": -30},
                         },
                         {
                             "id": "choice_negotiate",
                             "text": "Переговорить с лидером (Харизма 60%)",
                             "requirements": {"skill_speech": 60},
                             "next_objective": "obj_negotiate_leader",
-                            "reputation_change": {"hub": 10, "raiders": 10},
+                            "reputation_change": {"crossroads": 10, "raiders": 10},
                         },
                         {
                             "id": "choice_pay_off",
-                            "text": "Заплатить откуп 500 колпачков",
+                            "text": "Заплатить откуп 500 скриптов",
                             "requirements": {"money": 500},
                             "next_objective": "obj_pay_off",
-                            "reputation_change": {"hub": 5, "raiders": 5},
+                            "reputation_change": {"crossroads": 5, "raiders": 5},
                         },
                     ],
                 },
@@ -280,8 +280,8 @@ func _load_quest_definitions() -> void:
                 {
                     "id": "obj_escort_caravan",
                     "type": ObjectiveType.REACH,
-                    "description": "Сопроводить караван в Хаб",
-                    "target": "hub_gates",
+                    "description": "Сопроводить караван в Перекрёсток",
+                    "target": "crossroads_gates",
                     "count": 1,
                     "progress": 0,
                     "hidden": true,
@@ -290,7 +290,7 @@ func _load_quest_definitions() -> void:
                 {
                     "id": "obj_pay_off",
                     "type": ObjectiveType.DELIVER,
-                    "description": "Передать 500 колпачков бандитам",
+                    "description": "Передать 500 скриптов бандитам",
                     "target": "raider_leader",
                     "count": 500,
                     "progress": 0,
@@ -311,7 +311,7 @@ func _load_quest_definitions() -> void:
                 "xp": 800,
                 "items": {"leather_armor": 1},
                 "money": 300,
-                "reputation": {"hub": 15},
+                "reputation": {"crossroads": 15},
                 "discount": {"npc_carl": 0.15},  # 15% discount
             },
             "failure_conditions": [
@@ -321,15 +321,15 @@ func _load_quest_definitions() -> void:
         "qst_lost_caravan": {
             "id": "qst_lost_caravan",
             "title": "Пропавшая караван",
-            "description": "Разыскать пропавший караван Фар Го и выяснить, что случилось.",
+            "description": "Разыскать пропавший караван Северный Путь и выяснить, что случилось.",
             "state": QuestState.HIDDEN,
             "recommended_level": 5,
             "objectives": [
                 {
-                    "id": "obj_talk_far_go",
+                    "id": "obj_talk_north_road",
                     "type": ObjectiveType.TALK,
-                    "description": "Поговорить с Фар Го в Хабе",
-                    "target": "npc_far_go",
+                    "description": "Поговорить с Северный Путь в Перекрёстке",
+                    "target": "npc_north_road",
                     "count": 1,
                     "progress": 0,
                     "hidden": false,
@@ -337,7 +337,7 @@ func _load_quest_definitions() -> void:
                 {
                     "id": "obj_find_trail",
                     "type": ObjectiveType.INVESTIGATE,
-                    "description": "Найти следы каравана в пустоши",
+                    "description": "Найти следы каравана на трассе",
                     "target": "caravan_trail",
                     "count": 3,
                     "progress": 0,
@@ -358,21 +358,21 @@ func _load_quest_definitions() -> void:
                             "text": "Спасти выживших (Бой с мутантами)",
                             "requirements": {"combat": true},
                             "next_objective": "obj_rescue_survivors",
-                            "reputation_change": {"hub": 20, "far_go": 25},
+                            "reputation_change": {"crossroads": 20, "north_road": 25},
                         },
                         {
                             "id": "choice_salvage_goods",
                             "text": "Забрать товары и уйти (Скрытность 70%)",
                             "requirements": {"skill_sneak": 70},
                             "next_objective": "obj_salvage_goods",
-                            "reputation_change": {"hub": 5, "far_go": -10, "thieves": 10},
+                            "reputation_change": {"crossroads": 5, "north_road": -10, "thieves": 10},
                         },
                         {
                             "id": "choice_investigate_cause",
                             "text": "Расследовать причину атаки (Наука/Врачевание 50%)",
                             "requirements": {"skill_science": 50},
                             "next_objective": "obj_investigate_cause",
-                            "reputation_change": {"hub": 10, "followers": 15, "brotherhood": 10},
+                            "reputation_change": {"crossroads": 10, "followers": 15, "iron_order": 10},
                         },
                     ],
                 },
@@ -381,7 +381,7 @@ func _load_quest_definitions() -> void:
                     "id": "obj_rescue_survivors",
                     "type": ObjectiveType.KILL,
                     "description": "Убить мутантов, нападающих на выживших",
-                    "target": "super_mutant",
+                    "target": "mutant_brute",
                     "count": 6,
                     "progress": 0,
                     "hidden": true,
@@ -435,10 +435,10 @@ func _load_quest_definitions() -> void:
                 },
                 # CONVERGING
                 {
-                    "id": "obj_report_far_go",
+                    "id": "obj_report_north_road",
                     "type": ObjectiveType.TALK,
-                    "description": "Докладить Фар Го",
-                    "target": "npc_far_go",
+                    "description": "Докладить Северный Путь",
+                    "target": "npc_north_road",
                     "count": 1,
                     "progress": 0,
                     "hidden": true,
@@ -446,12 +446,12 @@ func _load_quest_definitions() -> void:
             ],
             "rewards": {
                 "xp": 1200,
-                "items": {"combat_armor": 1, "stimpak": 5},
+                "items": {"combat_armor": 1, "stimshot": 5},
                 "money": 800,
-                "reputation": {"hub": 15, "far_go": 20},
+                "reputation": {"crossroads": 15, "north_road": 20},
             },
             "failure_conditions": [
-                {"type": "npc_dead", "target": "npc_far_go"},
+                {"type": "npc_dead", "target": "npc_north_road"},
                 {"type": "time_limit", "days": 30},
             ],
         },
@@ -654,9 +654,9 @@ func _is_objective_in_path(quest: Dictionary, objective_id: String, chosen_path:
     """Check if an objective belongs to the chosen path."""
     # Objectives after the choice that don't have a specific path prefix are shared
     var path_prefixes: Dictionary = {
-        "choice_repair_purifier": ["obj_repair_purifier", "obj_install_chip"],
+        "choice_repair_purifier": ["obj_repair_purifier", "obj_install_core"],
         "choice_trade_water": ["obj_trade_water", "obj_secure_route"],
-        "choice_raid_necropolis": ["obj_raid_necropolis", "obj_loot_water"],
+        "choice_raid_ashfall": ["obj_raid_ashfall", "obj_loot_water"],
         "choice_eliminate": ["obj_kill_raiders", "obj_kill_leader"],
         "choice_negotiate": ["obj_negotiate_leader", "obj_escort_caravan"],
         "choice_pay_off": ["obj_pay_off"],
@@ -666,7 +666,7 @@ func _is_objective_in_path(quest: Dictionary, objective_id: String, chosen_path:
     }
     
     if chosen_path in path_prefixes:
-        return objective_id in path_prefixes[chosen_path] or objective_id == "obj_report_back" or objective_id == "obj_report_carl" or objective_id == "obj_report_far_go"
+        return objective_id in path_prefixes[chosen_path] or objective_id == "obj_report_back" or objective_id == "obj_report_carl" or objective_id == "obj_report_north_road"
     
     return true
 
@@ -789,7 +789,7 @@ func _check_requirements(requirements: Dictionary) -> bool:
     # Check money - use GameManager's player_data
     if requirements.has("money"):
         var gm = get_node_or_null("/root/GameManager")
-        var money = gm.player_data.get("caps", 0) if gm else 0
+        var money = gm.player_data.get("scrip", 0) if gm else 0
         if money < requirements["money"]:
             return false
     
@@ -822,7 +822,7 @@ func _apply_requirements_cost(requirements: Dictionary) -> void:
     if requirements.has("money"):
         var gm = get_node_or_null("/root/GameManager")
         if gm:
-            gm.player_data["caps"] = gm.player_data.get("caps", 0) - requirements["money"]
+            gm.player_data["scrip"] = gm.player_data.get("scrip", 0) - requirements["money"]
     
     if requirements.has("items"):
         var inv = get_node_or_null("/root/Inventory")

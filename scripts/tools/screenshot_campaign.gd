@@ -1,5 +1,5 @@
 extends SceneTree
-## Renders the campaign scene with a real Fallout 2 map and saves a PNG.
+## Renders the campaign scene with a real RADZONE map and saves a PNG.
 ## Run windowed (needs a real renderer):
 ##   godot --path . --script res://scripts/tools/screenshot_campaign.gd
 

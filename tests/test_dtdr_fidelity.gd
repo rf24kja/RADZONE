@@ -1,8 +1,8 @@
 extends SceneTree
 
-# Fallout 2 DT/DR Damage Formula Fidelity Tests
-# Tests DT/DR calculation against original Fallout 2 vanilla algorithm reference values
-# Reference: fallout2-ce combat.cc attackComputeDamage() with DAMAGE_CALCULATION_TYPE_VANILLA
+# RADZONE DT/DR Damage Formula Fidelity Tests
+# Tests DT/DR calculation against original RADZONE legacy algorithm reference values
+# Reference: radzone-ce combat.cc attackComputeDamage() with DAMAGE_CALCULATION_TYPE_LEGACY
 
 class_name DTDRFidelityTests
 
@@ -25,14 +25,14 @@ func load_systems():
 	_combat_system._item_database = _item_database
 
 func run_all_tests():
-	print("=== FALLOUT 2 DT/DR DAMAGE FIDELITY TESTS (Vanilla Algorithm) ===\n")
+	print("=== RADZONE 2 DT/DR DAMAGE FIDELITY TESTS (Legacy Algorithm) ===\n")
 	
 	test_damage_formula_basic()
-	test_ammo_vanilla_10mm_jhp()
-	test_ammo_vanilla_10mm_ap()
-	test_ammo_vanilla_10mm_standard()
-	test_ammo_vanilla_308_ap()
-	test_ammo_vanilla_556_ap()
+	test_ammo_legacy_10mm_jhp()
+	test_ammo_legacy_10mm_ap()
+	test_ammo_legacy_10mm_standard()
+	test_ammo_legacy_308_ap()
+	test_ammo_legacy_556_ap()
 	test_minimum_damage_zero_allowed()
 	test_damage_clamping()
 	test_damage_types()
@@ -46,7 +46,7 @@ func run_all_tests():
 	print_results()
 
 func test_damage_formula_basic():
-	# Vanilla Fallout 2 Formula (DAMAGE_CALCULATION_TYPE_VANILLA):
+	# Legacy RADZONE Formula (DAMAGE_CALCULATION_TYPE_LEGACY):
 	# damage = weaponDamage + damageBonus
 	# damage *= damageMultiplier
 	# if damageDivisor != 0: damage /= damageDivisor
@@ -104,8 +104,8 @@ func test_damage_formula_basic():
 		"passed": result == 2
 	})
 
-func test_ammo_vanilla_10mm_jhp():
-	# 10mm JHP vanilla: damageMultiplier=2, damageDivisor=1, damageResistanceModifier=+25, armorClassModifier=+25
+func test_ammo_legacy_10mm_jhp():
+	# 10mm JHP legacy: damageMultiplier=2, damageDivisor=1, damageResistanceModifier=+25, armorClassModifier=+25
 	# raw=20 -> *2/1=40 -> /2=20
 	
 	# Test vs light armor (DT=5, DR=20)
@@ -118,28 +118,28 @@ func test_ammo_vanilla_10mm_jhp():
 	
 	var result = _calculate_damage_test(raw_damage, ammo_type, armor, 0, weapon)
 	_test_results.append({
-		"name": "10mm JHP vs Light Armor (DT=5, DR=20) - vanilla: mult=2, div=1, dr_mod=+25",
+		"name": "10mm JHP vs Light Armor (DT=5, DR=20) - legacy: mult=2, div=1, dr_mod=+25",
 		"expected": 8,  # (20*2/1/2 - 5) * (1 - (20+25)/100) = (20-5)*0.55 = 8.25 -> 8
 		"actual": result,
 		"passed": result == 8,
-		"note": "Vanilla 10mm JHP: dmg_mult=2, dmg_div=1, dr_mod=+25, ac_mod=+25"
+		"note": "Legacy 10mm JHP: dmg_mult=2, dmg_div=1, dr_mod=+25, ac_mod=+25"
 	})
 	
 	# Test vs heavy armor (DT=25, DR=60)
 	# damage = 20 -> *2/1=40 -> /2=20 -> DR += 25 => DR=85 -> DT=25
-	# 20 - 25 = -5 -> 0 (no minimum 1 in vanilla)
+	# 20 - 25 = -5 -> 0 (no minimum 1 in legacy)
 	armor = {"damage_threshold": {"0": 25}, "damage_resistance": {"0": 60}}
 	result = _calculate_damage_test(raw_damage, ammo_type, armor, 0, weapon)
 	_test_results.append({
 		"name": "10mm JHP vs Heavy Armor (DT=25, DR=60)",
-		"expected": 0,  # Vanilla allows 0 damage! (20-25) < 0
+		"expected": 0,  # Legacy allows 0 damage! (20-25) < 0
 		"actual": result,
 		"passed": result == 0,
-		"note": "Vanilla: no minimum 1 damage clamp - JHP fails vs heavy armor"
+		"note": "Legacy: no minimum 1 damage clamp - JHP fails vs heavy armor"
 	})
 
-func test_ammo_vanilla_10mm_ap():
-	# 10mm AP vanilla: damageMultiplier=1, damageDivisor=2, damageResistanceModifier=-25, armorClassModifier=-25
+func test_ammo_legacy_10mm_ap():
+	# 10mm AP legacy: damageMultiplier=1, damageDivisor=2, damageResistanceModifier=-25, armorClassModifier=-25
 	# raw=20 -> *1/2=10 -> /2=5
 	
 	# Test vs heavy armor (DT=25, DR=60)
@@ -152,11 +152,11 @@ func test_ammo_vanilla_10mm_ap():
 	
 	var result = _calculate_damage_test(raw_damage, ammo_type, armor, 0, weapon)
 	_test_results.append({
-		"name": "10mm AP vs Heavy Armor (DT=25, DR=60) - vanilla: mult=1, div=2, dr_mod=-25",
+		"name": "10mm AP vs Heavy Armor (DT=25, DR=60) - legacy: mult=1, div=2, dr_mod=-25",
 		"expected": 0,  # (20*1/2/2 - 25) = (5-25) < 0 -> 0
 		"actual": result,
 		"passed": result == 0,
-		"note": "Vanilla 10mm AP: dmg_mult=1, dmg_div=2, dr_mod=-25, ac_mod=-25"
+		"note": "Legacy 10mm AP: dmg_mult=1, dmg_div=2, dr_mod=-25, ac_mod=-25"
 	})
 	
 	# Test vs medium armor (DT=15, DR=30)
@@ -186,8 +186,8 @@ func test_ammo_vanilla_10mm_ap():
 		"note": "AP effective vs light armor with sufficient base damage"
 	})
 
-func test_ammo_vanilla_10mm_standard():
-	# 10mm Standard vanilla: damageMultiplier=1, damageDivisor=1, damageResistanceModifier=0, armorClassModifier=0
+func test_ammo_legacy_10mm_standard():
+	# 10mm Standard legacy: damageMultiplier=1, damageDivisor=1, damageResistanceModifier=0, armorClassModifier=0
 	# raw=20 -> *1/1=20 -> /2=10
 	
 	var raw_damage = 20
@@ -202,7 +202,7 @@ func test_ammo_vanilla_10mm_standard():
 		"expected": 0,  # (10-10)=0 -> 0
 		"actual": result,
 		"passed": result == 0,
-		"note": "Vanilla 10mm Standard: dmg_mult=1, dmg_div=1, dr_mod=0, ac_mod=0"
+		"note": "Legacy 10mm Standard: dmg_mult=1, dmg_div=1, dr_mod=0, ac_mod=0"
 	})
 	
 	# Higher damage
@@ -216,8 +216,8 @@ func test_ammo_vanilla_10mm_standard():
 		"passed": result == 3
 	})
 
-func test_ammo_vanilla_308_ap():
-	# .308 AP vanilla: damageMultiplier=1, damageDivisor=2, damageResistanceModifier=-25, armorClassModifier=-25
+func test_ammo_legacy_308_ap():
+	# .308 AP legacy: damageMultiplier=1, damageDivisor=2, damageResistanceModifier=-25, armorClassModifier=-25
 	# Same as 10mm AP but typically higher base weapon damage
 	
 	var raw_damage = 40  # Typical .308 weapon damage
@@ -233,7 +233,7 @@ func test_ammo_vanilla_308_ap():
 		"expected": 0,  # (10-25) < 0 -> 0
 		"actual": result,
 		"passed": result == 0,
-		"note": "Vanilla .308 AP: dmg_mult=1, dmg_div=2, dr_mod=-25, ac_mod=-25"
+		"note": "Legacy .308 AP: dmg_mult=1, dmg_div=2, dr_mod=-25, ac_mod=-25"
 	})
 	
 	# Test vs power armor equivalent (DT=30, DR=80)
@@ -247,8 +247,8 @@ func test_ammo_vanilla_308_ap():
 		"passed": result == 0
 	})
 
-func test_ammo_vanilla_556_ap():
-	# 5.56 AP vanilla: damageMultiplier=1, damageDivisor=2, damageResistanceModifier=-25, armorClassModifier=-25
+func test_ammo_legacy_556_ap():
+	# 5.56 AP legacy: damageMultiplier=1, damageDivisor=2, damageResistanceModifier=-25, armorClassModifier=-25
 	
 	var raw_damage = 30  # Typical 5.56 weapon damage
 	var ammo_type = "556_ap"
@@ -263,7 +263,7 @@ func test_ammo_vanilla_556_ap():
 		"expected": 0,
 		"actual": result,
 		"passed": result == 0,
-		"note": "Vanilla 5.56 AP: dmg_mult=1, dmg_div=2, dr_mod=-25, ac_mod=-25"
+		"note": "Legacy 5.56 AP: dmg_mult=1, dmg_div=2, dr_mod=-25, ac_mod=-25"
 	})
 	
 	# vs light armor
@@ -278,11 +278,11 @@ func test_ammo_vanilla_556_ap():
 	})
 
 func test_minimum_damage_zero_allowed():
-	# Vanilla Fallout 2: Damage CAN be zero after armor - NO minimum 1 clamp
+	# Legacy RADZONE: Damage CAN be zero after armor - NO minimum 1 clamp
 	# This is a key difference from many reimplementations
 	
 	var test_cases = [
-		{"raw": 10, "dt": 20, "dr": 0, "desc": "DT exceeds raw damage after vanilla calc", "expected": 0},
+		{"raw": 10, "dt": 20, "dr": 0, "desc": "DT exceeds raw damage after legacy calc", "expected": 0},
 		{"raw": 10, "dt": 0, "dr": 95, "desc": "DR reduces to near zero", "expected": 0},
 		{"raw": 5, "dt": 10, "dr": 50, "desc": "Both DT and DR exceed", "expected": 0},
 		{"raw": 1, "dt": 0, "dr": 0, "desc": "Minimal raw damage -> 0 after /2", "expected": 0},
@@ -376,7 +376,7 @@ func test_weapon_special_effects_ignore_dt():
 	})
 
 func test_critical_bypass_20_percent():
-	# Vanilla combat.cc:4530-4532: when the critical-hit entry carries DAM_BYPASS and the
+	# Legacy combat.cc:4530-4532: when the critical-hit entry carries DAM_BYPASS and the
 	# damage type is not EMP, DT and DR are BOTH scaled to 20% (integer multiply, no
 	# rounding helper): damageThreshold = 20 * damageThreshold / 100.
 	# This replaces an earlier placeholder assertion that compared 1 to 1.
@@ -405,7 +405,7 @@ func test_critical_bypass_20_percent():
 	})
 
 func test_finesse_dr_bonus():
-	# Vanilla combat.cc:4540-4542: in attackComputeDamage, the NON-bypass branch only:
+	# Legacy combat.cc:4540-4542: in attackComputeDamage, the NON-bypass branch only:
 	#   if attacker == gDude && traitIsSelected(TRAIT_FINESSE) damageResistance += 30;
 	# DR is then clamped and the ammo DR modifier added (combat.cc:4579),
 	# so Finesse is a flat +30 DR for the player attacker only.
@@ -446,7 +446,7 @@ func test_finesse_npc_attacker_ignored():
 		"expected": 4,
 		"actual": npc_result,
 		"passed": npc_result == 4,
-		"note": "no player team -> no +30 DR (vanilla only checks gDude)"
+		"note": "no player team -> no +30 DR (legacy only checks gDude)"
 	})
 	
 	var no_attacker = _combat_system.calculate_damage_test(30, "10mm_standard", armor, 0, weapon, {}, false)
@@ -459,7 +459,7 @@ func test_finesse_npc_attacker_ignored():
 	})
 
 func test_bypass_armor_skips_finesse():
-	# The DAM_BYPASS branch is an else-branch in vanilla: Finesse is NOT applied at all.
+	# The DAM_BYPASS branch is an else-branch in legacy: Finesse is NOT applied at all.
 	var armor = {"damage_threshold": {"0": 10}, "damage_resistance": {"0": 20}}
 	var weapon = {}
 	var player_attacker = {"team": "player", "stats": {}, "traits": ["finesse"], "derived": {"finesse": true}}
@@ -480,11 +480,11 @@ func test_bypass_armor_skips_finesse():
 		"expected": 12,
 		"actual": bypass_with_finesse,
 		"passed": bypass_with_finesse == 12,
-		"note": "bypass branch is exclusive (else) in vanilla, DR stays 4"
+		"note": "bypass branch is exclusive (else) in legacy, DR stays 4"
 	})
 
 func test_ammo_and_finesse_order():
-	# Vanilla order inside attackComputeDamage: finesse +30 (4538-4542) happens BEFORE the
+	# Legacy order inside attackComputeDamage: finesse +30 (4538-4542) happens BEFORE the
 	# ammo DR modifier is added (combat.cc:4579) and before the 0..100 clamp, so both stack.
 	var armor = {"damage_threshold": {"0": 10}, "damage_resistance": {"0": 20}}
 	var weapon = {}
@@ -533,7 +533,7 @@ func test_ammo_and_finesse_order():
 	})
 
 func _calculate_damage_test(raw_damage: int, ammo_type: String, target_armor: Dictionary, damage_type: int = 0, weapon: Dictionary = {}) -> int:
-	"""Legacy local mirror of the vanilla algorithm (kept for the pre-existing assertions)."""
+	"""Legacy local mirror of the legacy algorithm (kept for the pre-existing assertions)."""
 	var damage = raw_damage
 	
 	# First, apply damage type override if ammo specifies it
@@ -550,16 +550,16 @@ func _calculate_damage_test(raw_damage: int, ammo_type: String, target_armor: Di
 	if ammo_type != "" and _item_database:
 		var ammo_def = _item_database.get_item(ammo_type)
 		if ammo_def:
-			# Vanilla: damageResistance += ammo.damageResistanceModifier (ADDS to target DR)
+			# Legacy: damageResistance += ammo.damageResistanceModifier (ADDS to target DR)
 			dr += ammo_def.damage_resistance_modifier
 			dr = clamp(dr, 0, 100)
 			
-			# Vanilla: damage *= damageMultiplier, then if damageDivisor != 0: damage /= damageDivisor
+			# Legacy: damage *= damageMultiplier, then if damageDivisor != 0: damage /= damageDivisor
 			damage = int(damage * ammo_def.damage_multiplier)
 			if ammo_def.damage_divisor != 0:
 				damage = int(damage / ammo_def.damage_divisor)
 			
-			# Vanilla mystery halving
+			# Legacy mystery halving
 			damage = int(damage / 2)
 	
 	# Apply weapon special effects for DT reduction (critical armor bypass: leaves 20% DT/DR)
@@ -571,8 +571,8 @@ func _calculate_damage_test(raw_damage: int, ammo_type: String, target_armor: Di
 				var ignore_percent = percent_str.to_int()
 				dt = int(dt * (100 - ignore_percent) / 100)
 	
-	# Vanilla formula: Apply DT first, then DR
-	# NO minimum 1 damage clamp in vanilla
+	# Legacy formula: Apply DT first, then DR
+	# NO minimum 1 damage clamp in legacy
 	var after_dt = damage - dt
 	var final_damage = 0
 	if after_dt > 0:
@@ -605,7 +605,7 @@ func print_results():
 	print("Total:  " + str(passed + failed))
 	
 	if failed == 0:
-		print("\n🎉 ALL TESTS PASSED - DT/DR System matches Fallout 2 vanilla reference!")
+		print("\n🎉 ALL TESTS PASSED - DT/DR System matches RADZONE legacy reference!")
 	else:
 		print("\n⚠️  " + str(failed) + " test(s) failed - DT/DR System needs correction")
 	

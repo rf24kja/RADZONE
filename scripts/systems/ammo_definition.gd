@@ -21,12 +21,12 @@ func get_ammo_class_name() -> String:
 		AmmoClass.JHP: return "JHP (Hollow Point)"
 		AmmoClass.AP: return "AP (Armor Piercing)"
 		AmmoClass.INCENDIARY: return "Incendiary"
-		AmmoClass.MICROFUSION: return "Microfusion Cell"
+		AmmoClass.ION_CELL: return "Ion Cell"
 		AmmoClass.SMALL_ENERGY: return "Small Energy Cell"
 	return "Unknown"
 
 func is_energy_ammo() -> bool:
-	return ammo_class in [AmmoClass.MICROFUSION, AmmoClass.SMALL_ENERGY]
+	return ammo_class in [AmmoClass.ION_CELL, AmmoClass.SMALL_ENERGY]
 
 func is_conventional() -> bool:
 	return not is_energy_ammo()

@@ -4,17 +4,17 @@
 			"MAN",
 			"WOMAN",
 			"CHILD",
-			"SUPER_MUTANT",
-			"GHOUL",
-			"BRAHMIN",
-			"RADSCORPION",
+			"MUTANT_BRUTE",
+			"ROTTER",
+			"PACK_OX",
+			"SCORPION",
 			"RAT",
-			"FLOATER",
-			"CENTAUR",
+			"BLOATER",
+			"CHIMERA",
 			"ROBOT",
 			"DOG",
 			"MANTIS",
-			"DEATH_CLAW",
+			"RAVAGER",
 			"PLANT",
 			"GECKO",
 			"ALIEN",
@@ -1561,7 +1561,7 @@
 					}
 				]
 			},
-			"SUPER_MUTANT": {
+			"MUTANT_BRUTE": {
 				"HEAD": [
 					{
 						"damage_multiplier": 4,
@@ -2067,7 +2067,7 @@
 					}
 				]
 			},
-			"GHOUL": {
+			"ROTTER": {
 				"HEAD": [
 					{
 						"damage_multiplier": 4,
@@ -2573,7 +2573,7 @@
 					}
 				]
 			},
-			"BRAHMIN": {
+			"PACK_OX": {
 				"HEAD": [
 					{
 						"damage_multiplier": 4,
@@ -3079,7 +3079,7 @@
 					}
 				]
 			},
-			"RADSCORPION": {
+			"SCORPION": {
 				"HEAD": [
 					{
 						"damage_multiplier": 4,
@@ -4091,7 +4091,7 @@
 					}
 				]
 			},
-			"FLOATER": {
+			"BLOATER": {
 				"HEAD": [
 					{
 						"damage_multiplier": 4,
@@ -4597,7 +4597,7 @@
 					}
 				]
 			},
-			"CENTAUR": {
+			"CHIMERA": {
 				"HEAD": [
 					{
 						"damage_multiplier": 4,
@@ -6621,7 +6621,7 @@
 					}
 				]
 			},
-			"DEATH_CLAW": {
+			"RAVAGER": {
 				"HEAD": [
 					{
 						"damage_multiplier": 4,
@@ -10255,22 +10255,22 @@
 		"human": "MAN",
 		"woman": "WOMAN",
 		"child": "CHILD",
-		"super_mutant": "SUPER_MUTANT",
-		"ghoul": "GHOUL",
-		"brahmin": "BRAHMIN",
-		"radscorpion": "RADSCORPION",
+		"mutant_brute": "MUTANT_BRUTE",
+		"rotter": "ROTTER",
+		"pack_ox": "PACK_OX",
+		"scorpion": "SCORPION",
 		"rat": "RAT",
-		"floater": "FLOATER",
-		"centaur": "CENTAUR",
+		"bloater": "BLOATER",
+		"chimera": "CHIMERA",
 		"robot": "ROBOT",
 		"brain_bot": "ROBOT",
 		"dog": "DOG",
 		"mantis": "MANTIS",
-		"deathclaw": "DEATH_CLAW",
+		"ravager": "RAVAGER",
 		"plant": "PLANT",
 		"gecko": "GECKO",
 		"alien": "ALIEN",
 		"giant_ant": "GIANT_ANT",
-		"wanamingo": "BIG_BAD_BOSS"
+		"apex_predator": "BIG_BAD_BOSS"
 	}
 }

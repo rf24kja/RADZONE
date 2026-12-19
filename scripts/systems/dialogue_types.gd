@@ -48,7 +48,7 @@ class DialogueConsequence:
 		SET_QUEST_FLAG = 1,
 		GIVE_ITEM = 2,
 		REMOVE_ITEM = 3,
-		GIVE_CAPS = 4,
+		GIVE_SCRIP = 4,
 		SET_WORLD_STATE = 5,
 		MODIFY_STAT = 6,
 		ADD_XP = 7,
@@ -61,19 +61,19 @@ class DialogueConsequence:
 	var quest_flag_value: Variant = true
 	var item_id: String = ""
 	var item_amount: int = 1
-	var caps_amount: int = 0
+	var scrip_amount: int = 0
 	var world_state_key: String = ""
 	var world_state_value: Variant = null
 	var stat_name: String = ""
 	var stat_delta: int = 0
 	var xp_amount: int = 0
-	## Dialogue-script barter modifier (vanilla opcode 0x814E,
+	## Dialogue-script barter modifier (legacy opcode 0x814E,
 	## `gdialog_set_barter_mod`, interpreter_extra.cc:4697-4701).
 	var barter_mod_value: int = 0
 	
 	func apply(game_manager, inventory) -> void:
 		print("DialogueConsequence.apply: type=" + str(consequence_type) + ", game_manager=" + str(game_manager))
-		# SET_BARTER_MOD only needs the TradeSystem autoload (vanilla opcode 0x814E
+		# SET_BARTER_MOD only needs the TradeSystem autoload (legacy opcode 0x814E
 		# `gdialog_set_barter_mod`, interpreter_extra.cc:4697-4701), so it must not
 		# depend on game_manager being present.
 		if consequence_type == ConsequenceType.SET_BARTER_MOD:
@@ -98,9 +98,9 @@ class DialogueConsequence:
 			ConsequenceType.REMOVE_ITEM:
 				if inventory:
 					inventory.remove_item(item_id, item_amount)
-			ConsequenceType.GIVE_CAPS:
-				var caps = game_manager.player_data.get("caps", 0)
-				game_manager.player_data["caps"] = caps + caps_amount
+			ConsequenceType.GIVE_SCRIP:
+				var scrip = game_manager.player_data.get("scrip", 0)
+				game_manager.player_data["scrip"] = scrip + scrip_amount
 			ConsequenceType.SET_WORLD_STATE:
 				game_manager.set_world_state(world_state_key, world_state_value)
 			ConsequenceType.MODIFY_STAT:
@@ -110,7 +110,7 @@ class DialogueConsequence:
 	
 	## Port of the `gdialog_set_barter_mod` opcode: pushes the script's barter
 	## modifier into TradeSystem, which is what `inventoryOpenTrade(...,
-	## gGameDialogBarterModifier)` consumes in vanilla (game_dialog.cc:3156-3159).
+	## gGameDialogBarterModifier)` consumes in legacy (game_dialog.cc:3156-3159).
 	func _apply_barter_mod() -> void:
 		var tree := Engine.get_main_loop() as SceneTree
 		if tree == null or tree.root == null:

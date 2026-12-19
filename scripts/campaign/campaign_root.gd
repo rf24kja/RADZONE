@@ -62,6 +62,8 @@ var _position_timer: float = 0.0
 func _ready() -> void:
 	last_summary = loader.load_all()
 	_locations = last_summary.get("locations", [])
+	if not bool(last_summary.get("available", false)):
+		_show_data_unavailable_error()
 	_try_attach_mobile_controls()
 	_connect_campaign_hud()
 	_load_map_state()
@@ -83,6 +85,27 @@ func _ready() -> void:
 	_create_player()
 
 
+func _show_data_unavailable_error() -> void:
+	push_warning("CampaignRoot: campaign data not found — showing data-missing screen.")
+	var layer := CanvasLayer.new()
+	layer.name = "DataUnavailableOverlay"
+	layer.layer = 100
+	add_child(layer)
+	var backdrop := ColorRect.new()
+	backdrop.color = Color(0.06, 0.05, 0.04, 0.94)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(backdrop)
+	var message := Label.new()
+	message.name = "DataUnavailableMessage"
+	message.text = "RADZONE DATA NOT FOUND\n\nCampaign content is not installed on this device.\nInstall the data package and restart the game."
+	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	message.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	message.add_theme_font_size_override("font_size", 28)
+	layer.add_child(message)
+
+
 func _enter_initial_location() -> void:
 	var initial_id := ""
 	if world_map != null and world_map.has_method("get_all_ids"):
@@ -91,7 +114,7 @@ func _enter_initial_location() -> void:
 		if not saved_id.is_empty() and ids.has(saved_id):
 			initial_id = saved_id
 		elif not ids.is_empty():
-			initial_id = "arroyo" if ids.has("arroyo") else str(ids[0])
+			initial_id = str(ids[0])
 	if not initial_id.is_empty() and world_map != null and world_map.has_method("travel_to"):
 		world_map.call("travel_to", initial_id)
 
@@ -398,7 +421,7 @@ func _first_map_stem(loc_data: Dictionary) -> String:
 	return str(maps[0])
 
 
-## The MAP critter inventory holds the equipment Fallout placed on the
+## The MAP critter inventory holds the equipment RADZONE placed on the
 ## critter: carried items feed reloading/looting, the first weapon is equipped.
 func _apply_map_inventory(npc, inventory: Array) -> void:
 	var carried: Dictionary = {}
@@ -551,7 +574,7 @@ func _apply_restored_player_position() -> void:
 		return
 	player.global_position = Vector2(float(saved[0]), float(saved[1]))
 
-## Fallout 2 autosaves when entering a new map; here that is a location change.
+## RADZONE autosaves when entering a new map; here that is a location change.
 ## The autosave file is separate from the ten manual slots.
 func _autosave_after_travel() -> void:
 	_persist_campaign_position()

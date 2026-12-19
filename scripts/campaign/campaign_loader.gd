@@ -1,13 +1,13 @@
 class_name CampaignLoader
 extends RefCounted
 
-## Defensive adapter for the JSON emitted by tools/fallout2_import/.
+## Defensive adapter for the JSON emitted by tools/radzone_import/.
 ##
 ## The importer is a separate component and may be mid-write while this engine
 ## is used. This loader therefore NEVER assumes a file exists, NEVER assumes a
 ## particular record shape and NEVER pushes an error for a missing optional file.
 ## It reads only GITIGNORED data (<project>/.local/generated/ or
-## user://fallout2_data/); no licensed original text is ever stored in a
+## user://radzone_data/); no licensed original text is ever stored in a
 ## tracked file by this layer.
 ##
 ## Files consumed (all optional):
@@ -22,7 +22,7 @@ const DEFAULT_GENERATED_PATH := "res://.local/generated/"
 ## Packaged copy of the same generated JSONs (local licensed data bundled into
 ## the APK at build time; the directory is gitignored and never published).
 const PACKAGED_GENERATED_PATH := "res://licensed_data/generated/"
-const FALLBACK_USER_PATH := "user://fallout2_data/"
+const FALLBACK_USER_PATH := "user://radzone_data/"
 
 const FILE_KEYS := {
 	"items": "items.json",
@@ -41,7 +41,7 @@ var _source: String = ""
 var _data: Dictionary = {}
 
 
-## Try, in order: res://.local/generated/, user://fallout2_data/, then the
+## Try, in order: res://.local/generated/, user://radzone_data/, then the
 ## caller-supplied absolute base_path. The first directory that yields at least
 ## one recognized input file wins; sources are merged otherwise empty.
 ##

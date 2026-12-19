@@ -24,7 +24,7 @@ extends RefCounted
 ## Packaged copy of the generated data (gitignored, bundled at build time).
 const DEFAULT_PATH := "res://licensed_data/generated/critter_protos.json"
 ## Same data staged under user:// by a dev run of the generator.
-const FALLBACK_USER_PATH := "user://fallout2_data/critter_protos.json"
+const FALLBACK_USER_PATH := "user://radzone_data/critter_protos.json"
 
 ## Mapping from proto SPECIAL keys to the stat keys used by NpcCombatant NPCs
 ## (`stats` dictionaries in scripts/entities/npc.gd use these short names).

@@ -4,9 +4,9 @@
 [ext_resource type="Texture2D" path="res://art/production/painterly_v4/wave12/objects/retro_crt_terminal_256.png" id="2_tex"]
 [ext_resource type="Texture2D" path="res://art/production/painterly_v4/wave12/objects/surgical_tool_roll_256.png" id="3_tex"]
 [ext_resource type="Texture2D" path="res://art/production/painterly_v4/wave12/objects/scavenger_backpack_256.png" id="4_tex"]
-[ext_resource type="Texture2D" path="res://art/production/painterly_v4/wave12/objects/wasteland_field_boots_256.png" id="5_tex"]
+[ext_resource type="Texture2D" path="res://art/production/painterly_v4/wave12/objects/frontier_field_boots_256.png" id="5_tex"]
 [ext_resource type="Texture2D" path="res://art/production/painterly_v4/wave12/objects/helmet_with_goggles_256.png" id="6_tex"]
-[ext_resource type="Texture2D" path="res://art/production/painterly_v4/wave12/objects/blue_wasteland_jacket_256.png" id="7_tex"]
+[ext_resource type="Texture2D" path="res://art/production/painterly_v4/wave12/objects/blue_frontier_jacket_256.png" id="7_tex"]
 [ext_resource type="Texture2D" path="res://art/production/painterly_v4/wave12/objects/roadside_barrier_and_tires_256.png" id="8_tex"]
 [ext_resource type="Texture2D" path="res://art/production/painterly_v4/wave12/objects/concrete_barricade_piece_256.png" id="9_tex"]
 [ext_resource type="Texture2D" path="res://art/production/painterly_v4/wave12/objects/used_tire_stack_256.png" id="10_tex"]
@@ -71,7 +71,7 @@ texture = ExtResource("5_tex")
 
 [node name="Name_5" type="Label" parent="."]
 position = Vector2(1031, 319)
-text = "wasteland field boots"
+text = "frontier field boots"
 
 [node name="Asset_6" type="Sprite2D" parent="."]
 position = Vector2(136, 548)
@@ -91,7 +91,7 @@ texture = ExtResource("7_tex")
 
 [node name="Name_7" type="Label" parent="."]
 position = Vector2(281, 664)
-text = "blue wasteland jacket"
+text = "blue frontier jacket"
 
 [node name="Asset_8" type="Sprite2D" parent="."]
 position = Vector2(636, 548)

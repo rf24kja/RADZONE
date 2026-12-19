@@ -3,37 +3,37 @@ extends Node
 
 ## NPC barter / trade system.
 ##
-## Vanilla reference (Fallout 2 CE source, `src/inventory.cc`):
+## Legacy reference (RADZONE CE source, `src/inventory.cc`):
 ##   * `_barter_compute_value()` lines 4673-4702 -> `compute_buy_price()`
 ##   * `_barter_attempt_transaction()` lines 4706-4761 -> `buy()` / `sell()`
 ##   * `_barter_mod` default 0, NPC_REACTION_GOOD => modifier = -15 (lines
 ##     5100-5102, final `_barter_mod = barterMod + modifier`, line 5124).
 ##
 ## SELL price is the RAW `sum(item.value * amount)` of the player's offer.
-## In vanilla the player's offered table is valued with plain `objectGetCost()`
+## In legacy the player's offered table is valued with plain `objectGetCost()`
 ## (inventory.cc:4743), NOT with `_barter_compute_value()`, so there is no
 ## sell-side barter multiplier. Do not invent one.
 ##
-## Caps are a known split-brain in this project: `Inventory.caps` and
-## `GameManager.player_data["caps"]`. Every successful deal writes BOTH so the
+## Scrip are a known split-brain in this project: `Inventory.scrip` and
+## `GameManager.player_data["scrip"]`. Every successful deal writes BOTH so the
 ## two values can never drift apart.
 
 const MASTER_TRADER_PERK := "master_trader"
 const MASTER_TRADER_BONUS := 25.0
 
-## `_barter_mod` from vanilla, kept as its two real sources:
+## `_barter_mod` from legacy, kept as its two real sources:
 ##   * `barter_mod`        - the dialogue-script part set by `gdialog_set_barter_mod`
 ##                           (interpreter_extra.cc:4697-4701, opcode 0x814E; the
 ##                           dialog script calls it, then `inventoryOpenTrade(...,
 ##                           gGameDialogBarterModifier)`, game_dialog.cc:3156-3159).
 ##   * `reaction_modifier` - the NPC reaction part (inventory.cc:5031-5035,5091-5124;
 ##                           thresholds from reaction.cc:13-25).
-## Vanilla composes them as `_barter_mod = dialogBarterMod + reactionModifier`.
+## Legacy composes them as `_barter_mod = dialogBarterMod + reactionModifier`.
 ## 0 = neutral, -15 = NPC_REACTION_GOOD, +25 = NPC_REACTION_BAD.
 var barter_mod: int = 0
 var reaction_modifier: int = 0
 
-## merchant_id -> {display_name: String, caps: int, barter_skill: int, items: Array[Dictionary]}
+## merchant_id -> {display_name: String, scrip: int, barter_skill: int, items: Array[Dictionary]}
 ## Each item instance is {item_id: String, amount: int, instance_id: String}
 ## (same shape as `ItemDefinition.create_instance()`).
 var merchants: Dictionary = {}
@@ -81,9 +81,9 @@ func _eb():
 
 # ------------------------------------------------------------------ merchants
 
-func register_merchant(id: String, display_name: String, caps: int, barter_skill: int, stock_ids: Array, stock_amounts: Array) -> bool:
+func register_merchant(id: String, display_name: String, scrip: int, barter_skill: int, stock_ids: Array, stock_amounts: Array) -> bool:
 	## Register a merchant. If the id is already registered (e.g. restored from a
-	## save file) the saved stock and caps are PRESERVED and nothing is rebuilt.
+	## save file) the saved stock and scrip are PRESERVED and nothing is rebuilt.
 	if id.strip_edges() == "":
 		return false
 	if merchants.has(id):
@@ -95,7 +95,7 @@ func register_merchant(id: String, display_name: String, caps: int, barter_skill
 
 	var record := {
 		"display_name": display_name if display_name != "" else id,
-		"caps": max(0, caps),
+		"scrip": max(0, scrip),
 		"barter_skill": max(0, barter_skill),
 		"items": [],
 	}
@@ -142,17 +142,17 @@ func get_merchant_item_count(id: String, item_id: String) -> int:
 			total += int(instance.get("amount", 0))
 	return total
 
-func get_merchant_caps(id: String) -> int:
+func get_merchant_scrip(id: String) -> int:
 	if not merchants.has(id):
 		return 0
-	return int((merchants[id] as Dictionary).get("caps", 0))
+	return int((merchants[id] as Dictionary).get("scrip", 0))
 
 func set_barter_mod(value: int) -> void:
 	## Dialogue-script part of `_barter_mod` (opcode 0x814E, `gdialog_set_barter_mod`).
 	barter_mod = value
 
 func set_reaction_value(reaction_value: int) -> void:
-	## Reaction part of `_barter_mod`. Vanilla `inventory.cc:5091-5124`:
+	## Reaction part of `_barter_mod`. Legacy `inventory.cc:5091-5124`:
 	##   reaction > 10  -> NPC_REACTION_GOOD -> -15
 	##   reaction > -10 -> NPC_REACTION_NEUTRAL -> 0
 	##   otherwise      -> NPC_REACTION_BAD -> +25
@@ -185,7 +185,7 @@ func _player_barter() -> int:
 	return 0
 
 func _party_barter() -> int:
-	## Vanilla `partyBarter` is `partyGetBestSkillValue(SKILL_BARTER)`
+	## Legacy `partyBarter` is `partyGetBestSkillValue(SKILL_BARTER)`
 	## (party_member.cc:1182): the MAXIMUM Barter among the player
 	## (gPartyMembers[0] == gDude, party_member.cc:725) and every active,
 	## non-hidden critter companion.
@@ -241,7 +241,7 @@ func _perk_list_has(perks, perk_id: String) -> bool:
 	return false
 
 func compute_buy_price(merchant_id: String, item_id: String, amount: int) -> int:
-	## Exact port of vanilla `_barter_compute_value()` (inventory.cc:4673-4702).
+	## Exact port of legacy `_barter_compute_value()` (inventory.cc:4673-4702).
 	## Returns -1 when the request is invalid.
 	if amount <= 0 or not merchants.has(merchant_id):
 		return -1
@@ -254,13 +254,13 @@ func compute_buy_price(merchant_id: String, item_id: String, amount: int) -> int
 
 	# cost = objectGetCost(table) for the NPC's offered goods.
 	var cost := float(int(def.value) * amount)
-	# itemGetTotalCaps(table): stock items carry no caps of their own.
-	var caps := 0.0
-	var cost_without_caps := cost - caps
+	# itemGetTotalScrip(table): stock items carry no scrip of their own.
+	var scrip := 0.0
+	var cost_without_scrip := cost - scrip
 
 	var perk_bonus := MASTER_TRADER_BONUS if _has_master_trader() else 0.0
 	# partyBarter = partyGetBestSkillValue(SKILL_BARTER) — see _party_barter().
-	# Vanilla does NOT clamp it to 1: a 0 skill is legal and the 160 in the
+	# Legacy does NOT clamp it to 1: a 0 skill is legal and the 160 in the
 	# denominator keeps the ratio finite.
 	var party_barter := float(_party_barter())
 	var npc_barter := float(max(0, int((merchants[merchant_id] as Dictionary).get("barter_skill", 0))))
@@ -269,9 +269,9 @@ func compute_buy_price(merchant_id: String, item_id: String, amount: int) -> int
 	if barter_mod_mult < 0.0:
 		barter_mod_mult = 0.0099999998
 
-	var balanced_cost := (160.0 + npc_barter) / (160.0 + party_barter) * (cost_without_caps * 2.0)
-	# int() truncates toward zero, exactly like the C++ cast in vanilla.
-	return int(barter_mod_mult * balanced_cost + caps)
+	var balanced_cost := (160.0 + npc_barter) / (160.0 + party_barter) * (cost_without_scrip * 2.0)
+	# int() truncates toward zero, exactly like the C++ cast in legacy.
+	return int(barter_mod_mult * balanced_cost + scrip)
 
 func compute_sell_price(item_id: String, amount: int) -> int:
 	## Raw objectGetCost() of the player's offer (inventory.cc:4743): no barter
@@ -286,29 +286,29 @@ func compute_sell_price(item_id: String, amount: int) -> int:
 		return -1
 	return int(def.value) * amount
 
-# ---------------------------------------------------------------- caps helpers
+# ---------------------------------------------------------------- scrip helpers
 
-func get_player_caps() -> int:
+func get_player_scrip() -> int:
 	var inv = _inv()
 	if inv:
 		return int(inv.call("get_money"))
 	var gm = _gm()
 	if gm:
-		return int((gm.get("player_data") as Dictionary).get("caps", 0))
+		return int((gm.get("player_data") as Dictionary).get("scrip", 0))
 	return 0
 
-func _sync_caps_to_game_manager() -> void:
-	## Inventory is the authority; mirror its caps into GameManager.player_data.
+func _sync_scrip_to_game_manager() -> void:
+	## Inventory is the authority; mirror its scrip into GameManager.player_data.
 	var gm = _gm()
 	if gm == null:
 		return
 	var inv = _inv()
-	var value := int(inv.call("get_money")) if inv else int((gm.get("player_data") as Dictionary).get("caps", 0))
+	var value := int(inv.call("get_money")) if inv else int((gm.get("player_data") as Dictionary).get("scrip", 0))
 	var player_data: Dictionary = gm.get("player_data")
 	if player_data is Dictionary:
-		player_data["caps"] = max(0, value)
+		player_data["scrip"] = max(0, value)
 
-func _change_player_caps(delta: int) -> bool:
+func _change_player_scrip(delta: int) -> bool:
 	var inv = _inv()
 	if inv:
 		if delta < 0:
@@ -316,17 +316,17 @@ func _change_player_caps(delta: int) -> bool:
 				return false
 		else:
 			inv.call("add_money", delta)
-		_sync_caps_to_game_manager()
+		_sync_scrip_to_game_manager()
 		return true
 	var gm = _gm()
 	if gm == null:
 		return false
 	var player_data: Dictionary = gm.get("player_data")
-	var current := int(player_data.get("caps", 0))
+	var current := int(player_data.get("scrip", 0))
 	var new_value := current + delta
 	if new_value < 0:
 		return false
-	player_data["caps"] = new_value
+	player_data["scrip"] = new_value
 	return true
 
 # ---------------------------------------------------------------- item helpers
@@ -447,8 +447,8 @@ func buy(merchant_id: String, item_id: String, amount: int) -> Dictionary:
 	var price := compute_buy_price(merchant_id, item_id, amount)
 	if price < 0:
 		return _result(false, "invalid_price")
-	if get_player_caps() < price:
-		return _result(false, "not_enough_caps")
+	if get_player_scrip() < price:
+		return _result(false, "not_enough_scrip")
 	if not _can_fit_in_player_inventory(item_id, amount):
 		return _result(false, "inventory_full")
 
@@ -457,13 +457,13 @@ func buy(merchant_id: String, item_id: String, amount: int) -> Dictionary:
 		return _result(false, "inventory_rejected")
 	var merchant: Dictionary = merchants[merchant_id]
 	_merchant_remove_item(merchant, item_id, amount)
-	if not _change_player_caps(-price):
+	if not _change_player_scrip(-price):
 		# Roll back the item move so the failure stays atomic.
 		var inv = _inv()
 		if inv:
 			inv.call("remove_item", item_id, amount)
 		_merchant_add_item(merchant, item_id, amount)
-		return _result(false, "caps_sync_failed")
+		return _result(false, "scrip_sync_failed")
 
 	var eb = _eb()
 	if eb and eb.has_signal("item_picked_up"):
@@ -491,8 +491,8 @@ func sell(merchant_id: String, item_id: String, amount: int) -> Dictionary:
 	if price < 0:
 		return _result(false, "invalid_price")
 	var merchant: Dictionary = merchants[merchant_id]
-	if int(merchant.get("caps", 0)) < price:
-		return _result(false, "merchant_not_enough_caps")
+	if int(merchant.get("scrip", 0)) < price:
+		return _result(false, "merchant_not_enough_scrip")
 
 	# ---- mutations start here ----
 	var removed := int(inv.call("remove_item", item_id, amount))
@@ -502,12 +502,12 @@ func sell(merchant_id: String, item_id: String, amount: int) -> Dictionary:
 			_player_add_item(item_id, removed)
 		return _result(false, "remove_failed")
 	_merchant_add_item(merchant, item_id, amount)
-	merchant["caps"] = int(merchant.get("caps", 0)) - price
-	if not _change_player_caps(price):
-		merchant["caps"] = int(merchant.get("caps", 0)) + price
+	merchant["scrip"] = int(merchant.get("scrip", 0)) - price
+	if not _change_player_scrip(price):
+		merchant["scrip"] = int(merchant.get("scrip", 0)) + price
 		_merchant_remove_item(merchant, item_id, amount)
 		_player_add_item(item_id, amount)
-		return _result(false, "caps_sync_failed")
+		return _result(false, "scrip_sync_failed")
 
 	var eb = _eb()
 	if eb and eb.has_signal("item_dropped"):
@@ -527,7 +527,7 @@ func get_save_data() -> Dictionary:
 	}
 
 func load_save_data(data) -> void:
-	## Restores merchant stock/caps and the barter modifiers. Missing or corrupt
+	## Restores merchant stock/scrip and the barter modifiers. Missing or corrupt
 	## data leaves the current registry untouched (backward compatible with saves
 	## written before the modifiers were serialized: absent fields mean 0, and a
 	## legacy payload is a bare merchant map without the "merchants" key).
@@ -549,7 +549,7 @@ func load_save_data(data) -> void:
 			continue
 		var record := {
 			"display_name": str(raw.get("display_name", str(id))),
-			"caps": max(0, int(raw.get("caps", 0))),
+			"scrip": max(0, int(raw.get("scrip", 0))),
 			"barter_skill": max(0, int(raw.get("barter_skill", 0))),
 			"items": [],
 		}

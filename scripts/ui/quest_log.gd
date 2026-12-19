@@ -207,7 +207,7 @@ func _format_rewards(rewards: Dictionary) -> String:
     if rewards.has("xp"):
         lines.append("  Опыт: " + str(rewards["xp"]))
     if rewards.has("money"):
-        lines.append("  Колпачки: " + str(rewards["money"]))
+        lines.append("  Скрипты: " + str(rewards["money"]))
     if rewards.has("items"):
         for item_id in rewards["items"]:
             lines.append("  " + item_id + " x" + str(rewards["items"][item_id]))
@@ -225,7 +225,7 @@ func _get_path_name(choice_id: String) -> String:
     match choice_id:
         "choice_repair_purifier": return "Ремонт очистителя"
         "choice_trade_water": return "Торговля водой"
-        "choice_raid_necropolis": return "Налет на Некрополис"
+        "choice_raid_ashfall": return "Налет на Эшфолл"
         "choice_eliminate": return "Уничтожение бандитов"
         "choice_negotiate": return "Переговоры"
         "choice_pay_off": return "Выкуп"

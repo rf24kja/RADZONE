@@ -82,22 +82,22 @@ vertical_alignment = 1
 theme_override_colors/font_color = Color(0.85, 1.0, 0.75, 1)
 theme_override_font_sizes/font_size = 28
 
-[node name="MerchantCapsLabel" type="Label" parent="TradePanel"]
+[node name="MerchantScripLabel" type="Label" parent="TradePanel"]
 offset_left = 20.0
 offset_top = 58.0
 offset_right = 620.0
 offset_bottom = 94.0
-text = "Торговец: 0 caps"
+text = "Торговец: 0 scrip"
 vertical_alignment = 1
 theme_override_colors/font_color = Color(1.0, 0.9, 0.55, 1)
 theme_override_font_sizes/font_size = 18
 
-[node name="PlayerCapsLabel" type="Label" parent="TradePanel"]
+[node name="PlayerScripLabel" type="Label" parent="TradePanel"]
 offset_left = 660.0
 offset_top = 58.0
 offset_right = -20.0
 offset_bottom = 94.0
-text = "Вы: 0 caps"
+text = "Вы: 0 scrip"
 horizontal_alignment = 2
 vertical_alignment = 1
 theme_override_colors/font_color = Color(1.0, 0.9, 0.55, 1)

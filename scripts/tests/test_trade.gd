@@ -27,7 +27,7 @@ var _backup_merchants: Dictionary = {}
 var _backup_barter_mod: int = 0
 var _backup_reaction_modifier: int = 0
 var _backup_inv: Dictionary = {}
-var _backup_gm_caps: int = 0
+var _backup_gm_scrip: int = 0
 var _backup_barter_skill: int = -1
 var _backup_perks: Array = []
 
@@ -58,7 +58,7 @@ func _backup_state() -> void:
 	_backup_barter_mod = int(_ts.get("barter_mod"))
 	_backup_reaction_modifier = int(_ts.get("reaction_modifier"))
 	_backup_inv = _inv.call("get_save_data")
-	_backup_gm_caps = int((_gm.get("player_data") as Dictionary).get("caps", 0))
+	_backup_gm_scrip = int((_gm.get("player_data") as Dictionary).get("scrip", 0))
 	var char_data: Dictionary = _cs.get("character_data")
 	_backup_barter_skill = int(((char_data.get("skills", {}) as Dictionary)).get("barter", -1))
 	_backup_perks = (char_data.get("perks", []) as Array).duplicate(true)
@@ -69,7 +69,7 @@ func _restore_state() -> void:
 	_ts.set("reaction_modifier", _backup_reaction_modifier)
 	_inv.call("load_save_data", _backup_inv)
 	var player_data: Dictionary = _gm.get("player_data")
-	player_data["caps"] = _backup_gm_caps
+	player_data["scrip"] = _backup_gm_scrip
 	var char_data: Dictionary = _cs.get("character_data")
 	var skills: Dictionary = char_data.get("skills", {})
 	if _backup_barter_skill >= 0:
@@ -90,16 +90,16 @@ func _setup() -> void:
 	char_data["perks"] = []
 	player_data["perks"] = []
 	_ts.call("register_merchant", TEST_MERCHANT, "Тестовый торговец", 600, 60,
-		["stimpak", "first_aid_kit", "38_standard", "scrap_pistol", "leather_armor"],
+		["stimshot", "first_aid_kit", "38_standard", "scrap_pistol", "leather_armor"],
 		[5, 3, 20, 1, 1])
 	_inv.call("clear")
 	_inv.call("add_money", 1000)
-	player_data["caps"] = 1000
+	player_data["scrip"] = 1000
 
-func _set_player_caps(value: int) -> void:
-	_inv.set("caps", value)
+func _set_player_scrip(value: int) -> void:
+	_inv.set("scrip", value)
 	var player_data: Dictionary = _gm.get("player_data")
-	player_data["caps"] = value
+	player_data["scrip"] = value
 
 func _add_npc_children(npc: Node) -> void:
 	# The real scene provides these nodes; a bare NPC instance needs them to
@@ -131,9 +131,9 @@ func _run_tests() -> void:
 	_test_npc.set("is_merchant", true)
 	_test_npc.set("merchant_id", TEST_MERCHANT)
 	_test_npc.set("merchant_name", "Тестовый торговец")
-	_test_npc.set("merchant_caps", 600)
+	_test_npc.set("merchant_scrip", 600)
 	_test_npc.set("merchant_barter_skill", 60)
-	_test_npc.set("merchant_stock", ["stimpak"])
+	_test_npc.set("merchant_stock", ["stimshot"])
 	_test_npc.set("merchant_stock_amounts", [1])
 	_add_npc_children(_test_npc)
 	root.add_child(_test_npc)
@@ -152,28 +152,28 @@ func _run_tests() -> void:
 		_trade_hits, _dialogue_hits, str(_ts.call("has_merchant", TEST_MERCHANT))])
 
 	# ----------------------------------------- 2 buy/sell change both stores
-	var player_before := int(_inv.call("get_item_count", "stimpak"))
-	var stock_before := int(_ts.call("get_merchant_item_count", TEST_MERCHANT, "stimpak"))
-	var caps_before := int(_inv.call("get_money"))
-	var price := int(_ts.call("compute_buy_price", TEST_MERCHANT, "stimpak", 2))
-	var buy: Dictionary = _ts.call("buy", TEST_MERCHANT, "stimpak", 2)
-	var after_buy_player := int(_inv.call("get_item_count", "stimpak"))
-	var after_buy_stock := int(_ts.call("get_merchant_item_count", TEST_MERCHANT, "stimpak"))
-	var after_buy_caps := int(_inv.call("get_money"))
-	var after_buy_gm := int((_gm.get("player_data") as Dictionary).get("caps", -1))
+	var player_before := int(_inv.call("get_item_count", "stimshot"))
+	var stock_before := int(_ts.call("get_merchant_item_count", TEST_MERCHANT, "stimshot"))
+	var scrip_before := int(_inv.call("get_money"))
+	var price := int(_ts.call("compute_buy_price", TEST_MERCHANT, "stimshot", 2))
+	var buy: Dictionary = _ts.call("buy", TEST_MERCHANT, "stimshot", 2)
+	var after_buy_player := int(_inv.call("get_item_count", "stimshot"))
+	var after_buy_stock := int(_ts.call("get_merchant_item_count", TEST_MERCHANT, "stimshot"))
+	var after_buy_scrip := int(_inv.call("get_money"))
+	var after_buy_gm := int((_gm.get("player_data") as Dictionary).get("scrip", -1))
 	var buy_ok := bool(buy.get("ok", false)) and after_buy_player == player_before + 2 \
-		and after_buy_stock == stock_before - 2 and after_buy_caps == caps_before - price \
-		and after_buy_gm == after_buy_caps
-	var sell: Dictionary = _ts.call("sell", TEST_MERCHANT, "stimpak", 1)
-	var sell_value := int(_ts.call("compute_sell_price", "stimpak", 1))
-	var after_sell_player := int(_inv.call("get_item_count", "stimpak"))
-	var after_sell_stock := int(_ts.call("get_merchant_item_count", TEST_MERCHANT, "stimpak"))
-	var after_sell_caps := int(_inv.call("get_money"))
+		and after_buy_stock == stock_before - 2 and after_buy_scrip == scrip_before - price \
+		and after_buy_gm == after_buy_scrip
+	var sell: Dictionary = _ts.call("sell", TEST_MERCHANT, "stimshot", 1)
+	var sell_value := int(_ts.call("compute_sell_price", "stimshot", 1))
+	var after_sell_player := int(_inv.call("get_item_count", "stimshot"))
+	var after_sell_stock := int(_ts.call("get_merchant_item_count", TEST_MERCHANT, "stimshot"))
+	var after_sell_scrip := int(_inv.call("get_money"))
 	var sell_ok := bool(sell.get("ok", false)) and after_sell_player == after_buy_player - 1 \
-		and after_sell_stock == after_buy_stock + 1 and after_sell_caps == after_buy_caps + sell_value \
-		and int((_gm.get("player_data") as Dictionary).get("caps", -1)) == after_sell_caps
-	_expect("buy_sell_update_both_inventories", buy_ok and sell_ok, "buy=%s sell=%s caps=%d price=%d sell_value=%d" % [
-		str(buy), str(sell), after_sell_caps, price, sell_value])
+		and after_sell_stock == after_buy_stock + 1 and after_sell_scrip == after_buy_scrip + sell_value \
+		and int((_gm.get("player_data") as Dictionary).get("scrip", -1)) == after_sell_scrip
+	_expect("buy_sell_update_both_inventories", buy_ok and sell_ok, "buy=%s sell=%s scrip=%d price=%d sell_value=%d" % [
+		str(buy), str(sell), after_sell_scrip, price, sell_value])
 
 	# ------------------------------------------------------ 3 multi quantity
 	var kit_before := int(_inv.call("get_item_count", "first_aid_kit"))
@@ -190,50 +190,50 @@ func _run_tests() -> void:
 	# ------------------------------------- 4 over-stock / over-player refused
 	var before_state: Dictionary = _ts.call("get_save_data")
 	var before_inv: Dictionary = _inv.call("get_save_data")
-	var over_stock: Dictionary = _ts.call("buy", TEST_MERCHANT, "stimpak", 999)
-	var over_player: Dictionary = _ts.call("sell", TEST_MERCHANT, "stimpak", 999)
+	var over_stock: Dictionary = _ts.call("buy", TEST_MERCHANT, "stimshot", 999)
+	var over_player: Dictionary = _ts.call("sell", TEST_MERCHANT, "stimshot", 999)
 	var refusal_ok: bool = not bool(over_stock.get("ok", true)) and str(over_stock.get("reason", "")) == "not_enough_stock" \
 		and not bool(over_player.get("ok", true)) and str(over_player.get("reason", "")) == "not_enough_items" \
 		and _ts.call("get_save_data") == before_state and _inv.call("get_save_data") == before_inv
 	_expect("over_stock_and_over_player_refused", refusal_ok, "buy=%s sell=%s" % [str(over_stock), str(over_player)])
 
-	# --------------------------------------------------- 5 insufficient caps
-	var stock_before_nocaps := int(_ts.call("get_merchant_item_count", TEST_MERCHANT, "stimpak"))
-	var items_before_nocaps := int(_inv.call("get_item_count", "stimpak"))
-	_set_player_caps(0)
-	var no_caps: Dictionary = _ts.call("buy", TEST_MERCHANT, "stimpak", 1)
-	var caps_state_ok := not bool(no_caps.get("ok", true)) and str(no_caps.get("reason", "")) == "not_enough_caps" \
+	# --------------------------------------------------- 5 insufficient scrip
+	var stock_before_noscrip := int(_ts.call("get_merchant_item_count", TEST_MERCHANT, "stimshot"))
+	var items_before_noscrip := int(_inv.call("get_item_count", "stimshot"))
+	_set_player_scrip(0)
+	var no_scrip: Dictionary = _ts.call("buy", TEST_MERCHANT, "stimshot", 1)
+	var scrip_state_ok := not bool(no_scrip.get("ok", true)) and str(no_scrip.get("reason", "")) == "not_enough_scrip" \
 		and int(_inv.call("get_money")) == 0 \
-		and int(_inv.call("get_item_count", "stimpak")) == items_before_nocaps \
-		and int(_ts.call("get_merchant_item_count", TEST_MERCHANT, "stimpak")) == stock_before_nocaps
-	_set_player_caps(1000)
-	_expect("insufficient_caps", caps_state_ok, "result=%s caps=%d" % [str(no_caps), int(_inv.call("get_money"))])
+		and int(_inv.call("get_item_count", "stimshot")) == items_before_noscrip \
+		and int(_ts.call("get_merchant_item_count", TEST_MERCHANT, "stimshot")) == stock_before_noscrip
+	_set_player_scrip(1000)
+	_expect("insufficient_scrip", scrip_state_ok, "result=%s scrip=%d" % [str(no_scrip), int(_inv.call("get_money"))])
 
-	# ------------------------------------------------------ 6 no negative caps
+	# ------------------------------------------------------ 6 no negative scrip
 	var leather_price := int(_ts.call("compute_buy_price", TEST_MERCHANT, "leather_armor", 1))
-	_set_player_caps(leather_price)
+	_set_player_scrip(leather_price)
 	var exact_buy: Dictionary = _ts.call("buy", TEST_MERCHANT, "leather_armor", 1)
 	var no_negative := bool(exact_buy.get("ok", false)) and int(_inv.call("get_money")) == 0 \
-		and int((_gm.get("player_data") as Dictionary).get("caps", -1)) == 0 \
+		and int((_gm.get("player_data") as Dictionary).get("scrip", -1)) == 0 \
 		and int(_inv.call("get_item_count", "leather_armor")) == 1
-	_set_player_caps(1000)
-	_expect("no_negative_caps", no_negative, "price=%d result=%s caps=%d" % [leather_price, str(exact_buy), 0])
+	_set_player_scrip(1000)
+	_expect("no_negative_scrip", no_negative, "price=%d result=%s scrip=%d" % [leather_price, str(exact_buy), 0])
 
 	# --------------------------------------------- 7 barter skill changes price
 	var skills: Dictionary = (_cs.get("character_data") as Dictionary).get("skills", {})
 	skills["barter"] = 10
-	var low_skill_price := int(_ts.call("compute_buy_price", TEST_MERCHANT, "stimpak", 1))
+	var low_skill_price := int(_ts.call("compute_buy_price", TEST_MERCHANT, "stimshot", 1))
 	skills["barter"] = 200
-	var high_skill_price := int(_ts.call("compute_buy_price", TEST_MERCHANT, "stimpak", 1))
+	var high_skill_price := int(_ts.call("compute_buy_price", TEST_MERCHANT, "stimshot", 1))
 	skills["barter"] = 60
 	_expect("price_depends_on_barter_skill", low_skill_price > high_skill_price and low_skill_price > 0 and high_skill_price > 0,
 		"low=%d high=%d" % [low_skill_price, high_skill_price])
 
 	# ------------------------------------------ 8 reaction modifier changes price
 	_ts.call("set_barter_mod", 0)
-	var neutral_price := int(_ts.call("compute_buy_price", TEST_MERCHANT, "stimpak", 1))
+	var neutral_price := int(_ts.call("compute_buy_price", TEST_MERCHANT, "stimshot", 1))
 	_ts.call("set_barter_mod", -15)
-	var good_price := int(_ts.call("compute_buy_price", TEST_MERCHANT, "stimpak", 1))
+	var good_price := int(_ts.call("compute_buy_price", TEST_MERCHANT, "stimshot", 1))
 	var expected_good := int(0.85 * float(neutral_price))
 	_ts.call("set_barter_mod", 0)
 	_expect("price_depends_on_reaction_mod", good_price < neutral_price and good_price == expected_good,
@@ -242,9 +242,9 @@ func _run_tests() -> void:
 	# ------------------------------------------------ 9 Master Trader discount
 	var char_data: Dictionary = _cs.get("character_data")
 	char_data["perks"] = []
-	var base_price := int(_ts.call("compute_buy_price", TEST_MERCHANT, "stimpak", 1))
+	var base_price := int(_ts.call("compute_buy_price", TEST_MERCHANT, "stimshot", 1))
 	char_data["perks"] = [{"perk_id": "master_trader", "rank": 1}]
-	var perk_price := int(_ts.call("compute_buy_price", TEST_MERCHANT, "stimpak", 1))
+	var perk_price := int(_ts.call("compute_buy_price", TEST_MERCHANT, "stimshot", 1))
 	var expected_perk := int(0.75 * float(base_price))
 	char_data["perks"] = []
 	_expect("master_trader_discount", perk_price < base_price and perk_price == expected_perk,
@@ -254,8 +254,8 @@ func _run_tests() -> void:
 	var state_before_error: Dictionary = _ts.call("get_save_data")
 	var inv_before_error: Dictionary = _inv.call("get_save_data")
 	var invalid_item: Dictionary = _ts.call("buy", TEST_MERCHANT, "does_not_exist", 1)
-	var invalid_amount: Dictionary = _ts.call("sell", TEST_MERCHANT, "stimpak", 0)
-	var invalid_merchant: Dictionary = _ts.call("buy", "no_such_merchant", "stimpak", 1)
+	var invalid_amount: Dictionary = _ts.call("sell", TEST_MERCHANT, "stimshot", 0)
+	var invalid_merchant: Dictionary = _ts.call("buy", "no_such_merchant", "stimshot", 1)
 	var unchanged: bool = not bool(invalid_item.get("ok", true)) and not bool(invalid_amount.get("ok", true)) \
 		and not bool(invalid_merchant.get("ok", true)) \
 		and _ts.call("get_save_data") == state_before_error and _inv.call("get_save_data") == inv_before_error
@@ -276,14 +276,14 @@ func _run_tests() -> void:
 	_expect("save_load_no_duplication_or_cap_loss", save_ok, "merchants=%d" % after_load.size())
 
 	# ----------------------------------------- 12 repeat buy does not restock
-	var all_stock := int(_ts.call("get_merchant_item_count", TEST_MERCHANT, "stimpak"))
-	var buy_all: Dictionary = _ts.call("buy", TEST_MERCHANT, "stimpak", all_stock)
-	var repeat: Dictionary = _ts.call("buy", TEST_MERCHANT, "stimpak", 1)
+	var all_stock := int(_ts.call("get_merchant_item_count", TEST_MERCHANT, "stimshot"))
+	var buy_all: Dictionary = _ts.call("buy", TEST_MERCHANT, "stimshot", all_stock)
+	var repeat: Dictionary = _ts.call("buy", TEST_MERCHANT, "stimshot", 1)
 	var repeat_ok := bool(buy_all.get("ok", false)) and not bool(repeat.get("ok", true)) \
 		and str(repeat.get("reason", "")) == "not_enough_stock" \
-		and int(_ts.call("get_merchant_item_count", TEST_MERCHANT, "stimpak")) == 0
+		and int(_ts.call("get_merchant_item_count", TEST_MERCHANT, "stimshot")) == 0
 	_ts.call("load_save_data", _ts.call("get_save_data"))
-	repeat_ok = repeat_ok and int(_ts.call("get_merchant_item_count", TEST_MERCHANT, "stimpak")) == 0
+	repeat_ok = repeat_ok and int(_ts.call("get_merchant_item_count", TEST_MERCHANT, "stimshot")) == 0
 	_expect("repeat_buy_does_not_restore_stock", repeat_ok, "stock=%d buy_all=%s repeat=%s" % [
 		all_stock, str(buy_all), str(repeat)])
 
@@ -334,39 +334,39 @@ func _run_tests() -> void:
 	_expect("ui_and_merchant_scene", ui_ok, "ui=%s panel=%s merchant_in_map=%s" % [
 		str(ui_packed != null), str(ui_panel != null), str(merchant_in_map)])
 
-	# --------------- 15 vanilla numeric buy prices (stimpak 40, leather 300)
+	# --------------- 15 legacy numeric buy prices (stimshot 40, leather 300)
 	_ts.call("set_barter_mod", 0)
 	_ts.call("set_reaction_value", 0)
 	var skills_numeric: Dictionary = (_cs.get("character_data") as Dictionary).get("skills", {})
 	skills_numeric["barter"] = 60
-	var stimpak_price := int(_ts.call("compute_buy_price", TEST_MERCHANT, "stimpak", 1))
-	var leather_price_vanilla := int(_ts.call("compute_buy_price", TEST_MERCHANT, "leather_armor", 1))
-	_expect("vanilla_buy_prices", stimpak_price == 80 and leather_price_vanilla == 600,
-		"stimpak=%d leather=%d" % [stimpak_price, leather_price_vanilla])
+	var stimshot_price := int(_ts.call("compute_buy_price", TEST_MERCHANT, "stimshot", 1))
+	var leather_price_legacy := int(_ts.call("compute_buy_price", TEST_MERCHANT, "leather_armor", 1))
+	_expect("legacy_buy_prices", stimshot_price == 80 and leather_price_legacy == 600,
+		"stimshot=%d leather=%d" % [stimshot_price, leather_price_legacy])
 
-	# ------------------------- 16 vanilla reaction thresholds (inventory.cc)
+	# ------------------------- 16 legacy reaction thresholds (inventory.cc)
 	_ts.call("set_reaction_value", 11)
-	var good_price_vanilla := int(_ts.call("compute_buy_price", TEST_MERCHANT, "stimpak", 1))
+	var good_price_legacy := int(_ts.call("compute_buy_price", TEST_MERCHANT, "stimshot", 1))
 	_ts.call("set_reaction_value", 0)
-	var neutral_price_vanilla := int(_ts.call("compute_buy_price", TEST_MERCHANT, "stimpak", 1))
+	var neutral_price_legacy := int(_ts.call("compute_buy_price", TEST_MERCHANT, "stimshot", 1))
 	_ts.call("set_reaction_value", -11)
-	var bad_price_vanilla := int(_ts.call("compute_buy_price", TEST_MERCHANT, "stimpak", 1))
+	var bad_price_legacy := int(_ts.call("compute_buy_price", TEST_MERCHANT, "stimshot", 1))
 	_ts.call("set_reaction_value", 0)
-	_expect("vanilla_reaction_thresholds", good_price_vanilla == 68 and neutral_price_vanilla == 80 and bad_price_vanilla == 100,
-		"good=%d neutral=%d bad=%d" % [good_price_vanilla, neutral_price_vanilla, bad_price_vanilla])
+	_expect("legacy_reaction_thresholds", good_price_legacy == 68 and neutral_price_legacy == 80 and bad_price_legacy == 100,
+		"good=%d neutral=%d bad=%d" % [good_price_legacy, neutral_price_legacy, bad_price_legacy])
 
 	# ----------------- 17 SET_BARTER_MOD dialogue consequence (opcode 0x814E)
 	var consequence = DialogueTypes.DialogueConsequence.new()
 	consequence.consequence_type = DialogueTypes.DialogueConsequence.ConsequenceType.SET_BARTER_MOD
 	consequence.barter_mod_value = -15
 	consequence.apply(null, null)
-	var dialogue_price := int(_ts.call("compute_buy_price", TEST_MERCHANT, "stimpak", 1))
+	var dialogue_price := int(_ts.call("compute_buy_price", TEST_MERCHANT, "stimshot", 1))
 	_ts.call("set_barter_mod", 0)
 	_expect("dialogue_set_barter_mod", dialogue_price == 68, "dialogue_price=%d" % dialogue_price)
 
 	# ----------------------------- 18 zero Barter skill is not clamped to 1
 	skills_numeric["barter"] = 0
-	var zero_skill_price := int(_ts.call("compute_buy_price", TEST_MERCHANT, "stimpak", 1))
+	var zero_skill_price := int(_ts.call("compute_buy_price", TEST_MERCHANT, "stimshot", 1))
 	skills_numeric["barter"] = 60
 	_expect("zero_barter_no_clamp", zero_skill_price == 110, "price=%d" % zero_skill_price)
 

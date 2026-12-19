@@ -6,7 +6,7 @@ extends RefCounted
 ## builds CombatSystem combatant dictionaries from the original critter
 ## prototypes. Pure static helpers so the whole path is testable headless.
 
-## Fallout 2 starts a new game at 8:00; the game clock here counts hours since
+## RADZONE starts a new game at 8:00; the game clock here counts hours since
 ## the start of the game, so the hour of day is START_HOUR + game_time.
 const START_HOUR := 8.0
 

@@ -19,8 +19,8 @@ const CampaignLoader = preload("res://scripts/campaign/campaign_loader.gd")
 ## condition: { type: STAT_CHECK|QUEST_FLAG|ITEM_POSSESSION|QUEST_FLAG_NOT,
 ##              stat_name, stat_value, quest_id, quest_flag, quest_flag_value,
 ##              item_id, item_amount }
-## consequence: { type: GIVE_ITEM|GIVE_CAPS|SET_QUEST_FLAG|SET_WORLD_STATE|ADD_XP,
-##                item_id, item_amount, caps_amount, quest_id, quest_flag,
+## consequence: { type: GIVE_ITEM|GIVE_SCRIP|SET_QUEST_FLAG|SET_WORLD_STATE|ADD_XP,
+##                item_id, item_amount, scrip_amount, quest_id, quest_flag,
 ##                quest_flag_value, world_state_key, world_state_value, xp_amount }
 
 const DialogueTypes = preload("res://scripts/systems/dialogue_types.gd")
@@ -45,7 +45,7 @@ const CONS_BY_NAME := {
 	"set_quest_flag": DialogueTypes.DialogueConsequence.ConsequenceType.SET_QUEST_FLAG,
 	"give_item": DialogueTypes.DialogueConsequence.ConsequenceType.GIVE_ITEM,
 	"remove_item": DialogueTypes.DialogueConsequence.ConsequenceType.REMOVE_ITEM,
-	"give_caps": DialogueTypes.DialogueConsequence.ConsequenceType.GIVE_CAPS,
+	"give_scrip": DialogueTypes.DialogueConsequence.ConsequenceType.GIVE_SCRIP,
 	"set_world_state": DialogueTypes.DialogueConsequence.ConsequenceType.SET_WORLD_STATE,
 	"modify_stat": DialogueTypes.DialogueConsequence.ConsequenceType.MODIFY_STAT,
 	"add_xp": DialogueTypes.DialogueConsequence.ConsequenceType.ADD_XP,
@@ -209,7 +209,7 @@ func _build_consequences(raw: Variant) -> Array:
 		cons.quest_flag_value = cd.get("quest_flag_value", cd.get("value", true))
 		cons.item_id = _str(cd.get("item_id", cd.get("item", "")))
 		cons.item_amount = maxi(1, int(_num(cd.get("item_amount", cd.get("amount", 1)))))
-		cons.caps_amount = int(_num(cd.get("caps_amount", cd.get("caps", 0))))
+		cons.scrip_amount = int(_num(cd.get("scrip_amount", cd.get("scrip", 0))))
 		cons.world_state_key = _str(cd.get("world_state_key", cd.get("key", "")))
 		cons.world_state_value = cd.get("world_state_value", cd.get("value", true))
 		cons.stat_name = _str(cd.get("stat_name", cd.get("stat", "")))

@@ -7,13 +7,13 @@ extends SceneTree
 ##   3. base SPECIAL is 5 per stat (sum 35)
 ##   4. SPECIAL is clamped to 1..10
 ##   5. the 5 allocation points cannot be overspent
-##   6. skills are recalculated with the vanilla formula
+##   6. skills are recalculated with the legacy formula
 ##   7. at most 2 traits
 ##   8. exactly 3 tag skills
 ##   9. confirm creates a Character and applies it to GameManager
 ##  10. the player starts in the campaign (starting location)
 ##  11. save/load restores the created character
-##  12. a new game resets inventory items, equipment and caps
+##  12. a new game resets inventory items, equipment and scrip
 ##
 ## Run: godot --headless --path . --script scripts/tests/test_character_creation.gd --quit-after 60
 
@@ -124,7 +124,7 @@ func _run_tests() -> void:
 	_expect("no_overspend", remaining_after == 0 and not extra_ok and total_after == 40,
 		"remaining=%d extra_increase=%s sum=%d" % [remaining_after, str(extra_ok), total_after])
 
-	# ------------------------------------------------- 6 vanilla skill formula
+	# ------------------------------------------------- 6 legacy skill formula
 	var skill_cfg: Dictionary = CharacterCreationRules.create_default_config("Skills")
 	for skill_id in ["small_guns", "speech", "lockpick"]:
 		CharacterCreationRules.toggle_tag_skill(skill_cfg, str(skill_id))
@@ -208,8 +208,8 @@ func _run_tests() -> void:
 	var gm_effective: Dictionary = gm_data.get("effective_special", {})
 	var gm_tags: Array = gm_data.get("tag_skills", [])
 	var gm_traits: Array = gm_data.get("traits", [])
-	var gm_caps: int = int(gm_data.get("caps", 0))
-	var inv_caps: int = int(_inv.call("get_money")) if _inv else -1
+	var gm_scrip: int = int(gm_data.get("scrip", 0))
+	var inv_scrip: int = int(_inv.call("get_money")) if _inv else -1
 	var created_ok: bool = bool(hero_validation.get("ok", false)) and confirm_enabled \
 		and str(gm_data.get("name", "")) == "Test Wanderer" \
 		and str(cs_data.get("name", "")) == "Test Wanderer" \
@@ -219,29 +219,29 @@ func _run_tests() -> void:
 		and int(gm_effective.get("might", 0)) == 8 \
 		and gm_tags.size() == 3 and gm_traits.has("gifted") \
 		and int((cs_data.get("skills", {}) as Dictionary).get("small_guns", -1)) == int(expected_skills.get("small_guns", -2)) \
-		and gm_caps == 150 and inv_caps == 150 \
+		and gm_scrip == 150 and inv_scrip == 150 \
 		and int(_gm.get("current_state")) == 1 \
 		and str(_gm.get("current_map")) != "test_map"
 	_expect("confirm_creates_character", created_ok,
-		"valid=%s confirm=%s gm_name=%s cs_name=%s level=%d hp=%d/%d might=%d tags=%d traits=%s caps=%d inv_caps=%d state=%d map=%s" % [
+		"valid=%s confirm=%s gm_name=%s cs_name=%s level=%d hp=%d/%d might=%d tags=%d traits=%s scrip=%d inv_scrip=%d state=%d map=%s" % [
 			str(hero_validation.get("ok", false)), str(confirm_enabled),
 			str(gm_data.get("name", "")), str(cs_data.get("name", "")),
 			int(cs_data.get("level", 0)), int(cs_data.get("hp", 0)), int(cs_data.get("max_hp", 0)),
 			int(gm_effective.get("might", 0)), gm_tags.size(), str(gm_traits),
-			gm_caps, inv_caps, int(_gm.get("current_state")), str(_gm.get("current_map"))])
+			gm_scrip, inv_scrip, int(_gm.get("current_state")), str(_gm.get("current_map"))])
 
 	# ---------------------- 12 a new game resets inventory and equipment
 	var leftover_items: Array = _inv.call("get_items") if _inv else []
-	var leftover_caps: int = int(_inv.call("get_money")) if _inv else -1
+	var leftover_scrip: int = int(_inv.call("get_money")) if _inv else -1
 	var equipped_left := 0
 	if _inv:
 		for slot_value in (_inv.get("equipment") as Dictionary).values():
 			if slot_value != null:
 				equipped_left += 1
 	_expect("inventory_reset_on_new_game",
-		polluted and leftover_items.is_empty() and leftover_caps == 150 and equipped_left == 0,
-		"polluted=%s items=%d caps=%d equipped=%d" % [
-			str(polluted), leftover_items.size(), leftover_caps, equipped_left])
+		polluted and leftover_items.is_empty() and leftover_scrip == 150 and equipped_left == 0,
+		"polluted=%s items=%d scrip=%d equipped=%d" % [
+			str(polluted), leftover_items.size(), leftover_scrip, equipped_left])
 
 	# ----------------------------------------- 10 player in the starting location
 	var campaign = current_scene

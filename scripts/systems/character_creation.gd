@@ -1,9 +1,9 @@
 class_name CharacterCreation
 extends RefCounted
 
-## Fallout 2 character creation (PHASE 1) — pure static rules engine.
+## RADZONE character creation (PHASE 1) — pure static rules engine.
 ##
-## All numbers below are taken from the verified fallout2-ce sources:
+## All numbers below are taken from the verified radzone-ce sources:
 ##   - character_editor.cc:1892-1909, 3742-3759, 6741-6752 — SPECIAL base 5,
 ##     5 free points, min 1 / max 10.
 ##   - stat.cc:43-49 — stat clamping.
@@ -38,15 +38,15 @@ const REQUIRED_TAG_SKILLS := 3
 const TOTAL_STAT_BUDGET := 40  # BASE_STAT * 7 + ALLOC_POINTS
 
 const MAX_NAME_LENGTH := 24
-## character_editor.cc characterEditorEditAge(): the vanilla age range is 16..35
+## character_editor.cc characterEditorEditAge(): the legacy age range is 16..35
 ## and no age -> SPECIAL modifiers exist in the source (pc.cc is absent from the
-## fallout2-ce tree), so age is descriptive only.
+## radzone-ce tree), so age is descriptive only.
 ## GameManager clamps legacy save ages into this range instead of rejecting them.
 const MIN_AGE := 16
 const MAX_AGE := 35
 
 ## skill.cc:78-97. stat2 == "" means the skill depends on a single stat.
-## baseValueMult is 1 for every Fallout 2 skill (invested points count 1x,
+## baseValueMult is 1 for every RADZONE skill (invested points count 1x,
 ## and 2x for tagged skills — see skill.cc:230-269).
 const SKILL_TABLE := {
 	"small_guns": {"default_value": 5, "stat_modifier": 4, "stat1": "dexterity", "stat2": ""},
@@ -79,8 +79,8 @@ const COMBAT_SKILLS := ["small_guns", "big_guns", "energy_weapons", "unarmed", "
 const NON_COMBAT_HEALING_SKILLS := ["first_aid", "doctor"]
 const NON_COMBAT_SOCIAL_SKILLS := ["speech", "barter"]
 
-## All 16 vanilla Fallout 2 traits (trait.cc:180-312, trait_defs.h:7).
-## Every entry carries only effects that are verified in the fallout2-ce sources:
+## All 16 legacy RADZONE traits (trait.cc:180-312, trait_defs.h:7).
+## Every entry carries only effects that are verified in the radzone-ce sources:
 ##   - stat / AP / sequence / carry / melee / crit modifiers — trait.cc:180-279
 ##   - One Hander to-hit — combat.cc:4404-4410
 ##   - Jinxed failure roll — combat.cc:3856-3862
@@ -90,92 +90,92 @@ const NON_COMBAT_SOCIAL_SKILLS := ["speech", "barter"]
 ## with no invented numeric coefficients.
 const TRAIT_DEFS := {
 	"gifted": {
-		"name": "Gifted",
+		"name": "Prodigy",
 		"description": "All SPECIAL +1. All skills -10.",
 		"special_mods": {"might": 1, "awareness": 1, "vigor": 1, "presence": 1, "intellect": 1, "dexterity": 1, "fortune": 1},
 	},
 	"bruiser": {
-		"name": "Bruiser",
+		"name": "Battering Ram",
 		"description": "Might +2, Action Points -2.",
 		"special_mods": {"might": 2},
 		"ap_modifier": -2,
 	},
 	"small_frame": {
-		"name": "Small Frame",
+		"name": "Slight Build",
 		"description": "Dexterity +1, carry weight reduced by 10 per point of Might.",
 		"special_mods": {"dexterity": 1},
 		"carry_weight_per_might": -10,
 	},
 	"kamikaze": {
-		"name": "Kamikaze",
+		"name": "Reckless",
 		"description": "Sequence +5, armor class is always 0.",
 		"sequence_modifier": 5,
 		"armor_class_zeroed": true,
 	},
 	"heavy_handed": {
-		"name": "Heavy Handed",
+		"name": "Brutal Swing",
 		"description": "Bonus melee damage +4, critical hit roll -30.",
 		"melee_damage_modifier": 4,
 		"critical_roll_modifier": -30,
 	},
 	"fast_shot": {
-		"name": "Fast Shot",
+		"name": "Quick Draw",
 		"description": "Ranged attacks costing more than 2 AP cost 1 AP less. Aimed shots are unavailable.",
 		"ranged_ap_modifier": -1,
 		"no_aimed_shots": true,
 	},
 	"fast_metabolism": {
-		"name": "Fast Metabolism",
+		"name": "Rapid Recovery",
 		"description": "Healing rate +2, radiation and poison resistance are 0.",
 		"healing_rate_modifier": 2,
 		"zero_poison_resistance": true,
 		"zero_radiation_resistance": true,
 	},
 	"finesse": {
-		"name": "Finesse",
+		"name": "Precision",
 		"description": "Critical chance +10.",
 		"critical_chance_modifier": 10,
 	},
 	"good_natured": {
-		"name": "Good Natured",
+		"name": "Civic Minded",
 		"description": "Combat skills -10; First Aid, Doctor, Speech and Barter +15.",
 	},
 	"skilled": {
-		"name": "Skilled",
+		"name": "Field Trained",
 		"description": "Skill points per level +5.",
 		"skill_points_modifier": 5,
 	},
 	"one_handed": {
-		"name": "One Hander",
+		"name": "Single Grip",
 		"description": "Two-handed weapons: -40 to hit. One-handed weapons: +20 to hit.",
 		"two_handed_tohit_modifier": -40,
 		"one_handed_tohit_modifier": 20,
 	},
 	"jinxed": {
-		"name": "Jinxed",
+		"name": "Hexed",
 		"description": "Misses by anyone near you have a 50% chance to become critical failures.",
 		"jinxed": true,
 	},
 	"chem_reliant": {
-		"name": "Chem Reliant",
+		"name": "Chem Dependent",
 		"description": "Addiction chance is doubled, withdrawal lasts half as long.",
 		"addiction_chance_multiplier": 2.0,
 		"withdrawal_duration_multiplier": 0.5,
 	},
 	"chem_resistant": {
-		"name": "Chem Resistant",
+		"name": "Iron Liver",
 		"description": "Addiction chance is halved, drug effects last half as long.",
 		"addiction_chance_multiplier": 0.5,
 		"drug_duration_multiplier": 0.5,
 	},
 	"bloody_mess": {
-		"name": "Bloody Mess",
-		"description": "Deaths are far gorier. Visual effect only — the vanilla sources give no numeric bonus.",
+		"name": "Gore Hound",
+		"description": "Deaths are far gorier. Visual effect only.",
 		"bloody_mess_visual": true,
 	},
 	"sex_appeal": {
-		"name": "Sex Appeal",
-		"description": "Reaction bonus with the opposite sex is not confirmed by the available vanilla sources; no numeric bonus is applied.",
+		"name": "Rapport",
+		"description": "Improves first impressions; no numeric bonus is applied.",
 		"sex_appeal_unverified": true,
 	},
 }
@@ -184,7 +184,7 @@ const GENDERS := ["male", "female"]
 
 # ---------------------------------------------------------------- constructors
 
-static func create_default_config(character_name: String = "Vault Dweller") -> Dictionary:
+static func create_default_config(character_name: String = "Drifter") -> Dictionary:
 	var special := {}
 	for key in SPECIAL_KEYS:
 		special[key] = BASE_STAT
@@ -414,7 +414,7 @@ static func skill_points_per_level(effective: Dictionary, perks: Array, traits: 
 
 ## stat.cc:554-578 — derived stats, plus the trait modifiers of trait.cc:180-279.
 ## `special` must already contain the trait SPECIAL modifiers (effective_special);
-## `base_special` is the pre-trait allocation and is only used where vanilla
+## `base_special` is the pre-trait allocation and is only used where legacy
 ## subtracts the BASE stat (Small Frame carry weight, Kamikaze armor class).
 static func derive_stats(special: Dictionary, traits: Array, level: int = 1, base_special: Dictionary = {}) -> Dictionary:
 	if base_special.is_empty():

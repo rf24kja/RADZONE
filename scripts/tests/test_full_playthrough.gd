@@ -14,7 +14,7 @@ const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 const CAMPAIGN_ROOT := "res://scenes/campaign/campaign_root.tscn"
 const TEST_MAP := "res://scenes/world/test_map.tscn"
 const SAVE_SLOT := 8
-const QUEST_ID := "qst_find_vault"
+const QUEST_ID := "qst_find_bunker"
 const QUEST_SAVE_PATH := "user://quest_save.json"
 const MENU_DEBUG_PATH := "user://mainmenu_debug.txt"
 
@@ -140,8 +140,8 @@ func _run() -> void:
 		_gm.set("current_map", "campaign_root")
 	var ng_state := int(_gm.get("current_state")) if _gm else -1
 	var ng_level := int((_gm.get("player_data") as Dictionary).get("level", -1)) if _gm else -1
-	var ng_caps := int((_gm.get("player_data") as Dictionary).get("caps", -1)) if _gm else -1
-	_expect(2, "new_game", ng_state == 1 and ng_level == 1 and ng_caps == 150, "state=%d level=%d caps=%d" % [ng_state, ng_level, ng_caps])
+	var ng_scrip := int((_gm.get("player_data") as Dictionary).get("scrip", -1)) if _gm else -1
+	_expect(2, "new_game", ng_state == 1 and ng_level == 1 and ng_scrip == 150, "state=%d level=%d scrip=%d" % [ng_state, ng_level, ng_scrip])
 
 	# ----------------------------------------------------- 3 character creation
 	# Build a real character through the creation rules and apply it exactly as
@@ -310,22 +310,22 @@ func _run() -> void:
 		_ts.call("clear_merchants")
 		_ts.call("set_barter_mod", 0)
 		_ts.call("register_merchant", "test_trader", "Trader", 600, 60,
-			["stimpak", "first_aid_kit"], [5, 3])
+			["stimshot", "first_aid_kit"], [5, 3])
 		_inv.call("add_money", 500)
 		var player_data: Dictionary = _gm.get("player_data")
-		player_data["caps"] = int(_inv.call("get_money"))
-		var caps_before := int(_inv.call("get_money"))
-		var buy_price := int(_ts.call("compute_buy_price", "test_trader", "stimpak", 2))
-		var buy_result: Dictionary = _ts.call("buy", "test_trader", "stimpak", 2)
-		var sell_value := int(_ts.call("compute_sell_price", "stimpak", 1))
-		var sell_result: Dictionary = _ts.call("sell", "test_trader", "stimpak", 1)
-		var expected_caps := caps_before - buy_price + sell_value
+		player_data["scrip"] = int(_inv.call("get_money"))
+		var scrip_before := int(_inv.call("get_money"))
+		var buy_price := int(_ts.call("compute_buy_price", "test_trader", "stimshot", 2))
+		var buy_result: Dictionary = _ts.call("buy", "test_trader", "stimshot", 2)
+		var sell_value := int(_ts.call("compute_sell_price", "stimshot", 1))
+		var sell_result: Dictionary = _ts.call("sell", "test_trader", "stimshot", 1)
+		var expected_scrip := scrip_before - buy_price + sell_value
 		trade_ok = bool(buy_result.get("ok", false)) and bool(sell_result.get("ok", false)) \
-			and int(_inv.call("get_item_count", "stimpak")) >= 1 \
-			and int(_ts.call("get_merchant_item_count", "test_trader", "stimpak")) == 4 \
-			and int(_inv.call("get_money")) == expected_caps \
-			and int(player_data.get("caps", -1)) == expected_caps
-		trade_detail = "buy=%s sell=%s caps=%d price=%d sell=%d" % [
+			and int(_inv.call("get_item_count", "stimshot")) >= 1 \
+			and int(_ts.call("get_merchant_item_count", "test_trader", "stimshot")) == 4 \
+			and int(_inv.call("get_money")) == expected_scrip \
+			and int(player_data.get("scrip", -1)) == expected_scrip
+		trade_detail = "buy=%s sell=%s scrip=%d price=%d sell=%d" % [
 			str(buy_result), str(sell_result), int(_inv.call("get_money")), buy_price, sell_value]
 	_expect(14, "trade", trade_ok, trade_detail)
 
@@ -344,7 +344,7 @@ func _run() -> void:
 
 	# ------------------------------------------------------------- 16 save
 	var saved_level := int((_gm.get("player_data") as Dictionary).get("level", -1)) if _gm else -1
-	var saved_caps := int(_inv.call("get_money")) if _inv else -1
+	var saved_scrip := int(_inv.call("get_money")) if _inv else -1
 	if _eb:
 		_eb.call("emit", "save_requested", [SAVE_SLOT])
 	var save_ok := bool(_save.call("has_save", SAVE_SLOT)) if _save else false
@@ -364,8 +364,8 @@ func _run() -> void:
 	if _gm and not saved_data.is_empty():
 		_gm.call("load_save_data", saved_data)
 	var loaded_level := int((_gm.get("player_data") as Dictionary).get("level", -1)) if _gm else -1
-	var loaded_caps := int(_inv.call("get_money")) if _inv else -1
-	_expect(18, "load", loaded_level == saved_level and loaded_caps == saved_caps, "level=%d/%d caps=%d/%d" % [loaded_level, saved_level, loaded_caps, saved_caps])
+	var loaded_scrip := int(_inv.call("get_money")) if _inv else -1
+	_expect(18, "load", loaded_level == saved_level and loaded_scrip == saved_scrip, "level=%d/%d scrip=%d/%d" % [loaded_level, saved_level, loaded_scrip, saved_scrip])
 
 	# ------------------------------------------------------ 19 world restore
 	# Assert the world graph state was restored by load_save_data(). We verify

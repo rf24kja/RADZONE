@@ -5,7 +5,7 @@ const CharacterCreationRules = preload("res://scripts/systems/character_creation
 ## PHASE 1 character creation screen.
 ##
 ## Builds the whole UI in code (so it stays valid without scene edits), keeps a
-## live preview of the vanilla Fallout 2 calculations, and only lets the player
+## live preview of the legacy RADZONE calculations, and only lets the player
 ## confirm a config that passes CharacterCreationRules.validate(). The confirmed
 ## config is applied through GameManager.apply_character_config() and the game
 ## then switches to the campaign root scene.
@@ -151,7 +151,7 @@ func _build_identity_section(parent: VBoxContainer) -> void:
 
 	name_edit = LineEdit.new()
 	name_edit.name = "NameEdit"
-	name_edit.text = str(config.get("name", "Vault Dweller"))
+	name_edit.text = str(config.get("name", "Drifter"))
 	name_edit.custom_minimum_size = Vector2(0, 60)
 	name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_edit.text_changed.connect(_on_name_changed)

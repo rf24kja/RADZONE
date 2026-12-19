@@ -3,7 +3,7 @@ extends Node
 
 const CharacterCreationRules = preload("res://scripts/systems/character_creation.gd")
 
-## Vanilla radiation effect stat -> project SPECIAL key (STR/PER/END/CHA/INT/AGI).
+## Legacy radiation effect stat -> project SPECIAL key (STR/PER/END/CHA/INT/AGI).
 const RADIATION_STAT_KEYS := {
 	"strength": "might",
 	"perception": "awareness",
@@ -13,7 +13,7 @@ const RADIATION_STAT_KEYS := {
 	"agility": "dexterity",
 }
 
-## Character progression system (Fallout 1/2 style).
+## Character progression system (RADZONE 1/2 style).
 ## XP, levels, SPECIAL, skills, perks.
 
 signal level_up(new_level: int, skill_points: int, perk_available: bool)
@@ -23,7 +23,7 @@ signal skill_changed(skill: String, old_value: int, new_value: int)
 signal perk_acquired(perk_id: String)
 signal radiation_changed(rads: int)
 
-# XP curve: Fallout 2 cumulative formula
+# XP curve: RADZONE cumulative formula
 # Level 1: 0 XP
 # Level 2: 1,000 XP  
 # Level 3: 3,000 XP
@@ -52,7 +52,7 @@ static var SPECIAL_NAMES = {
 
 # Skill definitions with base SPECIAL dependency.
 # `default_value`, `stat_modifier`, `stat1`, `stat2` mirror the verified
-# fallout2-ce table (skill.cc:78-97) and drive the vanilla skill formula
+# radzone-ce table (skill.cc:78-97) and drive the legacy skill formula
 # (skill.cc:230-269) implemented in CharacterCreationRules.calculate_skills().
 # `tag_bonus` is kept for older call sites but is no longer used to compute
 # skill values (tagged skills now get +20 and double invested points).
@@ -80,92 +80,92 @@ static var SKILL_DEFS = {
 # Perk definitions
 static var PERK_DEFS = {
 	"awareness": {
-		"name": "Awareness",
+		"name": "Keen Eye",
 		"description": "You can see the exact HP and equipment of any creature you target.",
 		"level_req": 3,
 		"stat_reqs": {"awareness": 5},
 		"ranks": 1
 	},
 	"bonus_ht_h": {
-		"name": "Bonus HtH Attacks",
+		"name": "Flurry",
 		"description": "You get one extra unarmed/melee attack per round.",
 		"level_req": 6,
 		"stat_reqs": {"dexterity": 6, "might": 6},
 		"ranks": 1
 	},
 	"bonus_ranged": {
-		"name": "Bonus Ranged Damage",
+		"name": "Steady Aim",
 		"description": "You do +2 damage per rank with ranged weapons.",
 		"level_req": 3,
 		"stat_reqs": {"awareness": 6},
 		"ranks": 3
 	},
 	"toughness": {
-		"name": "Toughness",
+		"name": "Thick Hide",
 		"description": "You gain +10% Damage Resistance to all types per rank.",
 		"level_req": 3,
 		"stat_reqs": {"vigor": 6},
 		"ranks": 3
 	},
 	"swift_learner": {
-		"name": "Swift Learner",
+		"name": "Field Experience",
 		"description": "You gain +5% XP per rank.",
 		"level_req": 3,
 		"stat_reqs": {"intellect": 5},
 		"ranks": 3
 	},
 	"action_boy": {
-		"name": "Action Boy/Girl",
+		"name": "Overdrive",
 		"description": "You gain +1 Action Point per rank.",
 		"level_req": 3,
 		"stat_reqs": {"dexterity": 5},
 		"ranks": 3
 	},
 	"lifegiver": {
-		"name": "Lifegiver",
+		"name": "Hardy",
 		"description": "You gain +4 Maximum HP per rank.",
 		"level_req": 3,
 		"stat_reqs": {"vigor": 4},
 		"ranks": 3
 	},
 	"educated": {
-		"name": "Educated",
+		"name": "Well Read",
 		"description": "You gain +2 skill points per level per rank.",
 		"level_req": 3,
 		"stat_reqs": {"intellect": 6},
 		"ranks": 1
 	},
 	"more_criticals": {
-		"name": "More Criticals",
+		"name": "Deadly Precision",
 		"description": "You have a +5% better chance to score a critical hit per rank.",
 		"level_req": 6,
 		"stat_reqs": {"fortune": 6},
 		"ranks": 3
 	},
 	"better_criticals": {
-		"name": "Better Criticals",
+		"name": "Lethal Strikes",
 		"description": "Your critical hits do +20% damage per rank.",
 		"level_req": 9,
 		"stat_reqs": {"fortune": 6},
 		"ranks": 1
 	},
 	"sniper": {
-		"name": "Sniper",
+		"name": "Marksman",
 		"description": "Aimed shots have +20% hit chance and +20% critical chance.",
 		"level_req": 9,
 		"stat_reqs": {"awareness": 8, "dexterity": 8},
 		"ranks": 1
 	},
 	"slayer": {
-		"name": "Slayer",
+		"name": "Executioner",
 		"description": "All successful melee/unarmed attacks are critical hits.",
 		"level_req": 18,
 		"stat_reqs": {"might": 8, "dexterity": 8},
 		"ranks": 1
 	},
 	"master_trader": {
-		"name": "Master Trader",
-		"description": "You have mastered the art of the deal — 25% better prices when buying and selling.",
+		"name": "Master Negotiator",
+		"description": "You are a peerless dealmaker — 25% better prices when buying and selling.",
 		"level_req": 12,
 		"stat_reqs": {"intellect": 7},
 		"skill_reqs": {"barter": 75},
@@ -180,7 +180,7 @@ func _ready() -> void:
 
 func _init_default_character() -> void:
 	character_data = {
-		"name": "Vault Dweller",
+		"name": "Drifter",
 		"level": 1,
 		"xp": 0,
 		"xp_to_next": xp_for_level(2),
@@ -224,7 +224,7 @@ func get_radiation_level() -> int:
 func get_radiation_penalties() -> Dictionary:
 	return RadiationSystem.get_penalties(get_radiation_level())
 
-## Vanilla radiation penalties are bonus-stat modifiers (critter.cc:592-596):
+## Legacy radiation penalties are bonus-stat modifiers (critter.cc:592-596):
 ## they lower the stats used for derived stats and skills, never the base
 ## SPECIAL stored in `special` / `effective_special`.
 func _apply_radiation_penalties(special: Dictionary) -> Dictionary:
@@ -232,10 +232,10 @@ func _apply_radiation_penalties(special: Dictionary) -> Dictionary:
 		return special
 	var penalties := get_radiation_penalties()
 	var result := special.duplicate(true)
-	for vanilla_stat in RADIATION_STAT_KEYS:
-		var key: String = RADIATION_STAT_KEYS[vanilla_stat]
+	for legacy_stat in RADIATION_STAT_KEYS:
+		var key: String = RADIATION_STAT_KEYS[legacy_stat]
 		if result.has(key):
-			result[key] = int(result[key]) + int(penalties.get(vanilla_stat, 0))
+			result[key] = int(result[key]) + int(penalties.get(legacy_stat, 0))
 	return result
 
 func add_radiation(amount: int) -> void:
@@ -256,7 +256,7 @@ func is_radiation_fatal() -> bool:
 	return false
 
 func _recalculate_derived_stats() -> void:
-	# Single source of truth: the same vanilla formula used by character creation
+	# Single source of truth: the same legacy formula used by character creation
 	# (stat.cc:554-578, trait.cc:180-279). Created characters carry trait-modified
 	# SPECIAL in `effective_special`; legacy/default characters use `special`.
 	var special: Dictionary = character_data.get("effective_special", character_data.get("special", {}))
@@ -266,7 +266,7 @@ func _recalculate_derived_stats() -> void:
 	var level := int(character_data.get("level", 1))
 	var derived: Dictionary = CharacterCreationRules.derive_stats(special, traits, level, base_special)
 	# critter.cc:592-596: HP and healing are bonus stats with their own radiation
-	# penalty. Vanilla never recomputes them from the lowered SPECIAL, so take
+	# penalty. Legacy never recomputes them from the lowered SPECIAL, so take
 	# them from the unradiated stats and apply the penalty directly.
 	var penalties := get_radiation_penalties()
 	if int(character_data.get("radiation", 0)) > 0:
@@ -281,7 +281,7 @@ func _recalculate_derived_stats() -> void:
 	character_data.ap = min(int(character_data.ap), character_data.max_ap)
 
 func _recalculate_skills() -> void:
-	# Vanilla skillGetValue() (skill.cc:230-269) via the shared rules engine.
+	# Legacy skillGetValue() (skill.cc:230-269) via the shared rules engine.
 	# Created characters use trait-modified SPECIAL; legacy characters use base.
 	var special: Dictionary = character_data.get("effective_special", character_data.get("special", {}))
 	special = _apply_radiation_penalties(special)
@@ -295,7 +295,7 @@ func _recalculate_skills() -> void:
 func _update_available_perks() -> void:
 	var available = []
 	var level = character_data.level
-	# Vanilla checks perk requirements against the trait-modified SPECIAL.
+	# Legacy checks perk requirements against the trait-modified SPECIAL.
 	var special: Dictionary = character_data.get("effective_special", character_data.get("special", {}))
 	var current_perks = character_data.perks
 	
@@ -366,7 +366,7 @@ func add_xp(amount: int) -> void:
 func _on_level_up(old_level: int, new_level: int) -> void:
 	print("Level up! ", old_level, " -> ", new_level)
 	
-	# Vanilla reads the trait-modified SPECIAL for level-up gains.
+	# Legacy reads the trait-modified SPECIAL for level-up gains.
 	var effective: Dictionary = character_data.get("effective_special", character_data.get("special", {}))
 	
 	# HP gain on level up: 2 + EN/2 (stat.cc:554-578) + Lifegiver*4 per rank.
@@ -398,7 +398,7 @@ func _on_level_up(old_level: int, new_level: int) -> void:
 	
 	level_up.emit(new_level, sp, character_data.unspent_perk_points > 0)
 
-## Total perk ranks owned — vanilla caps perks at 37 (character_editor.cc:5703-5722).
+## Total perk ranks owned — legacy scrip perks at 37 (character_editor.cc:5703-5722).
 func _total_perk_ranks() -> int:
 	var total := 0
 	for p in character_data.get("perks", []):
@@ -517,9 +517,9 @@ func apply_created_character(config: Dictionary, calculated: Dictionary) -> void
 	if effective.is_empty():
 		effective = base_special.duplicate(true)
 
-	character_data["name"] = str(config.get("name", "Vault Dweller")).strip_edges()
+	character_data["name"] = str(config.get("name", "Drifter")).strip_edges()
 	character_data["gender"] = str(config.get("gender", "male"))
-	character_data["age"] = clampi(int(config.get("age", 25)), 16, 35) # vanilla editor range 16..35 (character_editor.cc); clamps legacy saves
+	character_data["age"] = clampi(int(config.get("age", 25)), 16, 35) # legacy editor range 16..35 (character_editor.cc); clamps legacy saves
 	character_data["special"] = base_special
 	character_data["effective_special"] = effective.duplicate(true)
 	character_data["traits"] = (config.get("traits", []) as Array).duplicate()

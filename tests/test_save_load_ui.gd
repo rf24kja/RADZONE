@@ -36,7 +36,7 @@ func _run() -> void:
 
 	# --- metadata from a real save file ---------------------------------
 	var saved: bool = ss.save_game(TEST_SLOT, {
-		"player": {"name": "TestVault", "level": 7},
+		"player": {"name": "TestDrifter", "level": 7},
 		"map": "test_map",
 		"time": 3725.0,
 	})
@@ -46,7 +46,7 @@ func _run() -> void:
 		if int(e.get("slot", -1)) == TEST_SLOT:
 			entry = e
 	var info: String = SaveLoadScript.slot_info_text(TEST_SLOT, entry)
-	_check("slot info has name", info.contains("TestVault"), info)
+	_check("slot info has name", info.contains("TestDrifter"), info)
 	_check("slot info has level", info.contains("ур. 7"), info)
 	_check("slot info has map", info.contains("test_map"), info)
 	_check("slot info has playtime", info.contains("1:02"), info)

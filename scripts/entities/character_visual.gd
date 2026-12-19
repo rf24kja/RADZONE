@@ -47,19 +47,19 @@ const WEAPON_HAND_OFFSETS := {
 # actually painted exist in the atlases; items without their own design reuse
 # the closest painted outfit (documented per entry) rather than inventing art.
 const ARMOR_VISUALS := {
-	"vault_suit": {"tier": 1, "anim": "armor_vault_suit"},
+	"bunker_jumpsuit": {"tier": 1, "anim": "armor_bunker_suit"},
 	"leather_vest": {"tier": 1, "anim": "armor_leather_jacket"},
 	"leather_armor": {"tier": 1, "anim": "armor_leather_armor"},
 	"raider_leather": {"tier": 1, "anim": "armor_leather_jacket"},
-	"hazmat_suit": {"tier": 1, "anim": "armor_vault_suit"},
+	"hazmat_suit": {"tier": 1, "anim": "armor_bunker_suit"},
 	"metal_armor": {"tier": 2, "anim": "armor_metal_armor"},
 	"combat_armor": {"tier": 2, "anim": "armor_combat_armor"},
 	"tactical_vest": {"tier": 2, "anim": "armor_combat_armor"},
 	"recon_armor": {"tier": 2, "anim": "armor_combat_armor"},
-	"brotherhood_armor": {"tier": 3, "anim": "armor_tesla_armor"},
+	"iron_order_armor": {"tier": 3, "anim": "armor_tesla_armor"},
 	"power_armor_mk1": {"tier": 3, "anim": "armor_power_armor"},
 	"power_armor_mk2": {"tier": 4, "anim": "armor_advanced_power_armor"},
-	"enclave_armor": {"tier": 4, "anim": "armor_enclave_power_armor"},
+	"directive_armor": {"tier": 4, "anim": "armor_directive_power_armor"},
 }
 
 # item_id -> SpriteFrames. Covers every weapon in data/weapons.json that has

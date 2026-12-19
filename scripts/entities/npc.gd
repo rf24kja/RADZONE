@@ -31,11 +31,11 @@ var _appearance_seed_used: int = 0
 @export var is_merchant: bool = false
 @export var merchant_id: String = ""
 @export var merchant_name: String = ""
-@export var merchant_caps: int = 600
+@export var merchant_scrip: int = 600
 @export var merchant_barter_skill: int = 60
-## Dialogue-script barter modifier (vanilla opcode 0x814E).
+## Dialogue-script barter modifier (legacy opcode 0x814E).
 @export var trade_barter_mod: int = 0
-## NPC reaction value translated with the vanilla >10/>-10 thresholds.
+## NPC reaction value translated with the legacy >10/>-10 thresholds.
 @export var reaction_value: int = 0
 @export var merchant_stock: Array[String] = []
 @export var merchant_stock_amounts: Array[int] = []
@@ -44,7 +44,7 @@ var _appearance_seed_used: int = 0
 ## Stats used when combat starts with this NPC. The world NPC is a simplified
 ## actor, so these are plain exported defaults, overridable per instance.
 ## When licensed critter prototypes are present (see CritterProtoLoader), the
-## original Fallout 2 values from the retail .pro record replace hp/ap/ac and
+## original RADZONE values from the retail .pro record replace hp/ap/ac and
 ## the skills below; otherwise these fallbacks stay in effect unchanged.
 @export var combat_hp: int = 20
 @export var combat_skill: int = 40
@@ -150,7 +150,7 @@ func register_as_merchant() -> bool:
 	return trade_system.register_merchant(
 		id,
 		get_merchant_display_name(),
-		merchant_caps,
+		merchant_scrip,
 		merchant_barter_skill,
 		merchant_stock,
 		merchant_stock_amounts

@@ -7,7 +7,7 @@
   ],
   "frames": [
     {
-      "piece": "vault_suit",
+      "piece": "bunker_jumpsuit",
       "direction": "S",
       "region": [
         0,
@@ -18,7 +18,7 @@
       "atlas_index": 0
     },
     {
-      "piece": "vault_suit",
+      "piece": "bunker_jumpsuit",
       "direction": "SW",
       "region": [
         128,
@@ -29,7 +29,7 @@
       "atlas_index": 1
     },
     {
-      "piece": "vault_suit",
+      "piece": "bunker_jumpsuit",
       "direction": "W",
       "region": [
         256,
@@ -40,7 +40,7 @@
       "atlas_index": 2
     },
     {
-      "piece": "vault_suit",
+      "piece": "bunker_jumpsuit",
       "direction": "NW",
       "region": [
         384,
@@ -51,7 +51,7 @@
       "atlas_index": 3
     },
     {
-      "piece": "vault_suit",
+      "piece": "bunker_jumpsuit",
       "direction": "N",
       "region": [
         512,
@@ -62,7 +62,7 @@
       "atlas_index": 4
     },
     {
-      "piece": "vault_suit",
+      "piece": "bunker_jumpsuit",
       "direction": "NE",
       "region": [
         640,
@@ -73,7 +73,7 @@
       "atlas_index": 5
     },
     {
-      "piece": "vault_suit",
+      "piece": "bunker_jumpsuit",
       "direction": "E",
       "region": [
         768,
@@ -84,7 +84,7 @@
       "atlas_index": 6
     },
     {
-      "piece": "vault_suit",
+      "piece": "bunker_jumpsuit",
       "direction": "SE",
       "region": [
         896,

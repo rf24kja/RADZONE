@@ -10,7 +10,7 @@ const CampaignLoader = preload("res://scripts/campaign/campaign_loader.gd")
 ##
 ## Documented real patterns from quests.msg (for reference ONLY — registered
 ## only when the importer provides matching records):
-##   - Arroyo GECK: multi-stage retrieval with a CHOICE branch and item reward.
+##   - Bunker 9 purifier core: multi-stage retrieval with a CHOICE branch and item reward.
 ##   - Den Vic debt: TALK/COLLECT chain with a failure condition (Vic dies).
 ##   - Klamath Torr rescue: REACH + KILL + INVESTIGATE + DELIVER chain.
 
@@ -134,7 +134,7 @@ func _build_definition(id: String, rec: Dictionary) -> Dictionary:
 		"rewards": _build_rewards(rec.get("rewards", {})),
 		"failure_conditions": _as_array(rec.get("failure", [])),
 		"giver": _str(rec.get("giver", "")),
-		"source": "fallout2_import",
+		"source": "radzone_import",
 	}
 
 
@@ -203,7 +203,7 @@ func _build_rewards(raw: Variant) -> Dictionary:
 		return result
 	var r: Dictionary = raw
 	result["xp"] = int(_num(r.get("xp", r.get("experience", 0))))
-	result["money"] = int(_num(r.get("money", r.get("caps", 0))))
+	result["money"] = int(_num(r.get("money", r.get("scrip", 0))))
 	var items: Variant = r.get("items", {})
 	if items is Dictionary:
 		for k in items:

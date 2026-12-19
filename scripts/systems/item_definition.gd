@@ -122,7 +122,7 @@ enum AmmoClass {
 	JHP,
 	AP,
 	INCENDIARY,
-	MICROFUSION,
+	ION_CELL,
 	SMALL_ENERGY
 }
 
@@ -156,7 +156,7 @@ func get_effective_damage(ammo: ItemDefinition = null) -> Vector2i:
 	var min_dmg = damage_min
 	var max_dmg = damage_max
 	if ammo:
-		# Vanilla: damage *= damageMultiplier, then if damageDivisor != 0: damage /= damageDivisor
+		# Legacy: damage *= damageMultiplier, then if damageDivisor != 0: damage /= damageDivisor
 		min_dmg = int(min_dmg * ammo.damage_multiplier)
 		if ammo.damage_divisor != 0:
 			min_dmg = int(min_dmg / ammo.damage_divisor)
@@ -166,12 +166,12 @@ func get_effective_damage(ammo: ItemDefinition = null) -> Vector2i:
 	return Vector2i(min_dmg, max_dmg)
 
 func get_effective_dt(ammo: ItemDefinition = null) -> float:
-	# Vanilla: damageThreshold is NOT modified by ammo, it's target's DT
+	# Legacy: damageThreshold is NOT modified by ammo, it's target's DT
 	# Ammo only affects DR via damage_resistance_modifier (added to target DR)
 	return 1.0
 
 func get_effective_dr(ammo: ItemDefinition = null) -> float:
-	# Vanilla: damageResistance is modified by ammo's damage_resistance_modifier (added)
+	# Legacy: damageResistance is modified by ammo's damage_resistance_modifier (added)
 	# This returns a multiplier for compatibility, but actual DR calc is in CombatSystem
 	return 1.0
 

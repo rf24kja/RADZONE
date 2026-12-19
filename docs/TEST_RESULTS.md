@@ -112,3 +112,11 @@
 
 - `scripts/tools/run_all_tests.ps1`: 42 files, FAILED: 0.
 - New: `tests/test_save_system.gd` — 28 checks PASS (envelope version/checksum, atomic write, legacy compat, quicksave slot, corruption/future-version rejection).
+
+---
+
+## 2026-12-19 — Phase A1: IP hygiene gate
+
+- `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tools/run_all_tests.ps1` → `TOTAL: 43 files, FAILED: 0` (exit 0, ~150 s).
+- New `tests/test_ip_hygiene.gd`: 202 files scanned (`res://scripts`, `res://data`, `res://scenes`, `res://assets` text `.gd/.json/.tscn/.tres`, `project.godot`, `export_presets.cfg`), **6 passed, 0 failed**, 0 forbidden matches.
+- Fixed after first A1 run (`TOTAL: 43 files, FAILED: 1`, two real failures): `tests/test_critter_proto_loader.gd` (`get_proto_by_name("pack ox")` — dict key has a space), `tests/test_worldmap_data.gd` (real generated names kept: `area_position("Arroyo")`).

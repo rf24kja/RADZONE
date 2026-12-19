@@ -19,7 +19,7 @@ var equip_button: Button
 var comparison_label: Label
 var close_button: Button
 var weight_label: Label
-var caps_label: Label
+var scrip_label: Label
 
 var _inventory
 var _item_database
@@ -50,7 +50,7 @@ func _ready() -> void:
 	equip_button = get_node_or_null("InventoryPanel/DetailsPanel/EquipButton")
 	close_button = get_node_or_null("InventoryPanel/CloseButton")
 	weight_label = get_node_or_null("InventoryPanel/WeightLabel")
-	caps_label = get_node_or_null("InventoryPanel/CapsLabel")
+	scrip_label = get_node_or_null("InventoryPanel/ScripLabel")
 	
 	# Fallback: search all descendants for mangled names
 	if not items_container:
@@ -92,8 +92,8 @@ func _ready() -> void:
 		close_button = _find_node_by_name("CloseButton")
 	if not weight_label:
 		weight_label = _find_node_by_name("WeightLabel")
-	if not caps_label:
-		caps_label = _find_node_by_name("CapsLabel")
+	if not scrip_label:
+		scrip_label = _find_node_by_name("ScripLabel")
 	
 	print("InventoryUI _ready: panel=", panel, " items_container=", items_container, " details_panel=", details_panel)
 	
@@ -460,8 +460,8 @@ func _update_weight_display() -> void:
 		weight_label.text = "Weight: " + str(current) + " / " + str(max_w)
 	
 	var gm = get_node_or_null("/root/GameManager")
-	if gm and caps_label:
-		caps_label.text = "Caps: " + str(gm.player_data.get("caps", 0))
+	if gm and scrip_label:
+		scrip_label.text = "Scrip: " + str(gm.player_data.get("scrip", 0))
 
 ## Used by the combat HUD: open the inventory for quick item use.
 func show_quick_use() -> void:

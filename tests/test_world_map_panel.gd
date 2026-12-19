@@ -12,20 +12,20 @@ var _failed := 0
 
 ## Minimal stand-in for the campaign WorldMap node.
 class StubWorldMap extends Node:
-	var current: String = "arroyo"
+	var current: String = "crossroads"
 
 	func get_current_id() -> String:
 		return current
 
 	func get_all_locations() -> Array:
 		return [
-			{"id": "arroyo", "name": "Арройо", "region": "Southwest"},
+			{"id": "crossroads", "name": "Перекрёсток", "region": "Southwest"},
 			{"id": "den", "name": "Ден", "region": "North"},
-			{"id": "vault13", "name": "Убежище 13"},
+			{"id": "bunker9", "name": "Бункер 9"},
 		]
 
 	func can_travel(from_id: String, to_id: String) -> bool:
-		return from_id == "arroyo" and (to_id == "den" or to_id == "vault13")
+		return from_id == "crossroads" and (to_id == "den" or to_id == "bunker9")
 
 
 func _check(label: String, ok: bool) -> void:
@@ -47,9 +47,9 @@ func _init() -> void:
 	panel.configure(stub)
 	panel.open()
 	_check("open shows the panel", panel.visible)
-	_check("entries for every location", panel.get_entry_ids() == ["arroyo", "den", "vault13"])
+	_check("entries for every location", panel.get_entry_ids() == ["crossroads", "den", "bunker9"])
 
-	var current := panel.get_entry_button("arroyo")
+	var current := panel.get_entry_button("crossroads")
 	_check("current location is disabled", current != null and current.disabled)
 	_check("current location is marked", current != null and str(current.text).begins_with("◆"))
 
@@ -62,7 +62,7 @@ func _init() -> void:
 	panel.press_entry("den")
 	_check("pressing an entry emits travel_requested", received == ["den"])
 
-	panel.press_entry("arroyo")
+	panel.press_entry("crossroads")
 	_check("disabled entries do not emit", received == ["den"])
 
 	stub.current = "den"

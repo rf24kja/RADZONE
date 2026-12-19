@@ -47,7 +47,7 @@ func _run() -> void:
 
 	var data: Dictionary = {
 		"version": 2,
-		"player": {"name": "VaultDweller", "level": 7},
+		"player": {"name": "Drifter", "level": 7},
 		"map": "test_map",
 		"time": 3725.0,
 		"stats": {"hp": 42, "ratio": 0.5},
@@ -62,7 +62,7 @@ func _run() -> void:
 	var loaded = ss.load_game(TEST_SLOT)
 	_check("roundtrip returns dictionary", loaded is Dictionary)
 	if loaded is Dictionary:
-		_check("roundtrip player", loaded.get("player", {}).get("name", "") == "VaultDweller", str(loaded.get("player", {})))
+		_check("roundtrip player", loaded.get("player", {}).get("name", "") == "Drifter", str(loaded.get("player", {})))
 		_check("roundtrip numbers", loaded.get("stats", {}) == {"hp": 42.0, "ratio": 0.5}, str(loaded.get("stats", {})))
 		_check("roundtrip map/time", loaded.get("map", "") == "test_map" and is_equal_approx(float(loaded.get("time", 0.0)), 3725.0))
 
@@ -71,10 +71,10 @@ func _run() -> void:
 		if int(entry.get("slot", -1)) == TEST_SLOT:
 			found = entry
 	_check("list_saves sees slot", not found.is_empty())
-	_check("list_saves unwraps payload", found.get("player_name", "") == "VaultDweller" and int(found.get("level", 0)) == 7 and found.get("map", "") == "test_map", str(found))
+	_check("list_saves unwraps payload", found.get("player_name", "") == "Drifter" and int(found.get("level", 0)) == 7 and found.get("map", "") == "test_map", str(found))
 
 	# --- rejection paths ----------------------------------------------------
-	_write_raw(slot_file, raw.replace("VaultDweller", "Tampered"))
+	_write_raw(slot_file, raw.replace("Drifter", "Tampered"))
 	_check("tampered payload rejected", ss.load_game(TEST_SLOT) == null)
 
 	var future: Dictionary = {"version": 999, "checksum": ss._checksum(data), "payload": data}
@@ -98,10 +98,10 @@ func _run() -> void:
 	_check("overwritten data loads", second is Dictionary and second.get("player", {}).get("name", "") == "Second")
 
 	# --- autosave -----------------------------------------------------------
-	_check("autosave writes", ss.autosave({"map": "wasteland", "v": 1}) == true)
+	_check("autosave writes", ss.autosave({"map": "frontier", "v": 1}) == true)
 	_check("has_autosave", ss.has_autosave() == true)
 	var auto_data = ss.load_autosave()
-	_check("autosave loads", auto_data is Dictionary and auto_data.get("map", "") == "wasteland", str(auto_data))
+	_check("autosave loads", auto_data is Dictionary and auto_data.get("map", "") == "frontier", str(auto_data))
 	ss.delete_autosave()
 
 	# --- quick save: own file, never slot 0 ---------------------------------
